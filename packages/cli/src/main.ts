@@ -1,11 +1,26 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { createLocalBroker } from "@karigar/integration-local";
+import {
+  createLocalBroker,
+  publishGitHubFixturePullRequest,
+} from "@karigar/integration-local";
 import { createMockRuntime } from "@karigar/runtime-mock";
 import { runLocalDemo } from "@karigar/worker";
 import { doctorJson, type ProbeResult } from "./doctor.ts";
 import { initProject } from "./init.ts";
+import {
+  answerStatus,
+  buildStatus,
+  evidenceStatus,
+  graphStatus,
+  loadStatus,
+  pauseStatus,
+  resumeStatus,
+  retryStatus,
+  saveStatus,
+  statusFile,
+} from "./m1-status.ts";
 import { runMockWorkflow } from "./mock-workflow.ts";
 
 function commandExists(command: string): boolean {
@@ -31,7 +46,9 @@ function probe(
   };
 }
 
-export function defaultProbes(exists: (command: string) => boolean = commandExists): ProbeResult[] {
+export function defaultProbes(
+  exists: (command: string) => boolean = commandExists,
+): ProbeResult[] {
   return [
     probe("node", "node", exists, true, "installation", "node"),
     probe("git", "git", exists, true, "installation", "git"),
@@ -43,15 +60,34 @@ export function defaultProbes(exists: (command: string) => boolean = commandExis
       message: "mock runtime is available",
     },
     probe("codex", "codex", exists, false, "capability", "codex cli"),
-    probe("cursor", "cursor-agent", exists, false, "capability", "cursor agent cli"),
-    probe("claude-code", "claude", exists, false, "capability", "claude code cli"),
+    probe(
+      "cursor",
+      "cursor-agent",
+      exists,
+      false,
+      "capability",
+      "cursor agent cli",
+    ),
+    probe(
+      "claude-code",
+      "claude",
+      exists,
+      false,
+      "capability",
+      "claude code cli",
+    ),
   ];
 }
 
-export function run(argv: string[], directory = process.cwd()): { exitCode: number; stdout: string } {
+export function run(
+  argv: string[],
+  directory = process.cwd(),
+): { exitCode: number; stdout: string } {
   const [command, ...rest] = argv;
   if (command === "doctor") {
-    const secrets = Object.values(process.env).filter((value): value is string => typeof value === "string");
+    const secrets = Object.values(process.env).filter(
+      (value): value is string => typeof value === "string",
+    );
     const probes = defaultProbes();
     const report = JSON.parse(doctorJson(probes, secrets)) as { ok: boolean };
     return { exitCode: report.ok ? 0 : 1, stdout: doctorJson(probes, secrets) };
@@ -67,40 +103,103 @@ export function run(argv: string[], directory = process.cwd()): { exitCode: numb
     return { exitCode: 0, stdout: JSON.stringify(runMockWorkflow()) };
   }
   if (command === "run") {
+    const existing = loadStatus(directory);
+    if (existing) return { exitCode: 0, stdout: JSON.stringify(existing) };
     const runtime = createMockRuntime();
-    const broker = createLocalBroker();
-    const demo = runLocalDemo({ runtime, broker, gate: { summary: "pass", exitCode: 1 } });
-    const status = {
-      state: demo.questions.length > 0 ? "waiting_human" : "completed",
-      decisionId: demo.questions[0] ?? null,
-      question:
-        demo.questions.length > 0
-          ? "Medium confidence. Confirm the implementation choice before continuing."
-          : null,
-      gate: demo.gate,
-      pullRequestId: demo.pullRequest.id,
-      merged: demo.merged,
-      pullRequestCount: broker.list().length,
-    };
-    const file = path.join(directory, ".karigar-local", "status.json");
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, JSON.stringify(status));
+    const workspace = path.join(directory, ".karigar-local");
+    const broker = createLocalBroker(workspace);
+    const fixtureDir = path.resolve(
+      import.meta.dirname,
+      "../../../tests/fixtures/FX-R1-FAILING-TEST",
+    );
+    const demo = runLocalDemo({
+      runtime,
+      broker,
+      gate: { summary: "pass", exitCode: 1 },
+      workspace,
+      fixtureDir,
+      pullRequestKey: "m1-goal",
+    });
+    const githubRepo = process.env.KARIGAR_GITHUB_REPO;
+    let published: { url: string; id: string } | undefined;
+    if (githubRepo && demo.baseSha && demo.candidateSha) {
+      const result = publishGitHubFixturePullRequest({
+        fixtureRepo: path.join(workspace, "repo"),
+        baseSha: demo.baseSha,
+        headSha: demo.candidateSha,
+        githubRepo,
+        requirementId: demo.requirementIds?.[0] ?? "R1",
+      });
+      published = { url: result.url, id: result.id };
+    }
+    const status = buildStatus(demo, published);
+    mkdirSync(path.dirname(statusFile(directory)), { recursive: true });
+    saveStatus(directory, status);
     return { exitCode: 0, stdout: JSON.stringify(status) };
   }
   if (command === "status") {
-    const file = path.join(directory, ".karigar-local", "status.json");
-    try {
-      return { exitCode: 0, stdout: readFileSync(file, "utf8") };
-    } catch {
-      return { exitCode: 1, stdout: "validation: no run\n" };
-    }
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    return { exitCode: 0, stdout: JSON.stringify(current) };
+  }
+  if (command === "answer") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const result = answerStatus(
+      current,
+      flag(rest, "--decision"),
+      flag(rest, "--revision"),
+    );
+    if (result.exitCode === 0) saveStatus(directory, result.status);
+    return { exitCode: result.exitCode, stdout: result.stdout };
+  }
+  if (command === "pause") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const result = pauseStatus(current);
+    if (result.exitCode === 0) saveStatus(directory, result.status);
+    return { exitCode: result.exitCode, stdout: result.stdout };
+  }
+  if (command === "resume") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const result = resumeStatus(current);
+    if (result.exitCode === 0) saveStatus(directory, result.status);
+    return { exitCode: result.exitCode, stdout: result.stdout };
+  }
+  if (command === "graph") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    return { exitCode: 0, stdout: graphStatus(current) };
+  }
+  if (command === "evidence") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    return {
+      exitCode: 0,
+      stdout: evidenceStatus(current, flag(rest, "--revision")),
+    };
+  }
+  if (command === "retry") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const next = retryStatus(current);
+    saveStatus(directory, next);
+    return { exitCode: 0, stdout: JSON.stringify(next) };
   }
   return { exitCode: 1, stdout: "validation: unknown command\n" };
+}
+
+function flag(args: string[], name: string): string | undefined {
+  const index = args.indexOf(name);
+  return index >= 0 ? args[index + 1] : undefined;
 }
 
 const executedDirectly = process.argv[1]?.includes("main.ts");
 if (executedDirectly) {
   const result = run(process.argv.slice(2));
-  process.stdout.write(result.stdout.endsWith("\n") ? result.stdout : `${result.stdout}\n`);
+  process.stdout.write(
+    result.stdout.endsWith("\n") ? result.stdout : `${result.stdout}\n`,
+  );
   process.exitCode = result.exitCode;
 }

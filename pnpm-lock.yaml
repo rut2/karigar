@@ -96,7 +96,14 @@ importers:
 
   packages/team-default: {}
 
-  packages/worker: {}
+  packages/worker:
+    dependencies:
+      '@karigar/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@karigar/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/workflows: {}
 
