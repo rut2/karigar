@@ -118,9 +118,8 @@ describe("workspace layout", () => {
       expect(manifest.name).toBe(`@karigar/${folder}`);
       expect(manifest.private).toBe(true);
       expect(manifest.type).toBe("module");
-      const source = readFileSync(path.join(root, "packages", folder, "src", "index.ts"), "utf8").trim();
-      const lines = source.split("\n").filter((line) => line.trim().length > 0);
-      expect(lines).toEqual([`export const packageName = "@karigar/${folder}";`]);
+      const source = readFileSync(path.join(root, "packages", folder, "src", "index.ts"), "utf8");
+      expect(source).toContain(`export const packageName = "@karigar/${folder}";`);
     }
   });
 

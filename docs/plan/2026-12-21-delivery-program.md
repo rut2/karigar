@@ -18,7 +18,7 @@ Last reviewed: 21 December 2026. Every row is `not started`.
 | Sprint | Name | Milestone | Status |
 |---|---|---|---|
 | S0 | Skeleton | M0 | ready for UAT |
-| S1 | Test cases and harness | M0 | not started |
+| S1 | Test cases and harness | M0 | ready for UAT |
 | S2 | Core framework and utilities | M1 | not started |
 | S3 | Foundation code and repository | M1 | not started |
 | S4 | Local slice: worker, gates, hosts | M1 | not started |
@@ -34,7 +34,7 @@ Milestone acceptance (human scripts plus the automated checklist for that milest
 
 | Milestone | Automated | Human scripts | Status |
 |---|---|---|---|
-| M0 | Harness, ratchet, doctor, coverage gate | `UAT-SETUP` | not started |
+| M0 | Harness, ratchet, doctor, coverage gate | `UAT-SETUP` | ready for UAT |
 | M1 | Test catalog section 20, M1 rows | `UAT-SETUP`, `UAT-M1-GOAL`, `UAT-M1-ASK`, `UAT-M1-TAKEOVER` | not started |
 | M2 | ClickUp and SCM contract suites | `UAT-SETUP`, `UAT-M2-INTAKE`, `UAT-M2-NO-SHIP` | not started |
 | M3 | Ceremony, retro, skill pin, attendance fixture | `UAT-SETUP`, `UAT-M3-ATTENDANCE`, `UAT-M3-SPRINT` | not started |
@@ -103,11 +103,11 @@ Exit: `pnpm test` and `pnpm typecheck` pass on a clean checkout. `UAT-SETUP` is 
 
 Still M0. The catalog becomes an executable contract before domain code.
 
-- [ ] `tests/traceability/required-ids.txt` for M0 IDs, plus the ratchet test in the QA README section 9.
-- [ ] Fixtures for M0 and M1: `FX-R1-FAILING-TEST`, `FX-LYING-SUMMARY`, `FX-MEDIUM-CONFIDENCE`, `FX-MISSING-CONFIDENCE`, `FX-LOW-CONFIDENCE`, `FX-SECRET-SHAPED`, `FX-CYCLE-WORKFLOW`, `FX-UNKNOWN-ROLE`, `FX-WEAKEN-GATE`.
-- [ ] `tests/uat/` holds the evidence template. No evidence file is filled by an agent.
-- [ ] Coverage gate on the three deterministic packages, proved by a sample function that fails until it has a test.
-- [ ] `karigar doctor`: read-only, `--json`, secret redaction, `failureClass` of `installation`, `auth`, `capability`, `permission`, or `connectivity`. Catalog IDs `HOST-CLI-DOCTOR`, `HOST-CLI-DOCTOR-001`, `E2E-AT-01`.
+- [x] `tests/traceability/required-ids.txt` for M0 IDs, plus the ratchet test in the QA README section 9.
+- [x] Fixtures for M0 and M1: `FX-R1-FAILING-TEST`, `FX-LYING-SUMMARY`, `FX-MEDIUM-CONFIDENCE`, `FX-MISSING-CONFIDENCE`, `FX-LOW-CONFIDENCE`, `FX-SECRET-SHAPED`, `FX-CYCLE-WORKFLOW`, `FX-UNKNOWN-ROLE`, `FX-WEAKEN-GATE`.
+- [x] `tests/uat/` holds the evidence template. No evidence file is filled by an agent.
+- [x] Coverage gate on the three deterministic packages, proved by a sample function that fails until it has a test.
+- [x] `karigar doctor`: read-only, `--json`, secret redaction, `failureClass` of `installation`, `auth`, `capability`, `permission`, or `connectivity`. Catalog IDs `HOST-CLI-DOCTOR`, `HOST-CLI-DOCTOR-001`, `E2E-AT-01`.
 - [ ] Port method shapes wait for Sprint 2. Sprint 1 does not invent them.
 
 Exit: M0 catalog IDs are green. A human may run `UAT-SETUP` (probes only, under 15 minutes, clean `git status`). M0 is accepted when that script is accepted or its limitations are written in `tests/uat/evidence/m0/`.

@@ -49,4 +49,4 @@ Named and not installed yet: `@karigar/storage-postgres`, `@karigar/artifact-s3`
 
 Runtime state, worktrees, and logs belong in `.karigar-local/`, which is gitignored. Do not commit secrets or provider credentials.
 
-Sprint 0 does not run `karigar doctor`. That probe arrives in Sprint 1.
+`node packages/cli/src/main.ts doctor --json --provider all` is read-only. A missing real provider is a diagnosis. The mock runtime still runs. M0 stays open until a person accepts `UAT-SETUP` or writes the limitation in `tests/uat/evidence/m0/`.

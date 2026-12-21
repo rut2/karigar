@@ -1,1 +1,38 @@
 export const packageName = "@karigar/contracts";
+
+export { coverageSample, errorCodes, isErrorCode } from "./errors.ts";
+export type { ErrorCode } from "./errors.ts";
+export {
+  SCHEMA_VERSION,
+  agentResultSchema,
+  approvalSchema,
+  artifactSchema,
+  ceremonyRecordSchema,
+  ceremonyTypes,
+  contextBundleSchema,
+  credentialRefSchema,
+  decisionSchema,
+  domainEventSchema,
+  eventTypes,
+  failureClasses,
+  findingSchema,
+  gateEvidenceSchema,
+  gateResultSchema,
+  gateSatisfiesPass,
+  gateStatuses,
+  idempotencyKeySchema,
+  impliesGatePass,
+  isSafeWhen,
+  packManifestSchema,
+  parseDecision,
+  participantPositionSchema,
+  productionDisabled,
+  projectConfigSchema,
+  rubricSchema,
+  runtimeCapabilitiesSchema,
+  sameArtifactIdentity,
+  sameIdempotencyKey,
+  skillChangeProposalSchema,
+  waiverSchema,
+  workflowSchema,
+} from "./schemas.ts";
