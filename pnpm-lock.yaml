@@ -70,7 +70,11 @@ importers:
 
   packages/runtime-mock: {}
 
-  packages/sdk: {}
+  packages/sdk:
+    dependencies:
+      '@karigar/application':
+        specifier: workspace:*
+        version: link:../application
 
   packages/storage-sqlite: {}
 

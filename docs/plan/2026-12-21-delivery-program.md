@@ -21,7 +21,7 @@ Last reviewed: 21 December 2026. Every row is `not started`.
 | S1 | Test cases and harness | M0 | ready for UAT |
 | S2 | Core framework and utilities | M1 | ready for UAT |
 | S3 | Foundation code and repository | M1 | ready for UAT |
-| S4 | Local slice: worker, gates, hosts | M1 | not started |
+| S4 | Local slice: worker, gates, hosts | M1 | ready for UAT |
 | S5 | M1 QA and UAT | M1 | not started |
 | S6 | Integrations layer and M2 UAT | M2 | not started |
 | S7 | Team layer and M3 UAT | M3 | not started |
@@ -141,13 +141,13 @@ Exit: application tests use fakes only. SQLite and artifact tests use a private 
 
 M1 vertical slice. Epics E02, E04, E06, E07. This is the 0.1 demo.
 
-- [ ] `@karigar/runtime-mock`, `@karigar/gate-command`, in-process `@karigar/worker`, `@karigar/integration-local`.
-- [ ] `@karigar/cli` composition root and `@karigar/sdk` `createKarigar(deps)`.
-- [ ] Minimal `@karigar/team-default` and `@karigar/workflows` for plan, implement, independent review, and command gates.
-- [ ] Pack validation rejects `FX-WEAKEN-GATE`, cycles, and unknown roles.
-- [ ] Worktrees, ownership paths, and exact candidate SHA. A lying test summary fails the gate (`INT-GATE-LYING`, AT-06).
-- [ ] `E2E-M1-DEMO` on the mock runtime: `FX-R1-FAILING-TEST`, one unmerged pull request, medium confidence opens one human question.
-- [ ] Read-only capability probes for the three real runtimes, recorded in `docs/architecture/capability-matrix.md`.
+- [x] `@karigar/runtime-mock`, `@karigar/gate-command`, in-process `@karigar/worker`, `@karigar/integration-local`.
+- [x] `@karigar/cli` composition root and `@karigar/sdk` `createKarigar(deps)`.
+- [x] Minimal `@karigar/team-default` and `@karigar/workflows` for plan, implement, independent review, and command gates.
+- [x] Pack validation rejects `FX-WEAKEN-GATE`, cycles, and unknown roles.
+- [x] Worktrees, ownership paths, and exact candidate SHA. A lying test summary fails the gate (`INT-GATE-LYING`, AT-06).
+- [x] `E2E-M1-DEMO` on the mock runtime: `FX-R1-FAILING-TEST`, one unmerged pull request, medium confidence opens one human question.
+- [x] Read-only capability probes for the three real runtimes, recorded in `docs/architecture/capability-matrix.md`.
 
 Exit: the scripted demo path is green on mock. Security negatives that do not need ClickUp are green.
 

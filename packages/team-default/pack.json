@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "karigar.pack",
+  "id": "team-default",
+  "version": "1.0.0",
+  "contents": {
+    "roles": "./roles",
+    "skills": "./skills",
+    "workflows": "./workflows",
+    "ceremonies": "./ceremonies",
+    "policies": "./policies"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "feature",
+  "version": "1.0.0",
+  "decisions": { "requireConfidence": "high" },
+  "stages": [
+    { "id": "plan", "role": "tech-lead", "kind": "llm", "produces": ["task-plan", "decision-record"] },
+    { "id": "implement", "role": "software-engineer", "kind": "llm", "needs": ["plan"], "produces": ["patch", "decision-record"] },
+    {
+      "id": "review",
+      "role": "code-reviewer",
+      "kind": "llm",
+      "needs": ["implement"],
+      "produces": ["decision-record"],
+      "gate": "independent-code-review"
+    },
+    { "id": "verify", "role": "sre", "kind": "command", "needs": ["review"], "gate": "dev-checks" }
+  ]
+}
