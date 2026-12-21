@@ -20,7 +20,7 @@ Last reviewed: 21 December 2026. Every row is `not started`.
 | S0 | Skeleton | M0 | ready for UAT |
 | S1 | Test cases and harness | M0 | ready for UAT |
 | S2 | Core framework and utilities | M1 | ready for UAT |
-| S3 | Foundation code and repository | M1 | not started |
+| S3 | Foundation code and repository | M1 | ready for UAT |
 | S4 | Local slice: worker, gates, hosts | M1 | not started |
 | S5 | M1 QA and UAT | M1 | not started |
 | S6 | Integrations layer and M2 UAT | M2 | not started |
@@ -128,12 +128,12 @@ Exit: `pr-fast` green. 100% line and branch on contracts and core. No CLI journe
 
 M1 durability. Epic E03.
 
-- [ ] `@karigar/application` commands and queries in design section 5, except `ceremony` and `pinSkills`, which return a typed not-ready error until Sprint 7.
-- [ ] Command pipeline: authenticate when a gate or decision changes, refuse hot-swap, call core, persist state and outbox in one transaction, perform effects after commit, reconcile `unknown` before retry.
-- [ ] Dry-run stops after core and writes nothing.
-- [ ] `@karigar/storage-sqlite`: WAL, short transactions, leases, fencing, inbox, outbox, queue.
-- [ ] `@karigar/artifact-fs`: content-addressed bytes.
-- [ ] In-memory fakes implement the same port suite as the real adapters (`tests/contract/`).
+- [x] `@karigar/application` commands and queries in design section 5, except `ceremony` and `pinSkills`, which return a typed not-ready error until Sprint 7.
+- [x] Command pipeline: authenticate when a gate or decision changes, refuse hot-swap, call core, persist state and outbox in one transaction, perform effects after commit, reconcile `unknown` before retry.
+- [x] Dry-run stops after core and writes nothing.
+- [x] `@karigar/storage-sqlite`: WAL, short transactions, leases, fencing, inbox, outbox, queue.
+- [x] `@karigar/artifact-fs`: content-addressed bytes.
+- [x] In-memory fakes implement the same port suite as the real adapters (`tests/contract/`).
 
 Exit: application tests use fakes only. SQLite and artifact tests use a private temp directory per file. Crash-after-commit keeps the accepted aggregate.
 

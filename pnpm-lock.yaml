@@ -27,7 +27,14 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.5)
 
-  packages/application: {}
+  packages/application:
+    dependencies:
+      '@karigar/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@karigar/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/artifact-fs: {}
 

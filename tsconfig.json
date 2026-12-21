@@ -1,5 +1,23 @@
 {
   "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@karigar/contracts": ["./packages/contracts/src/index.ts"],
+      "@karigar/core": ["./packages/core/src/index.ts"],
+      "@karigar/application": ["./packages/application/src/index.ts"],
+      "@karigar/cli": ["./packages/cli/src/index.ts"],
+      "@karigar/sdk": ["./packages/sdk/src/index.ts"],
+      "@karigar/storage-sqlite": ["./packages/storage-sqlite/src/index.ts"],
+      "@karigar/artifact-fs": ["./packages/artifact-fs/src/index.ts"],
+      "@karigar/runtime-mock": ["./packages/runtime-mock/src/index.ts"],
+      "@karigar/gate-command": ["./packages/gate-command/src/index.ts"],
+      "@karigar/worker": ["./packages/worker/src/index.ts"],
+      "@karigar/integration-local": ["./packages/integration-local/src/index.ts"],
+      "@karigar/integration-clickup": ["./packages/integration-clickup/src/index.ts"],
+      "@karigar/integration-github": ["./packages/integration-github/src/index.ts"],
+      "@karigar/integration-gitlab": ["./packages/integration-gitlab/src/index.ts"]
+    }
+  },
   "include": ["tests/**/*.ts", "vitest.config.ts"],
   "exclude": ["node_modules", "packages"]
 }
