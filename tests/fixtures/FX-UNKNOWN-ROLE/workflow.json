@@ -1,0 +1,8 @@
+{
+  "stages": [
+    {
+      "id": "a",
+      "role": "not-a-role"
+    }
+  ]
+}

@@ -24,6 +24,9 @@ export const INSTALLABLE = [
   "integration-gitlab",
   "gate-command",
   "worker",
+  "storage-postgres",
+  "artifact-s3",
+  "runtime-plugin",
 ] as const;
 
 export const ADAPTERS = [
@@ -39,11 +42,14 @@ export const ADAPTERS = [
   "integration-gitlab",
   "gate-command",
   "worker",
+  "storage-postgres",
+  "artifact-s3",
+  "runtime-plugin",
 ] as const;
 
 export const HOSTS = ["cli", "sdk"] as const;
 
-export const DEFERRED = ["storage-postgres", "artifact-s3", "server", "web"] as const;
+export const DEFERRED = ["server", "web"] as const;
 
 const VENDOR_PREFIXES = [
   "@clickup/",
@@ -118,9 +124,8 @@ describe("workspace layout", () => {
       expect(manifest.name).toBe(`@karigar/${folder}`);
       expect(manifest.private).toBe(true);
       expect(manifest.type).toBe("module");
-      const source = readFileSync(path.join(root, "packages", folder, "src", "index.ts"), "utf8").trim();
-      const lines = source.split("\n").filter((line) => line.trim().length > 0);
-      expect(lines).toEqual([`export const packageName = "@karigar/${folder}";`]);
+      const source = readFileSync(path.join(root, "packages", folder, "src", "index.ts"), "utf8");
+      expect(source).toContain(`export const packageName = "@karigar/${folder}";`);
     }
   });
 

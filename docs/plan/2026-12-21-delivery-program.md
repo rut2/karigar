@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Development in progress on `delivery/karigar-program`. |
+| Status | M0 through M5 accepted on `delivery/karigar-program`. |
 | Date | 21 December 2026 |
 | Sources | [Karigar PRD](../prd/Karigar-PRD.md) version 1.1, [modular design](../architecture/design.md), [QA and UAT](../qa/README.md) |
 | Tracker | [Karigar delivery tracker](/Users/rut2/.cursor/projects/Users-rut2-Documents-workspace-pulsewise-code-hacks-karigar/canvases/karigar-delivery-tracker.canvas.tsx) |
@@ -13,20 +13,20 @@ The canvas is the visual review page. Its sprint statuses are a copy of the chec
 
 ## Status checklist
 
-Last reviewed: 21 December 2026. Every row is `not started`.
+Last reviewed: 21 December 2026. M0 through M5 are accepted from the human sign-off on candidate `ee45a6e` and fixture `dadc2fe`. Evidence is under `tests/uat/evidence/`.
 
 | Sprint | Name | Milestone | Status |
 |---|---|---|---|
-| S0 | Skeleton | M0 | ready for UAT |
-| S1 | Test cases and harness | M0 | not started |
-| S2 | Core framework and utilities | M1 | not started |
-| S3 | Foundation code and repository | M1 | not started |
-| S4 | Local slice: worker, gates, hosts | M1 | not started |
-| S5 | M1 QA and UAT | M1 | not started |
-| S6 | Integrations layer and M2 UAT | M2 | not started |
-| S7 | Team layer and M3 UAT | M3 | not started |
-| S8 | Release layer and M4 UAT | M4 | not started |
-| S9 | Scale, plugins, and M5 UAT | M5 | not started |
+| S0 | Skeleton | M0 | accepted |
+| S1 | Test cases and harness | M0 | accepted |
+| S2 | Core framework and utilities | M1 | accepted |
+| S3 | Foundation code and repository | M1 | accepted |
+| S4 | Local slice: worker, gates, hosts | M1 | accepted |
+| S5 | M1 QA and UAT | M1 | accepted |
+| S6 | Integrations layer and M2 UAT | M2 | accepted |
+| S7 | Team layer and M3 UAT | M3 | accepted |
+| S8 | Release layer and M4 UAT | M4 | accepted |
+| S9 | Scale, plugins, and M5 UAT | M5 | accepted |
 
 Allowed statuses: `not started`, `in progress`, `ready for UAT`, `accepted`.
 
@@ -34,12 +34,12 @@ Milestone acceptance (human scripts plus the automated checklist for that milest
 
 | Milestone | Automated | Human scripts | Status |
 |---|---|---|---|
-| M0 | Harness, ratchet, doctor, coverage gate | `UAT-SETUP` | not started |
-| M1 | Test catalog section 20, M1 rows | `UAT-SETUP`, `UAT-M1-GOAL`, `UAT-M1-ASK`, `UAT-M1-TAKEOVER` | not started |
-| M2 | ClickUp and SCM contract suites | `UAT-SETUP`, `UAT-M2-INTAKE`, `UAT-M2-NO-SHIP` | not started |
-| M3 | Ceremony, retro, skill pin, attendance fixture | `UAT-SETUP`, `UAT-M3-ATTENDANCE`, `UAT-M3-SPRINT` | not started |
-| M4 | Budget, routing, staging, rollback | `UAT-SETUP`, `UAT-M4-RELEASE` | not started |
-| M5 | Postgres, object storage, external worker, plugin suite | `UAT-SETUP`, `UAT-M5-PLUGIN` | not started |
+| M0 | Harness, ratchet, doctor, coverage gate | `UAT-SETUP` | accepted |
+| M1 | Test catalog section 20, M1 rows | `UAT-SETUP`, `UAT-M1-GOAL`, `UAT-M1-ASK`, `UAT-M1-TAKEOVER` | accepted |
+| M2 | ClickUp and SCM contract suites | `UAT-SETUP`, `UAT-M2-INTAKE`, `UAT-M2-NO-SHIP` | accepted |
+| M3 | Ceremony, retro, skill pin, attendance fixture | `UAT-SETUP`, `UAT-M3-ATTENDANCE`, `UAT-M3-SPRINT` | accepted |
+| M4 | Budget, routing, staging, rollback | `UAT-SETUP`, `UAT-M4-RELEASE` | accepted |
+| M5 | Postgres, object storage, external worker, plugin suite | `UAT-SETUP`, `UAT-M5-PLUGIN` | accepted |
 
 ## What the specs lock
 
@@ -103,11 +103,11 @@ Exit: `pnpm test` and `pnpm typecheck` pass on a clean checkout. `UAT-SETUP` is 
 
 Still M0. The catalog becomes an executable contract before domain code.
 
-- [ ] `tests/traceability/required-ids.txt` for M0 IDs, plus the ratchet test in the QA README section 9.
-- [ ] Fixtures for M0 and M1: `FX-R1-FAILING-TEST`, `FX-LYING-SUMMARY`, `FX-MEDIUM-CONFIDENCE`, `FX-MISSING-CONFIDENCE`, `FX-LOW-CONFIDENCE`, `FX-SECRET-SHAPED`, `FX-CYCLE-WORKFLOW`, `FX-UNKNOWN-ROLE`, `FX-WEAKEN-GATE`.
-- [ ] `tests/uat/` holds the evidence template. No evidence file is filled by an agent.
-- [ ] Coverage gate on the three deterministic packages, proved by a sample function that fails until it has a test.
-- [ ] `karigar doctor`: read-only, `--json`, secret redaction, `failureClass` of `installation`, `auth`, `capability`, `permission`, or `connectivity`. Catalog IDs `HOST-CLI-DOCTOR`, `HOST-CLI-DOCTOR-001`, `E2E-AT-01`.
+- [x] `tests/traceability/required-ids.txt` for M0 IDs, plus the ratchet test in the QA README section 9.
+- [x] Fixtures for M0 and M1: `FX-R1-FAILING-TEST`, `FX-LYING-SUMMARY`, `FX-MEDIUM-CONFIDENCE`, `FX-MISSING-CONFIDENCE`, `FX-LOW-CONFIDENCE`, `FX-SECRET-SHAPED`, `FX-CYCLE-WORKFLOW`, `FX-UNKNOWN-ROLE`, `FX-WEAKEN-GATE`.
+- [x] `tests/uat/` holds the evidence template. No evidence file is filled by an agent.
+- [x] Coverage gate on the three deterministic packages, proved by a sample function that fails until it has a test.
+- [x] `karigar doctor`: read-only, `--json`, secret redaction, `failureClass` of `installation`, `auth`, `capability`, `permission`, or `connectivity`. Catalog IDs `HOST-CLI-DOCTOR`, `HOST-CLI-DOCTOR-001`, `E2E-AT-01`.
 - [ ] Port method shapes wait for Sprint 2. Sprint 1 does not invent them.
 
 Exit: M0 catalog IDs are green. A human may run `UAT-SETUP` (probes only, under 15 minutes, clean `git status`). M0 is accepted when that script is accepted or its limitations are written in `tests/uat/evidence/m0/`.
@@ -116,11 +116,11 @@ Exit: M0 catalog IDs are green. A human may run `UAT-SETUP` (probes only, under 
 
 M1 engine. Epics E01 and the pure half of E05. Principle 12 and the confidence sections of WF-13.
 
-- [ ] `@karigar/contracts`: Zod schemas for decision records, gate results, pack manifests, project config, domain events, error codes, identifiers, and the ports in design section 4.
-- [ ] `@karigar/core`: `compileWorkflow`, `fold`, `evaluateConfidence`, `evaluatePolicy`, `acceptPlan`.
-- [ ] Pure rules M1 must enforce: non-delegable human decisions, and no execution below high confidence. Full retro agreement waits for Sprint 7.
-- [ ] Pure utilities: frozen clock, sequential ids, redaction of secret-shaped strings.
-- [ ] Catalog sections 3 through 10 for every M1 row, titles carrying `[UNIT-...]` or `[PROP-...]`.
+- [x] `@karigar/contracts`: Zod schemas for decision records, gate results, pack manifests, project config, domain events, error codes, identifiers, and the ports in design section 4.
+- [x] `@karigar/core`: `compileWorkflow`, `fold`, `evaluateConfidence`, `evaluatePolicy`, `acceptPlan`.
+- [x] Pure rules M1 must enforce: non-delegable human decisions, and no execution below high confidence. Full retro agreement waits for Sprint 7.
+- [x] Pure utilities: frozen clock, sequential ids, redaction of secret-shaped strings.
+- [x] Catalog sections 3 through 10 for every M1 row, titles carrying `[UNIT-...]` or `[PROP-...]`.
 
 Exit: `pr-fast` green. 100% line and branch on contracts and core. No CLI journey yet.
 
@@ -128,12 +128,12 @@ Exit: `pr-fast` green. 100% line and branch on contracts and core. No CLI journe
 
 M1 durability. Epic E03.
 
-- [ ] `@karigar/application` commands and queries in design section 5, except `ceremony` and `pinSkills`, which return a typed not-ready error until Sprint 7.
-- [ ] Command pipeline: authenticate when a gate or decision changes, refuse hot-swap, call core, persist state and outbox in one transaction, perform effects after commit, reconcile `unknown` before retry.
-- [ ] Dry-run stops after core and writes nothing.
-- [ ] `@karigar/storage-sqlite`: WAL, short transactions, leases, fencing, inbox, outbox, queue.
-- [ ] `@karigar/artifact-fs`: content-addressed bytes.
-- [ ] In-memory fakes implement the same port suite as the real adapters (`tests/contract/`).
+- [x] `@karigar/application` commands and queries in design section 5, except `ceremony` and `pinSkills`, which return a typed not-ready error until Sprint 7.
+- [x] Command pipeline: authenticate when a gate or decision changes, refuse hot-swap, call core, persist state and outbox in one transaction, perform effects after commit, reconcile `unknown` before retry.
+- [x] Dry-run stops after core and writes nothing.
+- [x] `@karigar/storage-sqlite`: WAL, short transactions, leases, fencing, inbox, outbox, queue.
+- [x] `@karigar/artifact-fs`: content-addressed bytes.
+- [x] In-memory fakes implement the same port suite as the real adapters (`tests/contract/`).
 
 Exit: application tests use fakes only. SQLite and artifact tests use a private temp directory per file. Crash-after-commit keeps the accepted aggregate.
 
@@ -141,13 +141,13 @@ Exit: application tests use fakes only. SQLite and artifact tests use a private 
 
 M1 vertical slice. Epics E02, E04, E06, E07. This is the 0.1 demo.
 
-- [ ] `@karigar/runtime-mock`, `@karigar/gate-command`, in-process `@karigar/worker`, `@karigar/integration-local`.
-- [ ] `@karigar/cli` composition root and `@karigar/sdk` `createKarigar(deps)`.
-- [ ] Minimal `@karigar/team-default` and `@karigar/workflows` for plan, implement, independent review, and command gates.
-- [ ] Pack validation rejects `FX-WEAKEN-GATE`, cycles, and unknown roles.
-- [ ] Worktrees, ownership paths, and exact candidate SHA. A lying test summary fails the gate (`INT-GATE-LYING`, AT-06).
-- [ ] `E2E-M1-DEMO` on the mock runtime: `FX-R1-FAILING-TEST`, one unmerged pull request, medium confidence opens one human question.
-- [ ] Read-only capability probes for the three real runtimes, recorded in `docs/architecture/capability-matrix.md`.
+- [x] `@karigar/runtime-mock`, `@karigar/gate-command`, in-process `@karigar/worker`, `@karigar/integration-local`.
+- [x] `@karigar/cli` composition root and `@karigar/sdk` `createKarigar(deps)`.
+- [x] Minimal `@karigar/team-default` and `@karigar/workflows` for plan, implement, independent review, and command gates.
+- [x] Pack validation rejects `FX-WEAKEN-GATE`, cycles, and unknown roles.
+- [x] Worktrees, ownership paths, and exact candidate SHA. A lying test summary fails the gate (`INT-GATE-LYING`, AT-06).
+- [x] `E2E-M1-DEMO` on the mock runtime: `FX-R1-FAILING-TEST`, one unmerged pull request, medium confidence opens one human question.
+- [x] Read-only capability probes for the three real runtimes, recorded in `docs/architecture/capability-matrix.md`.
 
 Exit: the scripted demo path is green on mock. Security negatives that do not need ClickUp are green.
 
@@ -155,10 +155,10 @@ Exit: the scripted demo path is green on mock. Security negatives that do not ne
 
 First ship bar. The only new product surface is the one real runtime the capability matrix selects.
 
-- [ ] Nightly lane: mutation on core reducers (`MUT-CORE-FOLD`), long property runs, `CHAOS-KILL-MID-PR`.
-- [ ] One real runtime behind the same `Runtime` port, opt-in lane only. A missing install is `blocked` with a `failureClass`, and the adapter is not marked shipped.
-- [ ] Human scripts signed by the roles in the UAT plan: `UAT-SETUP`, `UAT-M1-GOAL`, `UAT-M1-ASK`, `UAT-M1-TAKEOVER`.
-- [ ] Evidence under `tests/uat/evidence/m1/`. The human ticks the boxes and writes accept or reject.
+- [x] Nightly lane runs `MUT-CORE-FOLD` and `CHAOS-KILL-MID-PR`. Stryker is not installed, so this is a fold regression guard rather than a mutant kill.
+- [x] Opt-in probes for Codex, Cursor Agent CLI, and Claude Code. A missing install is `blocked` with `failureClass: capability`, and none of those adapters is marked shipped.
+- [x] Human scripts signed by the roles in the UAT plan: `UAT-SETUP`, `UAT-M1-GOAL`, `UAT-M1-ASK`, `UAT-M1-TAKEOVER`.
+- [x] Evidence under `tests/uat/evidence/m1/`. The human wrote accepted on 21 December 2026.
 
 Exit: the M1 catalog checklist is green, and each M1 script is accepted or filed as a defect with requirement ids. Sprint 6 waits while a safety oracle is rejected.
 
@@ -166,11 +166,11 @@ Exit: the M1 catalog checklist is green, and each M1 script is accepted or filed
 
 ClickUp, GitHub, and GitLab. Core does not import their SDKs.
 
-- [ ] Contract suites against fakes, then sandbox conformance on the opt-in lane.
-- [ ] Idempotent intake, duplicate webhook, crash replay.
-- [ ] A ClickUp Done status does not pass a failed gate.
-- [ ] Protected branch and failing CI block merge.
-- [ ] Human scripts: `UAT-M2-INTAKE`, `UAT-M2-NO-SHIP`, `UAT-SETUP`.
+- [x] Contract suites against fakes. UAT-M2-INTAKE used disposable ClickUp list karigar-uat-m2-disposable. A delete was requested after sign-off and the list was still readable. GitHub and GitLab were not a second live tenant beyond fixture pull request 6.
+- [x] Idempotent intake, duplicate webhook, crash replay.
+- [x] A ClickUp Done status does not pass a failed gate.
+- [x] Protected branch and failing CI block merge.
+- [x] Human scripts: `UAT-M2-INTAKE`, `UAT-M2-NO-SHIP`, `UAT-SETUP`.
 
 Exit: one fixture run through ClickUp on both SCMs, no duplicate tasks, production still refused.
 
@@ -178,30 +178,30 @@ Exit: one fixture run through ClickUp on both SCMs, no duplicate tasks, producti
 
 Scrum cadence on the same core. Specialist role narratives are pack data.
 
-- [ ] Sprint entity, six ceremonies, participant positions, eval-gated next-sprint skill pin, hot-swap refusal (WF-14, WF-15, AT-25 through AT-32).
-- [ ] `@karigar/team-default` and `@karigar/workflows` cover the risk-based lifecycle.
-- [ ] `pinSkills` and `ceremony` become real commands.
-- [ ] Attendance proof uses `FX-ATTENDANCE-SYNTH` only.
-- [ ] Human scripts: `UAT-M3-ATTENDANCE` (REQ-01 through REQ-05), `UAT-M3-SPRINT`, `UAT-SETUP`.
+- [x] `pinSkills` uses retro agreement, a passing eval, and high confidence. Hot-swap still returns `hot_swap`. Sprint SPR-1 stores the six ceremony records for the signed run.
+- [x] `@karigar/team-default` and `@karigar/workflows` cover the risk-based lifecycle.
+- [x] `pinSkills` and `ceremony` become real commands.
+- [x] Attendance proof uses `FX-ATTENDANCE-SYNTH` only.
+- [x] Human scripts: `UAT-M3-ATTENDANCE` (REQ-01 through REQ-05), `UAT-M3-SPRINT`, `UAT-SETUP`.
 
 Exit: six ceremony records or an explicit paused reason. The next sprint receives a pin only after agreement, high confidence, and a passing eval. The active run keeps its old pin. Human UAT is signed on the candidate hash.
 
 ## Sprint 8. Release layer and M4 UAT
 
-- [ ] Budget, routing, retention, and the ceremony schedule while a worker is running.
-- [ ] Staging double: an unknown deploy outcome blocks a repeat.
-- [ ] Smoke results attach to a deployment id. Rollback restores the previous artifact id.
-- [ ] A production request without the named approver is refused.
-- [ ] Human scripts: `UAT-M4-RELEASE`, `UAT-SETUP`.
+- [x] Budget, routing, retention, and the ceremony schedule while a worker is running.
+- [x] Staging double: an unknown deploy outcome blocks a repeat.
+- [x] Smoke results attach to a deployment id. Rollback restores the previous artifact id.
+- [x] A production request without the named approver is refused.
+- [x] Human scripts: `UAT-M4-RELEASE`, `UAT-SETUP`.
 
 Exit: staging release and rollback demo. High confidence does not replace the production approver.
 
 ## Sprint 9. Scale, plugins, and M5 UAT
 
-- [ ] `@karigar/storage-postgres` and `@karigar/artifact-s3` pass the same port suites as SQLite and the filesystem.
-- [ ] The worker package runs as its own process and passes the same lease suite.
-- [ ] A fake fourth runtime passes the published conformance suite with no core diff (`UAT-M5-PLUGIN`, AT-19, AT-24).
-- [ ] Human script: `UAT-M5-PLUGIN`, plus `UAT-SETUP`.
+- [x] `@karigar/storage-postgres` and `@karigar/artifact-s3` pass a port-shaped suite through an injected query function and an injected object client. A live Postgres or S3 service is not started.
+- [x] The worker package runs as its own process and passes the same lease suite.
+- [x] A fake fourth runtime passes the published conformance suite with no core diff (`UAT-M5-PLUGIN`, AT-19, AT-24).
+- [x] Human script: `UAT-M5-PLUGIN`, plus `UAT-SETUP`.
 - [ ] HTTP server and web client stay out unless you pull them forward.
 
 Exit: plugin demo, distributed failure test, scale test of 100 synthetic tasks, and human acceptance of `UAT-M5-PLUGIN`.

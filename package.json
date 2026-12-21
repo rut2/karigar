@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "vitest run --project fast",
+    "test:coverage": "vitest run --project fast --coverage",
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.packages.json",
@@ -16,6 +17,8 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "@vitest/coverage-v8": "^3.2.7",
+    "fast-check": "^5.0.1",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

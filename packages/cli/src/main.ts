@@ -1,0 +1,237 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import {
+  createLocalBroker,
+  publishGitHubFixturePullRequest,
+} from "@karigar/integration-local";
+import { createMockRuntime } from "@karigar/runtime-mock";
+import { runLocalDemo } from "@karigar/worker";
+import { doctorJson, type ProbeResult } from "./doctor.ts";
+import { initProject } from "./init.ts";
+import {
+  attendanceCommand,
+  confirmCommand,
+  deployCommand,
+  pinCommand,
+  intakeCommand,
+  pluginAddCommand,
+  pluginTestCommand,
+  productionCommand,
+  releaseCommand,
+  rollbackCommand,
+  sprintCommand,
+} from "./later.ts";
+import {
+  answerStatus,
+  buildStatus,
+  evidenceStatus,
+  graphStatus,
+  loadStatus,
+  pauseStatus,
+  resumeStatus,
+  retryStatus,
+  saveStatus,
+  statusFile,
+} from "./m1-status.ts";
+import { runMockWorkflow } from "./mock-workflow.ts";
+
+function commandExists(command: string): boolean {
+  const result = spawnSync("sh", ["-c", 'command -v "$1"', "sh", command], { encoding: "utf8" });
+  return result.status === 0;
+}
+
+function probe(
+  id: string,
+  command: string,
+  exists: (command: string) => boolean,
+  required: boolean,
+  failureClass: ProbeResult["failureClass"],
+  label: string,
+): ProbeResult {
+  const ok = exists(command);
+  return {
+    id,
+    ok,
+    required,
+    failureClass,
+    message: ok ? `${label} is installed` : `${label} is not installed`,
+  };
+}
+
+export function defaultProbes(
+  exists: (command: string) => boolean = commandExists,
+): ProbeResult[] {
+  return [
+    probe("node", "node", exists, true, "installation", "node"),
+    probe("git", "git", exists, true, "installation", "git"),
+    {
+      id: "mock",
+      ok: true,
+      required: true,
+      failureClass: "capability",
+      message: "mock runtime is available",
+    },
+    probe("codex", "codex", exists, false, "capability", "codex cli"),
+    probe(
+      "cursor",
+      "cursor-agent",
+      exists,
+      false,
+      "capability",
+      "cursor agent cli",
+    ),
+    probe(
+      "claude-code",
+      "claude",
+      exists,
+      false,
+      "capability",
+      "claude code cli",
+    ),
+  ];
+}
+
+export function run(
+  argv: string[],
+  directory = process.cwd(),
+): { exitCode: number; stdout: string } {
+  const [command, ...rest] = argv;
+  if (command === "doctor") {
+    const secrets = Object.values(process.env).filter(
+      (value): value is string => typeof value === "string",
+    );
+    const probes = defaultProbes();
+    const report = JSON.parse(doctorJson(probes, secrets)) as { ok: boolean };
+    return { exitCode: report.ok ? 0 : 1, stdout: doctorJson(probes, secrets) };
+  }
+  if (command === "init") {
+    const dirFlag = rest.indexOf("--dir");
+    const target = dirFlag >= 0 ? rest[dirFlag + 1] : directory;
+    if (!target) return { exitCode: 1, stdout: "validation: missing --dir\n" };
+    const result = initProject(target);
+    return { exitCode: 0, stdout: JSON.stringify(result) };
+  }
+  if (command === "mock-run") {
+    return { exitCode: 0, stdout: JSON.stringify(runMockWorkflow()) };
+  }
+  if (command === "run") {
+    const existing = loadStatus(directory);
+    if (existing) return { exitCode: 0, stdout: JSON.stringify(existing) };
+    const runtime = createMockRuntime();
+    const workspace = path.join(directory, ".karigar-local");
+    const broker = createLocalBroker(workspace);
+    const fixtureDir = path.resolve(
+      import.meta.dirname,
+      "../../../tests/fixtures/FX-R1-FAILING-TEST",
+    );
+    const demo = runLocalDemo({
+      runtime,
+      broker,
+      gate: { summary: "pass", exitCode: 1 },
+      workspace,
+      fixtureDir,
+      pullRequestKey: "m1-goal",
+    });
+    const githubRepo = process.env.KARIGAR_GITHUB_REPO;
+    let published: { url: string; id: string } | undefined;
+    if (githubRepo && demo.baseSha && demo.candidateSha) {
+      const result = publishGitHubFixturePullRequest({
+        fixtureRepo: path.join(workspace, "repo"),
+        baseSha: demo.baseSha,
+        headSha: demo.candidateSha,
+        githubRepo,
+        requirementId: demo.requirementIds?.[0] ?? "R1",
+      });
+      published = { url: result.url, id: result.id };
+    }
+    const status = buildStatus(demo, published);
+    mkdirSync(path.dirname(statusFile(directory)), { recursive: true });
+    saveStatus(directory, status);
+    return { exitCode: 0, stdout: JSON.stringify(status) };
+  }
+  if (command === "status") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    return { exitCode: 0, stdout: JSON.stringify(current) };
+  }
+  if (command === "answer") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const result = answerStatus(
+      current,
+      flag(rest, "--decision"),
+      flag(rest, "--revision"),
+    );
+    if (result.exitCode === 0) saveStatus(directory, result.status);
+    return { exitCode: result.exitCode, stdout: result.stdout };
+  }
+  if (command === "pause") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const result = pauseStatus(current);
+    if (result.exitCode === 0) saveStatus(directory, result.status);
+    return { exitCode: result.exitCode, stdout: result.stdout };
+  }
+  if (command === "resume") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const result = resumeStatus(current);
+    if (result.exitCode === 0) saveStatus(directory, result.status);
+    return { exitCode: result.exitCode, stdout: result.stdout };
+  }
+  if (command === "graph") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    return { exitCode: 0, stdout: graphStatus(current) };
+  }
+  if (command === "evidence") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    return {
+      exitCode: 0,
+      stdout: evidenceStatus(current, flag(rest, "--revision")),
+    };
+  }
+  if (command === "retry") {
+    const current = loadStatus(directory);
+    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    const next = retryStatus(current);
+    saveStatus(directory, next);
+    return { exitCode: 0, stdout: JSON.stringify(next) };
+  }
+  if (command === "release") return releaseCommand(directory, flag(rest, "--candidate"));
+  if (command === "intake") {
+    return intakeCommand(directory, {
+      intakeTaskId: flag(rest, "--intake-task"),
+      executionTaskId: flag(rest, "--execution-task"),
+      evidenceUrl: flag(rest, "--evidence"),
+      currentHash: flag(rest, "--current"),
+      staleHash: flag(rest, "--stale"),
+    });
+  }
+  if (command === "sprint") return sprintCommand(directory);
+  if (command === "pin") return pinCommand(directory, flag(rest, "--proposal"));
+  if (command === "attendance") return attendanceCommand(directory, rest);
+  if (command === "deploy") return deployCommand(directory, flag(rest, "--candidate"));
+  if (command === "confirm") return confirmCommand(directory);
+  if (command === "rollback") return rollbackCommand(directory);
+  if (command === "production") return productionCommand(directory, flag(rest, "--candidate"));
+  if (command === "plugin" && rest[0] === "test") return pluginTestCommand(directory);
+  if (command === "plugin" && rest[0] === "add") return pluginAddCommand(directory, flag(rest, "--id"));
+  return { exitCode: 1, stdout: "validation: unknown command\n" };
+}
+
+function flag(args: string[], name: string): string | undefined {
+  const index = args.indexOf(name);
+  return index >= 0 ? args[index + 1] : undefined;
+}
+
+const executedDirectly = process.argv[1]?.includes("main.ts");
+if (executedDirectly) {
+  const result = run(process.argv.slice(2));
+  process.stdout.write(
+    result.stdout.endsWith("\n") ? result.stdout : `${result.stdout}\n`,
+  );
+  process.exitCode = result.exitCode;
+}
