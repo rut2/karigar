@@ -37,7 +37,7 @@ import {
 import { runMockWorkflow } from "./mock-workflow.ts";
 
 function commandExists(command: string): boolean {
-  const result = spawnSync("command", ["-v", command], { encoding: "utf8" });
+  const result = spawnSync("sh", ["-c", 'command -v "$1"', "sh", command], { encoding: "utf8" });
   return result.status === 0;
 }
 
