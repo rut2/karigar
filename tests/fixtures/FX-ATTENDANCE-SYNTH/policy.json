@@ -1,0 +1,17 @@
+{
+  "name": "FX-ATTENDANCE-SYNTH",
+  "timezone": "Asia/Kolkata",
+  "roundingMinutes": 15,
+  "graceMinutes": 0,
+  "admins": ["synthetic-admin"],
+  "people": [
+    { "id": "person-1", "name": "Synthetic Ada", "hours": 8, "arrival": "09:07" },
+    { "id": "person-2", "name": "Synthetic Bao", "hours": 7, "arrival": "09:20" }
+  ],
+  "payrollHours": { "person-1": 8, "person-2": 7 },
+  "rules": {
+    "REQ-02": "Preview deducts one quarter hour when arrival is later than grace. Payroll hours stay unchanged.",
+    "REQ-03": "In Asia/Kolkata, round arrival minutes up to the next 15. 09:07 rounds to 09:15."
+  },
+  "example": { "arrival": "09:07", "rounded": "09:15" }
+}

@@ -7,8 +7,12 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@karigar/application": "workspace:*",
+    "@karigar/core": "workspace:*",
+    "@karigar/integration-clickup": "workspace:*",
     "@karigar/integration-local": "workspace:*",
     "@karigar/runtime-mock": "workspace:*",
+    "@karigar/runtime-plugin": "workspace:*",
     "@karigar/worker": "workspace:*"
   }
 }

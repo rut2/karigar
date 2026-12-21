@@ -175,6 +175,67 @@ describe("application pipeline", () => {
     seedRun(approval.store, { status: "waiting_approval", reworkCycles: 3 });
     expect(approval.application.reject("run-1").error).toBe("rework_exhausted");
   });
+
+  it("[UNIT-APP-SPRINT-001] stores ceremonies and pins the next sprint only", () => {
+    const seeded = app({
+      sprint: {
+        sprintId: "SPR-7",
+        ceremonies: [{ ceremonyId: "CER-9", type: "retrospective", note: "retrospective" }],
+        activePin: "pin-sprint-0",
+        nextPin: "",
+        pending: [{ id: "PROP-old", reason: "objection", state: "waiting_human" }],
+      },
+    });
+    expect(seeded.application.sprint()).toMatchObject({
+      sprintId: "SPR-7",
+      skillPin: "pin-sprint-0",
+      activePin: "pin-sprint-0",
+      nextPin: "",
+      ceremonies: ["CER-9"],
+    });
+    expect(seeded.application.skillsPending()).toEqual([{ id: "PROP-old", blockedBy: "objection" }]);
+    const agree = {
+      participants: [
+        { role: "owner", worked: true, position: "agree" as const },
+        { role: "researcher", worked: false },
+      ],
+      ownerAgrees: true,
+      executing: true,
+      evalPass: true,
+      governance: false,
+    };
+    expect(seeded.application.pinSkills(agree).ok).toBe(true);
+    expect(seeded.application.sprint().nextPin).toBe("next-sprint-only");
+    expect(seeded.application.sprint().activePin).toBe("pin-sprint-0");
+    expect(
+      seeded.application.pinSkills(
+        { ...agree, participants: [{ role: "owner", worked: true, position: "object" }] },
+        { id: "PROP-object" },
+      ).ok,
+    ).toBe(false);
+    expect(
+      seeded.application.pinSkills({ ...agree, governance: true }, { id: "PROP-governance" }).error,
+    ).toBe("low_confidence");
+    expect(seeded.application.pinSkills({ ...agree, executing: false }, { id: "PROP-wait" }).ok).toBe(false);
+    expect(seeded.application.sprint().pending.map((item) => item.reason)).toEqual([
+      "objection",
+      "objection",
+      "governance",
+      "human",
+    ]);
+    expect(seeded.application.sprint().activePin).toBe("pin-sprint-0");
+    const defaults = app({ sprint: {} });
+    expect(defaults.application.sprint()).toMatchObject({
+      sprintId: "SPR-1",
+      activePin: "",
+      nextPin: "",
+      ceremonies: [],
+      pending: [],
+    });
+    expect(defaults.application.ceremony({ type: "daily-scrum", empty: true }).sprint?.ceremonies[0]?.note).toBe(
+      "no new evidence",
+    );
+  });
 });
 
 void initialRun;

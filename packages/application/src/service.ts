@@ -34,6 +34,30 @@ export type IntegrationPort = {
   calls: string[];
 };
 
+export type CeremonyNote = {
+  ceremonyId: string;
+  type: string;
+  note: string;
+  facilitator?: string;
+  participantIds?: string[];
+  status?: "draft" | "recorded";
+  evidenceRefs?: string[];
+};
+
+export type SprintProposal = {
+  id: string;
+  reason: string;
+  state: "waiting_human";
+};
+
+export type SprintState = {
+  sprintId: string;
+  ceremonies: CeremonyNote[];
+  activePin: string;
+  nextPin: string;
+  pending: SprintProposal[];
+};
+
 export type ApplicationDeps = {
   store: StateStore;
   runtime: RuntimePort;
@@ -44,14 +68,42 @@ export type ApplicationDeps = {
   allowProductionDeployment: boolean;
   dryRun?: boolean;
   fold?: typeof coreFold;
+  sprint?: Partial<SprintState>;
 };
 
 export type CommandResult = { ok: boolean; error?: string; run?: StoredRun; effects: Effect[] };
 
 const ACTOR_COMMANDS = new Set(["approve", "reject", "answer", "pinSkills"]);
 
+function blankSprint(source?: Partial<SprintState>): SprintState {
+  return {
+    sprintId: source?.sprintId ?? "SPR-1",
+    ceremonies: source?.ceremonies?.map((item) => ({ ...item })) ?? [],
+    activePin: source?.activePin ?? "",
+    nextPin: source?.nextPin ?? "",
+    pending: source?.pending?.map((item) => ({ ...item })) ?? [],
+  };
+}
+
+function proposalReason(input: Parameters<typeof evaluateRetro>[0]): string {
+  if (input.governance) return "governance";
+  if (input.participants.some((person) => person.position === "object")) return "objection";
+  return "human";
+}
+
 export function createApplication(deps: ApplicationDeps) {
   const fold = deps.fold ?? coreFold;
+  const sprintState = blankSprint(deps.sprint);
+
+  function snapshot(): SprintState {
+    return {
+      sprintId: sprintState.sprintId,
+      ceremonies: sprintState.ceremonies.map((item) => ({ ...item })),
+      activePin: sprintState.activePin,
+      nextPin: sprintState.nextPin,
+      pending: sprintState.pending.map((item) => ({ ...item })),
+    };
+  }
 
   function pipeline(id: string, command: RunCommand, name: string): CommandResult {
     if (ACTOR_COMMANDS.has(name) && deps.shared && !deps.actor) {
@@ -152,13 +204,24 @@ export function createApplication(deps: ApplicationDeps) {
     },
     ceremony(record: { type: string; empty?: boolean }) {
       const key = record.empty ? "no new evidence" : record.type;
-      return { ok: true, effects: [{ type: "CeremonyRecorded", key }] as Effect[] };
+      sprintState.ceremonies.push({
+        ceremonyId: `CER-${sprintState.ceremonies.length + 1}`,
+        type: record.type,
+        note: key,
+      });
+      return { ok: true, effects: [{ type: "CeremonyRecorded", key }] as Effect[], sprint: snapshot() };
     },
-    pinSkills(input: Parameters<typeof evaluateRetro>[0]) {
+    pinSkills(input: Parameters<typeof evaluateRetro>[0], proposal?: { id: string }) {
       if (deps.shared && !deps.actor) return { ok: false, error: "missing_actor", effects: [] as Effect[] };
       const result = evaluateRetro(input);
-      if (!result.pin) return { ok: false, error: result.error ?? "low_confidence", effects: [] as Effect[] };
-      return { ok: true, effects: [{ type: "SkillPinned" }] as Effect[] };
+      if (!result.pin) {
+        if (result.human && proposal) {
+          sprintState.pending.push({ id: proposal.id, reason: proposalReason(input), state: "waiting_human" });
+        }
+        return { ok: false, error: result.error ?? "low_confidence", effects: [] as Effect[], sprint: snapshot() };
+      }
+      sprintState.nextPin = "next-sprint-only";
+      return { ok: true, effects: [{ type: "SkillPinned" }] as Effect[], sprint: snapshot() };
     },
     status(id: string) {
       return deps.store.read(id);
@@ -180,10 +243,21 @@ export function createApplication(deps: ApplicationDeps) {
       return stored.run.gatesPassed.filter((gate) => gate === hash);
     },
     sprint() {
-      return { goal: "", backlog: [] as string[], ceremonies: [] as string[], skillPin: "" };
+      const state = snapshot();
+      return {
+        sprintId: state.sprintId,
+        goal: "",
+        backlog: [] as string[],
+        ceremonies: state.ceremonies.map((item) => item.ceremonyId),
+        skillPin: state.activePin,
+        activePin: state.activePin,
+        nextPin: state.nextPin,
+        records: state.ceremonies,
+        pending: state.pending,
+      };
     },
     skillsPending() {
-      return [] as Array<{ id: string; blockedBy: string }>;
+      return sprintState.pending.map((item) => ({ id: item.id, blockedBy: item.reason }));
     },
   };
 }

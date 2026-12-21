@@ -42,12 +42,24 @@ importers:
 
   packages/cli:
     dependencies:
+      '@karigar/application':
+        specifier: workspace:*
+        version: link:../application
+      '@karigar/core':
+        specifier: workspace:*
+        version: link:../core
+      '@karigar/integration-clickup':
+        specifier: workspace:*
+        version: link:../integration-clickup
       '@karigar/integration-local':
         specifier: workspace:*
         version: link:../integration-local
       '@karigar/runtime-mock':
         specifier: workspace:*
         version: link:../runtime-mock
+      '@karigar/runtime-plugin':
+        specifier: workspace:*
+        version: link:../runtime-plugin
       '@karigar/worker':
         specifier: workspace:*
         version: link:../worker

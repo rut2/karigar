@@ -71,6 +71,15 @@ export function publishGitHubFixturePullRequest(input: {
   }>;
   const found = existing[0];
   if (found) {
+    gh([
+      "pr",
+      "edit",
+      String(found.number),
+      "--repo",
+      input.githubRepo,
+      "--body",
+      `Requirement ${input.requirementId}\n\nCandidate SHA: ${input.headSha}\n`,
+    ]);
     return { url: found.url, number: found.number, id: `pr-${found.number}` };
   }
   const created = gh([

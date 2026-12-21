@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -149,6 +149,8 @@ describe("doctor", () => {
   });
 
   it("runs init once and leaves an existing pack in place", () => {
+    const previousRepo = process.env.KARIGAR_GITHUB_REPO;
+    delete process.env.KARIGAR_GITHUB_REPO;
     const directory = mkdtempSync(path.join(tmpdir(), "karigar-init-"));
     const first = run(["init", "--dir", directory]);
     const second = run(["init", "--dir", directory]);
@@ -271,6 +273,125 @@ describe("doctor", () => {
     rmSync(demoDir, { recursive: true });
     expect(run(["nope"]).exitCode).toBe(1);
     expect(run(["init", "--dir"]).exitCode).toBe(1);
+    rmSync(directory, { recursive: true });
+    if (previousRepo === undefined) delete process.env.KARIGAR_GITHUB_REPO;
+    else process.env.KARIGAR_GITHUB_REPO = previousRepo;
+  });
+
+  it("refuses production, records the sprint, and rolls back the staging double", () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "karigar-later-"));
+    expect(run(["release"], directory).exitCode).toBe(1);
+    const release = run(["release", "--candidate", "abc"], directory);
+    expect(release.exitCode).toBe(1);
+    const refused = JSON.parse(release.stdout) as {
+      summary: string;
+      error: string;
+      candidateSha: string;
+      allowProductionDeployment: boolean;
+      deploymentId: null;
+    };
+    expect(refused).toMatchObject({
+      summary: "production disabled",
+      error: "unauthorized",
+      candidateSha: "abc",
+      allowProductionDeployment: false,
+      deploymentId: null,
+    });
+    const sprint = JSON.parse(run(["sprint"], directory).stdout) as {
+      ceremonyCount: number;
+      dailyScrum: string;
+      activePin: string;
+      nextPin: string;
+    };
+    expect(sprint.ceremonyCount).toBe(6);
+    expect(sprint.dailyScrum).toBe("no new evidence");
+    expect(sprint.activePin).toBe("pin-sprint-0");
+    expect(sprint.nextPin).toBe("");
+    expect(JSON.parse(run(["sprint"], directory).stdout).ceremonyCount).toBe(6);
+    expect(run(["pin"], directory).exitCode).toBe(1);
+    const agreed = JSON.parse(run(["pin", "--proposal", "agree"], directory).stdout) as {
+      nextPin: string;
+      activePin: string;
+    };
+    expect(agreed.nextPin).toBe("next-sprint-only");
+    expect(agreed.activePin).toBe("pin-sprint-0");
+    const objected = JSON.parse(run(["pin", "--proposal", "object"], directory).stdout) as {
+      nextPin: string;
+      pending: Array<{ id: string; reason: string }>;
+    };
+    expect(objected.nextPin).toBe("next-sprint-only");
+    expect(objected.pending.some((item) => item.id === "PROP-object" && item.reason === "objection")).toBe(true);
+    const governed = JSON.parse(run(["pin", "--proposal", "governance"], directory).stdout) as {
+      nextPin: string;
+      pending: Array<{ reason: string }>;
+    };
+    expect(governed.nextPin).toBe("next-sprint-only");
+    expect(governed.pending.some((item) => item.reason === "governance")).toBe(true);
+    const saved = JSON.parse(run(["attendance", "grace", "--actor", "synthetic-admin", "--minutes", "10"], directory).stdout) as {
+      ok: boolean;
+      graceMinutes: number;
+    };
+    expect(saved).toMatchObject({ ok: true, graceMinutes: 10 });
+    const preview = JSON.parse(run(["attendance", "preview", "--actor", "synthetic-admin"], directory).stdout) as {
+      previewDeduction: number;
+      payrollHours: Record<string, number>;
+      payrollUnchanged: boolean;
+    };
+    expect(preview.previewDeduction).toBe(0.25);
+    expect(preview.payrollUnchanged).toBe(true);
+    expect(preview.payrollHours).toEqual({ "person-1": 8, "person-2": 7 });
+    const rounded = JSON.parse(run(["attendance", "round"], directory).stdout) as {
+      timezone: string;
+      rounded: string;
+      matchesRule: boolean;
+    };
+    expect(rounded).toMatchObject({ timezone: "Asia/Kolkata", rounded: "09:15", matchesRule: true });
+    expect(run(["attendance", "policy", "--actor", "synthetic-bao"], directory).exitCode).toBe(1);
+    expect(run(["attendance", "grace", "--actor", "synthetic-bao", "--minutes", "1"], directory).exitCode).toBe(1);
+    expect(JSON.parse(run(["attendance", "policy", "--actor", "synthetic-admin"], directory).stdout).graceMinutes).toBe(10);
+    const audit = JSON.parse(run(["attendance", "audit"], directory).stdout) as {
+      audit: Array<{ rollback: string }>;
+    };
+    expect(audit.audit[0]?.rollback).toBe("restore graceMinutes to 0");
+    expect(run(["attendance", "nope"], directory).exitCode).toBe(1);
+    const first = JSON.parse(run(["deploy", "--candidate", "abc"], directory).stdout) as {
+      error: string;
+      deploymentId: null;
+    };
+    expect(first).toMatchObject({ error: "unknown", deploymentId: null });
+    expect(JSON.parse(run(["deploy", "--candidate", "abc"], directory).stdout).error).toBe("unknown");
+    const confirmed = JSON.parse(run(["confirm"], directory).stdout) as {
+      deploymentId: string;
+      smoke: string;
+      artifactId: string;
+    };
+    expect(confirmed).toMatchObject({ deploymentId: "DEP-1", smoke: "pass", artifactId: "artifact-candidate" });
+    expect(JSON.parse(run(["rollback"], directory).stdout).liveArtifactId).toBe("artifact-previous");
+    expect(run(["deploy", "--candidate", "abc"], directory).exitCode).toBe(1);
+    const production = JSON.parse(run(["production", "--candidate", "abc"], directory).stdout) as {
+      summary: string;
+      error: string;
+      approver: null;
+      deploymentId: null;
+    };
+    expect(production).toMatchObject({
+      summary: "production disabled",
+      error: "unauthorized",
+      approver: null,
+      deploymentId: null,
+    });
+    expect(run(["confirm"], directory).exitCode).toBe(1);
+    expect(JSON.parse(run(["plugin", "test"], directory).stdout).ok).toBe(true);
+    expect(JSON.parse(run(["plugin", "add", "--id", "runtime-plugin"], directory).stdout).error).toBe("unapproved");
+    writeFileSync(
+      path.join(directory, ".karigar-local", "plugin-allowlist.json"),
+      JSON.stringify({ ids: ["runtime-plugin"] }),
+    );
+    expect(JSON.parse(run(["plugin", "add", "--id", "runtime-plugin"], directory).stdout).loaded).toBe(true);
+    writeFileSync(path.join(directory, ".karigar-local", "plugin-allowlist.json"), JSON.stringify({}));
+    expect(run(["plugin", "add", "--id", "runtime-plugin"], directory).exitCode).toBe(1);
+    expect(run(["plugin", "add"], directory).exitCode).toBe(1);
+    expect(run(["plugin"], directory).exitCode).toBe(1);
     rmSync(directory, { recursive: true });
   });
 });

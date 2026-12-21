@@ -10,6 +10,19 @@ import { runLocalDemo } from "@karigar/worker";
 import { doctorJson, type ProbeResult } from "./doctor.ts";
 import { initProject } from "./init.ts";
 import {
+  attendanceCommand,
+  confirmCommand,
+  deployCommand,
+  pinCommand,
+  intakeCommand,
+  pluginAddCommand,
+  pluginTestCommand,
+  productionCommand,
+  releaseCommand,
+  rollbackCommand,
+  sprintCommand,
+} from "./later.ts";
+import {
   answerStatus,
   buildStatus,
   evidenceStatus,
@@ -187,6 +200,25 @@ export function run(
     saveStatus(directory, next);
     return { exitCode: 0, stdout: JSON.stringify(next) };
   }
+  if (command === "release") return releaseCommand(directory, flag(rest, "--candidate"));
+  if (command === "intake") {
+    return intakeCommand(directory, {
+      intakeTaskId: flag(rest, "--intake-task"),
+      executionTaskId: flag(rest, "--execution-task"),
+      evidenceUrl: flag(rest, "--evidence"),
+      currentHash: flag(rest, "--current"),
+      staleHash: flag(rest, "--stale"),
+    });
+  }
+  if (command === "sprint") return sprintCommand(directory);
+  if (command === "pin") return pinCommand(directory, flag(rest, "--proposal"));
+  if (command === "attendance") return attendanceCommand(directory, rest);
+  if (command === "deploy") return deployCommand(directory, flag(rest, "--candidate"));
+  if (command === "confirm") return confirmCommand(directory);
+  if (command === "rollback") return rollbackCommand(directory);
+  if (command === "production") return productionCommand(directory, flag(rest, "--candidate"));
+  if (command === "plugin" && rest[0] === "test") return pluginTestCommand(directory);
+  if (command === "plugin" && rest[0] === "add") return pluginAddCommand(directory, flag(rest, "--id"));
   return { exitCode: 1, stdout: "validation: unknown command\n" };
 }
 
