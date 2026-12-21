@@ -19,7 +19,7 @@ Last reviewed: 21 December 2026. Every row is `not started`.
 |---|---|---|---|
 | S0 | Skeleton | M0 | ready for UAT |
 | S1 | Test cases and harness | M0 | ready for UAT |
-| S2 | Core framework and utilities | M1 | not started |
+| S2 | Core framework and utilities | M1 | ready for UAT |
 | S3 | Foundation code and repository | M1 | not started |
 | S4 | Local slice: worker, gates, hosts | M1 | not started |
 | S5 | M1 QA and UAT | M1 | not started |
@@ -116,11 +116,11 @@ Exit: M0 catalog IDs are green. A human may run `UAT-SETUP` (probes only, under 
 
 M1 engine. Epics E01 and the pure half of E05. Principle 12 and the confidence sections of WF-13.
 
-- [ ] `@karigar/contracts`: Zod schemas for decision records, gate results, pack manifests, project config, domain events, error codes, identifiers, and the ports in design section 4.
-- [ ] `@karigar/core`: `compileWorkflow`, `fold`, `evaluateConfidence`, `evaluatePolicy`, `acceptPlan`.
-- [ ] Pure rules M1 must enforce: non-delegable human decisions, and no execution below high confidence. Full retro agreement waits for Sprint 7.
-- [ ] Pure utilities: frozen clock, sequential ids, redaction of secret-shaped strings.
-- [ ] Catalog sections 3 through 10 for every M1 row, titles carrying `[UNIT-...]` or `[PROP-...]`.
+- [x] `@karigar/contracts`: Zod schemas for decision records, gate results, pack manifests, project config, domain events, error codes, identifiers, and the ports in design section 4.
+- [x] `@karigar/core`: `compileWorkflow`, `fold`, `evaluateConfidence`, `evaluatePolicy`, `acceptPlan`.
+- [x] Pure rules M1 must enforce: non-delegable human decisions, and no execution below high confidence. Full retro agreement waits for Sprint 7.
+- [x] Pure utilities: frozen clock, sequential ids, redaction of secret-shaped strings.
+- [x] Catalog sections 3 through 10 for every M1 row, titles carrying `[UNIT-...]` or `[PROP-...]`.
 
 Exit: `pr-fast` green. 100% line and branch on contracts and core. No CLI journey yet.
 

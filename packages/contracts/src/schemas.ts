@@ -605,6 +605,62 @@ export const contextBundleSchema = z
   })
   .strict();
 
+export const portNames = [
+  "Clock",
+  "IdGenerator",
+  "StateStore",
+  "ArtifactStore",
+  "Queue",
+  "Runtime",
+  "GateRunner",
+  "SecretBroker",
+  "IntegrationBroker",
+] as const;
+
+export interface Clock {
+  now(): string;
+}
+
+export interface IdGenerator {
+  next(scope: string): string;
+}
+
+export interface StateStore {
+  commit(state: unknown, outbox: unknown): { ok: true } | { ok: false; error: "unknown" };
+  read(id: string): unknown;
+}
+
+export interface ArtifactStore {
+  put(bytes: Uint8Array): { hash: string };
+  get(hash: string): Uint8Array | undefined;
+}
+
+export interface Queue {
+  lease(workerId: string): { generation: number } | undefined;
+  fence(generation: number): boolean;
+}
+
+export interface Runtime {
+  probe(): { ok: boolean; failureClass?: string };
+  execute(task: unknown): { outcome: "succeeded" | "failed" | "blocked" | "unknown" };
+  cancel(attemptId: string): { outcome: "canceled" | "unknown" };
+  reconcile(key: string): { outcome: "succeeded" | "failed" | "unknown" };
+}
+
+export interface GateRunner {
+  run(command: readonly string[]): { exitCode: number; stdout: string; stderr: string };
+}
+
+export interface SecretBroker {
+  resolve(ref: string): { handle: string } | { error: "auth" };
+}
+
+export interface IntegrationBroker {
+  upsert(key: string, body: unknown): { outcome: "succeeded" | "unknown" };
+  reconcile(key: string): { outcome: "succeeded" | "failed" | "unknown" };
+  dryRun(body: unknown): { writes: 0 };
+}
+
 export const waiverSchema = z
   .object({
     owner: z.string().min(1),

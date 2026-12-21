@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { coverageSample, errorCodes, isErrorCode } from "./errors.ts";
-import { packageName } from "./index.ts";
+import { packageName, portNames } from "./index.ts";
 import {
   agentResultSchema,
   approvalSchema,
@@ -371,6 +371,17 @@ describe("error codes", () => {
     expect(coverageSample(true)).toBe("covered");
     expect(coverageSample(false)).toBe("also-covered");
     expect(packageName).toBe("@karigar/contracts");
+    expect(portNames).toEqual([
+      "Clock",
+      "IdGenerator",
+      "StateStore",
+      "ArtifactStore",
+      "Queue",
+      "Runtime",
+      "GateRunner",
+      "SecretBroker",
+      "IntegrationBroker",
+    ]);
   });
 });
 

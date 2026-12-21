@@ -1,1 +1,30 @@
 export const packageName = "@karigar/core";
+
+export {
+  RUBRIC_KEYS,
+  acceptPlan,
+  autonomyEffects,
+  cacheKey,
+  classifyTier,
+  closeFinding,
+  compileWorkflow,
+  createFrozenClock,
+  createSequentialIds,
+  deriveStage,
+  downstreamReady,
+  emergencyAllowed,
+  evaluateConfidence,
+  evaluatePolicy,
+  fold,
+  foldTask,
+  gateSatisfies,
+  initialRun,
+  judgeCommandGate,
+  leaseReady,
+  redactText,
+  redactValue,
+  replay,
+  requiredStages,
+  simulationSatisfiesDecision,
+} from "./engine.ts";
+export type { CompiledStage, ConfidenceInput, Effect, FoldResult, PlanTask, PolicyLayer, Run, RunCommand, RunStatus, StageInput, TaskState, TaskStatus } from "./engine.ts";

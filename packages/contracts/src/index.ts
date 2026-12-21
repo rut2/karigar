@@ -35,4 +35,16 @@ export {
   skillChangeProposalSchema,
   waiverSchema,
   workflowSchema,
+  portNames,
+} from "./schemas.ts";
+export type {
+  ArtifactStore,
+  Clock,
+  GateRunner,
+  IdGenerator,
+  IntegrationBroker,
+  Queue,
+  Runtime,
+  SecretBroker,
+  StateStore,
 } from "./schemas.ts";

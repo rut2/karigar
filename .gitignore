@@ -1,6 +1,6 @@
 node_modules/
 dist/
-coverage/
+/coverage/
 .karigar-local/
 *.tsbuildinfo
 .DS_Store
