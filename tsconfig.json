@@ -15,7 +15,10 @@
       "@karigar/integration-local": ["./packages/integration-local/src/index.ts"],
       "@karigar/integration-clickup": ["./packages/integration-clickup/src/index.ts"],
       "@karigar/integration-github": ["./packages/integration-github/src/index.ts"],
-      "@karigar/integration-gitlab": ["./packages/integration-gitlab/src/index.ts"]
+      "@karigar/integration-gitlab": ["./packages/integration-gitlab/src/index.ts"],
+      "@karigar/storage-postgres": ["./packages/storage-postgres/src/index.ts"],
+      "@karigar/artifact-s3": ["./packages/artifact-s3/src/index.ts"],
+      "@karigar/runtime-plugin": ["./packages/runtime-plugin/src/index.ts"]
     }
   },
   "include": ["tests/**/*.ts", "vitest.config.ts"],

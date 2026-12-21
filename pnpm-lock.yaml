@@ -38,6 +38,8 @@ importers:
 
   packages/artifact-fs: {}
 
+  packages/artifact-s3: {}
+
   packages/cli: {}
 
   packages/contracts:
@@ -70,11 +72,15 @@ importers:
 
   packages/runtime-mock: {}
 
+  packages/runtime-plugin: {}
+
   packages/sdk:
     dependencies:
       '@karigar/application':
         specifier: workspace:*
         version: link:../application
+
+  packages/storage-postgres: {}
 
   packages/storage-sqlite: {}
 

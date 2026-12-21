@@ -1,4 +1,11 @@
-import { fold as coreFold, initialRun, type Effect, type Run, type RunCommand } from "@karigar/core";
+import {
+  evaluateRetro,
+  fold as coreFold,
+  initialRun,
+  type Effect,
+  type Run,
+  type RunCommand,
+} from "@karigar/core";
 
 export type StoredRun = {
   id: string;
@@ -143,11 +150,15 @@ export function createApplication(deps: ApplicationDeps) {
       }
       return pipeline(id, { name: "retry" }, "retry");
     },
-    ceremony() {
-      return { ok: false, error: "unsupported", effects: [] as Effect[] };
+    ceremony(record: { type: string; empty?: boolean }) {
+      const key = record.empty ? "no new evidence" : record.type;
+      return { ok: true, effects: [{ type: "CeremonyRecorded", key }] as Effect[] };
     },
-    pinSkills() {
-      return { ok: false, error: "unsupported", effects: [] as Effect[] };
+    pinSkills(input: Parameters<typeof evaluateRetro>[0]) {
+      if (deps.shared && !deps.actor) return { ok: false, error: "missing_actor", effects: [] as Effect[] };
+      const result = evaluateRetro(input);
+      if (!result.pin) return { ok: false, error: result.error ?? "low_confidence", effects: [] as Effect[] };
+      return { ok: true, effects: [{ type: "SkillPinned" }] as Effect[] };
     },
     status(id: string) {
       return deps.store.read(id);

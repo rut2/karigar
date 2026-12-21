@@ -113,8 +113,27 @@ describe("application pipeline", () => {
     expect(application.graph("missing")).toEqual({ status: undefined, stale: [] });
     expect(application.decisions("missing")).toEqual([]);
     expect(application.evidence("missing", "abc")).toEqual([]);
-    expect(application.ceremony().error).toBe("unsupported");
-    expect(application.pinSkills().error).toBe("unsupported");
+    expect(application.ceremony({ type: "daily-scrum", empty: true }).effects[0]?.key).toBe("no new evidence");
+    expect(application.ceremony({ type: "retrospective" }).effects[0]?.key).toBe("retrospective");
+    const retro = {
+      participants: [{ role: "owner", worked: true, position: "agree" as const }],
+      ownerAgrees: true,
+      executing: true,
+      evalPass: true,
+      governance: false,
+    };
+    expect(application.pinSkills({ ...retro, evalPass: false }).error).toBe("low_confidence");
+    expect(application.pinSkills(retro).effects[0]?.type).toBe("SkillPinned");
+    const shared = app({ shared: true });
+    expect(shared.application.pinSkills(retro).error).toBe("missing_actor");
+    const governed = app();
+    expect(governed.application.pinSkills({ ...retro, governance: true }).error).toBe("low_confidence");
+    expect(
+      governed.application.pinSkills({
+        ...retro,
+        participants: [{ role: "owner", worked: true, position: "abstain" }],
+      }).error,
+    ).toBe("validation");
     expect(application.sprint().skillPin).toBe("");
     expect(application.skillsPending()).toEqual([]);
     const version = store.version();

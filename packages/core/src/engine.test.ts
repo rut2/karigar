@@ -4,6 +4,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   acceptPlan,
+  evaluateRetro,
+  stageRelease,
   autonomyEffects,
   cacheKey,
   classifyTier,
@@ -790,7 +792,41 @@ describe("core", () => {
     expect(fold(initialRun({ unknownKeys: ["x"] }), { name: "reconcile_unknown" }).run.unknownKeys).toEqual(["x"]);
   });
 
-  it("[UNIT-CORE-FINDING-001] [UNIT-CORE-GATE-STATUS-001] closes a finding only with evidence or a human", () => {
+  it("[UNIT-CORE-RETRO-001] [UNIT-CORE-RETRO-002] [UNIT-CORE-RETRO-004] [UNIT-CORE-RETRO-005] [UNIT-CORE-RETRO-006] [UNIT-CORE-RETRO-007] [UNIT-CORE-PIN-001] pins only after agreement, confidence, and a passing eval", () => {
+  const base = {
+    participants: [
+      { role: "owner", worked: true, position: "agree" as const },
+      { role: "idle", worked: false, position: "object" as const },
+    ],
+    ownerAgrees: true,
+    executing: true,
+    evalPass: true,
+    governance: false,
+  };
+  expect(evaluateRetro(base).pin).toBe(true);
+  expect(evaluateRetro({ ...base, participants: [{ role: "owner", worked: true }] }).pin).toBe(false);
+  expect(evaluateRetro({ ...base, participants: [{ role: "owner", worked: true, position: "object" }] }).human).toBe(true);
+  expect(evaluateRetro({ ...base, participants: [{ role: "owner", worked: true, position: "abstain" }] }).error).toBe(
+    "validation",
+  );
+  expect(evaluateRetro({ ...base, evalPass: false }).pin).toBe(false);
+  expect(evaluateRetro({ ...base, executing: false }).human).toBe(true);
+  expect(evaluateRetro({ ...base, ownerAgrees: false }).human).toBe(true);
+  expect(evaluateRetro({ ...base, governance: true }).human).toBe(true);
+  expect(evaluateRetro({ ...base, participants: [{ role: "reviewer", worked: true, position: "agree" }] }).pin).toBe(true);
+});
+
+it("[UNIT-CORE-S16-001] [E2E-M4-STAGING] blocks an unknown deploy and rolls back to the previous artifact", () => {
+  expect(stageRelease({ known: false, artifactId: "new", production: false }).error).toBe("unknown");
+  expect(stageRelease({ known: true, artifactId: "new", previousArtifactId: "old", production: false }).rollbackTo).toBe(
+    "old",
+  );
+  expect(stageRelease({ known: true, artifactId: "new", production: true }).error).toBe("unauthorized");
+  expect(stageRelease({ known: true, artifactId: "new", production: true, approver: "ada" }).ok).toBe(true);
+  expect(stageRelease({ known: true, artifactId: "new", production: false }).rollbackTo).toBeUndefined();
+});
+
+it("[UNIT-CORE-FINDING-001] [UNIT-CORE-GATE-STATUS-001] closes a finding only with evidence or a human", () => {
     expect(closeFinding({ executing: false, human: false, authorSummary: true })).toBe(false);
     expect(closeFinding({ executing: true, human: false, authorSummary: true })).toBe(true);
     expect(closeFinding({ executing: false, human: true, authorSummary: false })).toBe(true);

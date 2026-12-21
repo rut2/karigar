@@ -15,6 +15,7 @@ export {
   emergencyAllowed,
   evaluateConfidence,
   evaluatePolicy,
+  evaluateRetro,
   fold,
   foldTask,
   gateSatisfies,
@@ -26,5 +27,6 @@ export {
   replay,
   requiredStages,
   simulationSatisfiesDecision,
+  stageRelease,
 } from "./engine.ts";
 export type { CompiledStage, ConfidenceInput, Effect, FoldResult, PlanTask, PolicyLayer, Run, RunCommand, RunStatus, StageInput, TaskState, TaskStatus } from "./engine.ts";

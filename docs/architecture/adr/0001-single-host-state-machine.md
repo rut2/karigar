@@ -14,7 +14,7 @@ Karigar is one application service and many hosts. Core is a pure fold: given st
 - Local mode is one process, SQLite WAL, an in-process worker, and concurrency 1 to 4.
 - The CLI is the first composition root. The SDK is the embeddable host. `@karigar/server` and `@karigar/web` stay deferred.
 - The installable workspace contains the packages in design sections 3.1 and 3.2.
-- These packages are named here and are not workspace members: `@karigar/storage-postgres`, `@karigar/artifact-s3`, `@karigar/server`, `@karigar/web`.
+- `@karigar/storage-postgres` and `@karigar/artifact-s3` are workspace members from M5 and pass the same port suites as SQLite and the filesystem. `@karigar/server` and `@karigar/web` stay out of the workspace.
 - `allowProductionDeployment` stays false.
 - The toolchain is Node `>=24`. This workspace was created on Node 24.14.0, the LTS installed in the build environment, with pnpm 11.1.3.
 

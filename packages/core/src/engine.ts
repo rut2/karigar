@@ -682,6 +682,36 @@ export function deriveStage(
   return "running";
 }
 
+export function evaluateRetro(input: {
+  participants: Array<{ role: string; worked: boolean; position?: "agree" | "object" | "abstain" }>;
+  ownerAgrees: boolean;
+  executing: boolean;
+  evalPass: boolean;
+  governance: boolean;
+}): { pin: boolean; human: boolean; error?: string } {
+  const voters = input.participants.filter((person) => person.worked);
+  if (voters.some((person) => !person.position)) return { pin: false, human: false };
+  if (voters.some((person) => person.position === "object")) return { pin: false, human: true };
+  const owner = voters.find((person) => person.role === "owner");
+  if (owner?.position === "abstain") return { pin: false, human: false, error: "validation" };
+  if (!input.evalPass) return { pin: false, human: false };
+  if (!input.executing || !input.ownerAgrees) return { pin: false, human: true };
+  if (input.governance) return { pin: false, human: true };
+  return { pin: true, human: false };
+}
+
+export function stageRelease(input: {
+  known: boolean;
+  artifactId: string;
+  previousArtifactId?: string;
+  approver?: string;
+  production: boolean;
+}): { ok: boolean; error?: string; artifactId?: string; rollbackTo?: string } {
+  if (input.production && !input.approver) return { ok: false, error: "unauthorized" };
+  if (!input.known) return { ok: false, error: "unknown", artifactId: input.artifactId };
+  return { ok: true, artifactId: input.artifactId, rollbackTo: input.previousArtifactId };
+}
+
 export function downstreamReady(predecessor: { skipped: boolean; notApplicableRecord: boolean; artifacts: boolean }): boolean {
   if (!predecessor.skipped) return true;
   return predecessor.notApplicableRecord && predecessor.artifacts;

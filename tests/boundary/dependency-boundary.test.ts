@@ -24,6 +24,9 @@ export const INSTALLABLE = [
   "integration-gitlab",
   "gate-command",
   "worker",
+  "storage-postgres",
+  "artifact-s3",
+  "runtime-plugin",
 ] as const;
 
 export const ADAPTERS = [
@@ -39,11 +42,14 @@ export const ADAPTERS = [
   "integration-gitlab",
   "gate-command",
   "worker",
+  "storage-postgres",
+  "artifact-s3",
+  "runtime-plugin",
 ] as const;
 
 export const HOSTS = ["cli", "sdk"] as const;
 
-export const DEFERRED = ["storage-postgres", "artifact-s3", "server", "web"] as const;
+export const DEFERRED = ["server", "web"] as const;
 
 const VENDOR_PREFIXES = [
   "@clickup/",
