@@ -13,7 +13,7 @@ The canvas is the visual review page. Its sprint statuses are a copy of the chec
 
 ## Status checklist
 
-Last reviewed: 21 December 2026. M0 is accepted from the signed `UAT-SETUP` report. Later milestones stay `ready for UAT`. The local M2 production refusal, M3 sprint and attendance commands, M4 staging double, and M5 plugin commands were run the same day. `UAT-M2-INTAKE` stays blocked without a disposable ClickUp list. None of those scripts is accepted.
+Last reviewed: 21 December 2026. M0 is accepted from the signed `UAT-SETUP` report. Later milestones stay `ready for UAT`. The scripts are ready to sign on candidate `ee45a6e` and fixture `dadc2fe`. `UAT-M4-RELEASE` waits until `UAT-M3-ATTENDANCE` is accepted. None of those scripts is accepted.
 
 | Sprint | Name | Milestone | Status |
 |---|---|---|---|
