@@ -1,4 +1,9 @@
 import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { createLocalBroker } from "@karigar/integration-local";
+import { createMockRuntime } from "@karigar/runtime-mock";
+import { runLocalDemo } from "@karigar/worker";
 import { doctorJson, type ProbeResult } from "./doctor.ts";
 import { initProject } from "./init.ts";
 import { runMockWorkflow } from "./mock-workflow.ts";
@@ -8,22 +13,28 @@ function commandExists(command: string): boolean {
   return result.status === 0;
 }
 
-export function defaultProbes(): ProbeResult[] {
+function probe(
+  id: string,
+  command: string,
+  exists: (command: string) => boolean,
+  required: boolean,
+  failureClass: ProbeResult["failureClass"],
+  label: string,
+): ProbeResult {
+  const ok = exists(command);
+  return {
+    id,
+    ok,
+    required,
+    failureClass,
+    message: ok ? `${label} is installed` : `${label} is not installed`,
+  };
+}
+
+export function defaultProbes(exists: (command: string) => boolean = commandExists): ProbeResult[] {
   return [
-    {
-      id: "node",
-      ok: commandExists("node"),
-      required: true,
-      failureClass: "installation",
-      message: "node is required",
-    },
-    {
-      id: "git",
-      ok: commandExists("git"),
-      required: true,
-      failureClass: "installation",
-      message: "git is required",
-    },
+    probe("node", "node", exists, true, "installation", "node"),
+    probe("git", "git", exists, true, "installation", "git"),
     {
       id: "mock",
       ok: true,
@@ -31,27 +42,9 @@ export function defaultProbes(): ProbeResult[] {
       failureClass: "capability",
       message: "mock runtime is available",
     },
-    {
-      id: "codex",
-      ok: commandExists("codex"),
-      required: false,
-      failureClass: "capability",
-      message: "codex cli is not installed",
-    },
-    {
-      id: "cursor",
-      ok: commandExists("cursor-agent") || commandExists("agent"),
-      required: false,
-      failureClass: "capability",
-      message: "cursor agent cli is not installed",
-    },
-    {
-      id: "claude-code",
-      ok: commandExists("claude"),
-      required: false,
-      failureClass: "capability",
-      message: "claude code cli is not installed",
-    },
+    probe("codex", "codex", exists, false, "capability", "codex cli"),
+    probe("cursor", "cursor-agent", exists, false, "capability", "cursor agent cli"),
+    probe("claude-code", "claude", exists, false, "capability", "claude code cli"),
   ];
 }
 
@@ -59,7 +52,9 @@ export function run(argv: string[], directory = process.cwd()): { exitCode: numb
   const [command, ...rest] = argv;
   if (command === "doctor") {
     const secrets = Object.values(process.env).filter((value): value is string => typeof value === "string");
-    return { exitCode: 0, stdout: doctorJson(defaultProbes(), secrets) };
+    const probes = defaultProbes();
+    const report = JSON.parse(doctorJson(probes, secrets)) as { ok: boolean };
+    return { exitCode: report.ok ? 0 : 1, stdout: doctorJson(probes, secrets) };
   }
   if (command === "init") {
     const dirFlag = rest.indexOf("--dir");
@@ -70,6 +65,35 @@ export function run(argv: string[], directory = process.cwd()): { exitCode: numb
   }
   if (command === "mock-run") {
     return { exitCode: 0, stdout: JSON.stringify(runMockWorkflow()) };
+  }
+  if (command === "run") {
+    const runtime = createMockRuntime();
+    const broker = createLocalBroker();
+    const demo = runLocalDemo({ runtime, broker, gate: { summary: "pass", exitCode: 1 } });
+    const status = {
+      state: demo.questions.length > 0 ? "waiting_human" : "completed",
+      decisionId: demo.questions[0] ?? null,
+      question:
+        demo.questions.length > 0
+          ? "Medium confidence. Confirm the implementation choice before continuing."
+          : null,
+      gate: demo.gate,
+      pullRequestId: demo.pullRequest.id,
+      merged: demo.merged,
+      pullRequestCount: broker.list().length,
+    };
+    const file = path.join(directory, ".karigar-local", "status.json");
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(status));
+    return { exitCode: 0, stdout: JSON.stringify(status) };
+  }
+  if (command === "status") {
+    const file = path.join(directory, ".karigar-local", "status.json");
+    try {
+      return { exitCode: 0, stdout: readFileSync(file, "utf8") };
+    } catch {
+      return { exitCode: 1, stdout: "validation: no run\n" };
+    }
   }
   return { exitCode: 1, stdout: "validation: unknown command\n" };
 }

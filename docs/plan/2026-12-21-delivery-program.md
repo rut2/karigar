@@ -13,12 +13,12 @@ The canvas is the visual review page. Its sprint statuses are a copy of the chec
 
 ## Status checklist
 
-Last reviewed: 21 December 2026. Every row is `not started`.
+Last reviewed: 21 December 2026. M0 is accepted from the signed `UAT-SETUP` report. Later milestones stay `ready for UAT`.
 
 | Sprint | Name | Milestone | Status |
 |---|---|---|---|
-| S0 | Skeleton | M0 | ready for UAT |
-| S1 | Test cases and harness | M0 | ready for UAT |
+| S0 | Skeleton | M0 | accepted |
+| S1 | Test cases and harness | M0 | accepted |
 | S2 | Core framework and utilities | M1 | ready for UAT |
 | S3 | Foundation code and repository | M1 | ready for UAT |
 | S4 | Local slice: worker, gates, hosts | M1 | ready for UAT |
@@ -34,7 +34,7 @@ Milestone acceptance (human scripts plus the automated checklist for that milest
 
 | Milestone | Automated | Human scripts | Status |
 |---|---|---|---|
-| M0 | Harness, ratchet, doctor, coverage gate | `UAT-SETUP` | ready for UAT |
+| M0 | Harness, ratchet, doctor, coverage gate | `UAT-SETUP` | accepted |
 | M1 | Test catalog section 20, M1 rows | `UAT-SETUP`, `UAT-M1-GOAL`, `UAT-M1-ASK`, `UAT-M1-TAKEOVER` | ready for UAT |
 | M2 | ClickUp and SCM contract suites | `UAT-SETUP`, `UAT-M2-INTAKE`, `UAT-M2-NO-SHIP` | ready for UAT |
 | M3 | Ceremony, retro, skill pin, attendance fixture | `UAT-SETUP`, `UAT-M3-ATTENDANCE`, `UAT-M3-SPRINT` | ready for UAT |

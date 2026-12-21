@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { doctorJson, doctorReport, failureClasses } from "./doctor.ts";
 import { initProject } from "./init.ts";
-import { run } from "./main.ts";
+import { defaultProbes, run } from "./main.ts";
 import { redact } from "./redact.ts";
 
 const classes = ["installation", "auth", "capability", "permission", "connectivity"] as const;
@@ -62,6 +62,18 @@ describe("doctor", () => {
     expect(classes).toContain(report.failureClass);
   });
 
+  it("[HOST-CLI-DOCTOR-001] names an installed command and a missing cursor-agent", () => {
+    const probes = defaultProbes((command) => command === "node" || command === "git" || command === "agent" || command === "codex");
+    expect(probes.find((row) => row.id === "codex")).toMatchObject({ ok: true, message: "codex cli is installed" });
+    expect(probes.find((row) => row.id === "cursor")).toMatchObject({
+      ok: false,
+      failureClass: "capability",
+      message: "cursor agent cli is not installed",
+    });
+    expect(probes.find((row) => row.id === "claude-code")?.ok).toBe(false);
+    expect(probes.find((row) => row.id === "mock")?.message).toBe("mock runtime is available");
+  });
+
   it("redacts short ignored values and pattern-shaped secrets", () => {
     expect(redact("ghp_abcdefghijklmnopqrstuvwxyz", [])).toContain("[redacted]");
     expect(redact("keep short", ["short"])).toBe("keep short");
@@ -76,6 +88,24 @@ describe("doctor", () => {
     expect(JSON.parse(second.stdout)).toEqual({ wrote: [] });
     expect(initProject(directory).wrote).toEqual([]);
     expect(run(["mock-run"]).exitCode).toBe(0);
+    const demoDir = mkdtempSync(path.join(tmpdir(), "karigar-demo-"));
+    const demo = JSON.parse(run(["run"], demoDir).stdout) as {
+      state: string;
+      decisionId: string;
+      gate: string;
+      merged: boolean;
+      pullRequestCount: number;
+    };
+    expect(demo).toMatchObject({
+      state: "waiting_human",
+      decisionId: "DEC-medium",
+      gate: "fail",
+      merged: false,
+      pullRequestCount: 1,
+    });
+    expect(JSON.parse(run(["status"], demoDir).stdout).decisionId).toBe("DEC-medium");
+    expect(run(["status"], directory).exitCode).toBe(1);
+    rmSync(demoDir, { recursive: true });
     expect(run(["nope"]).exitCode).toBe(1);
     expect(run(["init", "--dir"]).exitCode).toBe(1);
     rmSync(directory, { recursive: true });

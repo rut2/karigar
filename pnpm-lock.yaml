@@ -40,7 +40,17 @@ importers:
 
   packages/artifact-s3: {}
 
-  packages/cli: {}
+  packages/cli:
+    dependencies:
+      '@karigar/integration-local':
+        specifier: workspace:*
+        version: link:../integration-local
+      '@karigar/runtime-mock':
+        specifier: workspace:*
+        version: link:../runtime-mock
+      '@karigar/worker':
+        specifier: workspace:*
+        version: link:../worker
 
   packages/contracts:
     dependencies:
