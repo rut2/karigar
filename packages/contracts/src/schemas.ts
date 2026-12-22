@@ -51,7 +51,10 @@ export const decisionSchema = z
   })
   .strict()
   .superRefine((value, ctx) => {
-    if (value.alternatives.length === 0 && !/empty alternatives/i.test(value.confidenceRationale)) {
+    if (
+      value.alternatives.length === 0 &&
+      !/empty alternatives/i.test(value.confidenceRationale)
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["alternatives"],
@@ -81,7 +84,14 @@ export function parseDecision(
   return parsed;
 }
 
-export const gateStatuses = ["pass", "fail", "blocked", "not_applicable", "unknown", "waived"] as const;
+export const gateStatuses = [
+  "pass",
+  "fail",
+  "blocked",
+  "not_applicable",
+  "unknown",
+  "waived",
+] as const;
 
 export const gateEvidenceSchema = z
   .object({
@@ -127,13 +137,17 @@ export const gateResultSchema = z
     }
   });
 
-export function gateSatisfiesPass(status: (typeof gateStatuses)[number]): boolean {
+export function gateSatisfiesPass(
+  status: (typeof gateStatuses)[number],
+): boolean {
   return status === "pass";
 }
 
-const relativePath = z.string().refine((value) => !value.includes("..") && !value.startsWith("/"), {
-  message: "pack path must stay inside the pack",
-});
+const relativePath = z
+  .string()
+  .refine((value) => !value.includes("..") && !value.startsWith("/"), {
+    message: "pack path must stay inside the pack",
+  });
 
 export const packManifestSchema = z
   .object({
@@ -221,7 +235,11 @@ const routeValueSchema = z.union([
     .strict(),
 ]);
 
-function providerIssue(ctx: z.RefinementCtx, path: (string | number)[], message: string): void {
+function providerIssue(
+  ctx: z.RefinementCtx,
+  path: (string | number)[],
+  message: string,
+): void {
   ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
 }
 
@@ -244,38 +262,53 @@ export const providerProfileSchema = z
   .strict()
   .superRefine((value, ctx) => {
     const enabled = new Set(value.enabled);
-    if (!enabled.has(value.default)) providerIssue(ctx, ["default"], "disabled_provider");
+    if (!enabled.has(value.default))
+      providerIssue(ctx, ["default"], "disabled_provider");
     const models = value.models;
     if (!models) {
-      if (value.defaultModel) providerIssue(ctx, ["defaultModel"], "model_unassigned");
+      if (value.defaultModel)
+        providerIssue(ctx, ["defaultModel"], "model_unassigned");
       for (const [role, route] of Object.entries(value.routing ?? {})) {
-        if (typeof route !== "string") providerIssue(ctx, ["routing", role], "model_unassigned");
-        else if (!enabled.has(route)) providerIssue(ctx, ["routing", role], "disabled_provider");
+        if (typeof route !== "string")
+          providerIssue(ctx, ["routing", role], "model_unassigned");
+        else if (!enabled.has(route))
+          providerIssue(ctx, ["routing", role], "disabled_provider");
       }
       return;
     }
     if (!value.defaultModel || !models[value.defaultModel]) {
-      providerIssue(ctx, ["defaultModel"], value.defaultModel ? "unknown_model" : "model_unassigned");
+      providerIssue(
+        ctx,
+        ["defaultModel"],
+        value.defaultModel ? "unknown_model" : "model_unassigned",
+      );
       return;
     }
     const selected = models[value.defaultModel];
-    if (selected.tier === "high") providerIssue(ctx, ["defaultModel"], "high_default");
-    if (selected.provider !== value.default) providerIssue(ctx, ["defaultModel"], "disabled_provider");
+    if (selected.tier === "high")
+      providerIssue(ctx, ["defaultModel"], "high_default");
+    if (selected.provider !== value.default)
+      providerIssue(ctx, ["defaultModel"], "disabled_provider");
     for (const [id, model] of Object.entries(models)) {
-      if (enabled.has(id) || id === value.default) providerIssue(ctx, ["models", id], "ambiguous_route");
-      if (!enabled.has(model.provider)) providerIssue(ctx, ["models", id], "disabled_provider");
+      if (enabled.has(id) || id === value.default)
+        providerIssue(ctx, ["models", id], "ambiguous_route");
+      if (!enabled.has(model.provider))
+        providerIssue(ctx, ["models", id], "disabled_provider");
     }
     for (const [role, route] of Object.entries(value.routing ?? {})) {
       if (typeof route === "string") {
         const named = models[route];
         if (named) {
-          if (!enabled.has(named.provider)) providerIssue(ctx, ["routing", role], "disabled_provider");
-        } else if (!enabled.has(route)) providerIssue(ctx, ["routing", role], "unknown_model");
+          if (!enabled.has(named.provider))
+            providerIssue(ctx, ["routing", role], "disabled_provider");
+        } else if (!enabled.has(route))
+          providerIssue(ctx, ["routing", role], "unknown_model");
       } else {
         const named = models[route.model];
         if (!named || named.provider !== route.provider) {
           providerIssue(ctx, ["routing", role], "unknown_model");
-        } else if (!enabled.has(route.provider)) providerIssue(ctx, ["routing", role], "disabled_provider");
+        } else if (!enabled.has(route.provider))
+          providerIssue(ctx, ["routing", role], "disabled_provider");
       }
     }
   });
@@ -294,7 +327,10 @@ export const projectConfigSchema = z
           z
             .object({
               id: z.string().min(1),
-              path: z.string().min(1).refine((value) => !value.includes("*"), "ambiguous path"),
+              path: z
+                .string()
+                .min(1)
+                .refine((value) => !value.includes("*"), "ambiguous path"),
               scm: z.enum(["github", "gitlab", "local"]),
               defaultBranch: z.string().min(1),
             })
@@ -305,7 +341,13 @@ export const projectConfigSchema = z
     providers: providerProfileSchema,
     execution: z
       .object({
-        mode: z.enum(["plan-only", "supervised", "approval-gated", "policy-autonomous", "emergency"]),
+        mode: z.enum([
+          "plan-only",
+          "supervised",
+          "approval-gated",
+          "policy-autonomous",
+          "emergency",
+        ]),
         maxConcurrentTasks: z.number().int().positive(),
         maxConcurrentPerRepository: z.number().int().positive(),
         maxAttempts: z.number().int().positive(),
@@ -363,7 +405,10 @@ export const projectConfigSchema = z
           .strict(),
         scm: z
           .object({
-            github: z.object({ credentialRef: credentialRefSchema }).strict().optional(),
+            github: z
+              .object({ credentialRef: credentialRefSchema })
+              .strict()
+              .optional(),
             gitlab: z
               .object({
                 baseUrl: z.string().url(),
@@ -450,7 +495,9 @@ export const projectConfigSchema = z
     }
   });
 
-export function productionDisabled(config: z.infer<typeof projectConfigSchema>): boolean {
+export function productionDisabled(
+  config: z.infer<typeof projectConfigSchema>,
+): boolean {
   return config.execution.allowProductionDeployment === false;
 }
 
@@ -511,7 +558,9 @@ export const agentResultSchema = z
   })
   .strict();
 
-export function impliesGatePass(result: z.infer<typeof agentResultSchema>): boolean {
+export function impliesGatePass(
+  result: z.infer<typeof agentResultSchema>,
+): boolean {
   return result.gateStatus === "pass";
 }
 
@@ -655,6 +704,58 @@ export function sameIdempotencyKey(
   );
 }
 
+export const clickUpWatchConfigSchema = z
+  .object({
+    workspaceId: z.string().min(1),
+    listId: z.string().min(1),
+    tokenRef: credentialRefSchema,
+    syncMode: z.enum(["polling", "webhook"]),
+    intakeStatus: z.string().min(1),
+    intakeTag: z.string().min(1),
+  })
+  .strict();
+
+export const intakeTaskSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    status: z.string().min(1),
+    tags: z.array(z.string()),
+    description: z.string(),
+    updatedAt: z.string().min(1),
+    url: z.string().min(1),
+  })
+  .strict();
+
+export const intakeWatchStateSchema = z
+  .object({
+    claims: z.record(
+      z
+        .object({
+          marker: z.string().min(1),
+          comment: z.enum(["posted", "unknown"]),
+        })
+        .strict(),
+    ),
+    comments: z.record(z.enum(["posted", "unknown"])),
+    activeTaskId: z.string().min(1).nullable(),
+  })
+  .strict();
+
+export type ClickUpWatchConfig = z.infer<typeof clickUpWatchConfigSchema>;
+export type IntakeTask = z.infer<typeof intakeTaskSchema>;
+export type IntakeWatchState = z.infer<typeof intakeWatchStateSchema>;
+
+export function intakeCommentKey(taskId: string, marker: string): string {
+  const key = {
+    action: "comment",
+    externalSystem: "clickup",
+    logicalEntity: taskId,
+    expectedVersion: marker,
+  };
+  return `${key.action}:${key.externalSystem}:${key.logicalEntity}:${key.expectedVersion}`;
+}
+
 export const contextBundleSchema = z
   .object({
     requirementIds: z.array(z.string()),
@@ -693,7 +794,10 @@ export interface IdGenerator {
 }
 
 export interface StateStore {
-  commit(state: unknown, outbox: unknown): { ok: true } | { ok: false; error: "unknown" };
+  commit(
+    state: unknown,
+    outbox: unknown,
+  ): { ok: true } | { ok: false; error: "unknown" };
   read(id: string): unknown;
 }
 
@@ -709,23 +813,49 @@ export interface Queue {
 
 export interface Runtime {
   probe(): { ok: boolean; failureClass?: string };
-  execute(task: unknown): { outcome: "succeeded" | "failed" | "blocked" | "unknown" };
+  execute(task: unknown): {
+    outcome: "succeeded" | "failed" | "blocked" | "unknown";
+  };
   cancel(attemptId: string): { outcome: "canceled" | "unknown" };
   reconcile(key: string): { outcome: "succeeded" | "failed" | "unknown" };
 }
 
 export interface GateRunner {
-  run(command: readonly string[]): { exitCode: number; stdout: string; stderr: string };
+  run(command: readonly string[]): {
+    exitCode: number;
+    stdout: string;
+    stderr: string;
+  };
 }
 
 export interface SecretBroker {
   resolve(ref: string): { handle: string } | { error: "auth" };
 }
 
+export type IntakeListResult =
+  | {
+      outcome: "succeeded";
+      tasks: IntakeTask[];
+      listName: string;
+      statuses: string[];
+    }
+  | { outcome: "unauthorized"; error: "unauthorized" }
+  | { outcome: "unknown"; error: "unknown" };
+
+export type IntakeCommentResult =
+  | { outcome: "succeeded" }
+  | { outcome: "unauthorized"; error: "unauthorized" }
+  | { outcome: "unknown"; error: "unknown" };
+
 export interface IntegrationBroker {
   upsert(key: string, body: unknown): { outcome: "succeeded" | "unknown" };
   reconcile(key: string): { outcome: "succeeded" | "failed" | "unknown" };
   dryRun(body: unknown): { writes: 0 };
+  listOpen(listId: string): Promise<IntakeListResult>;
+  comment(
+    key: string,
+    body: { taskId: string; text: string },
+  ): Promise<IntakeCommentResult>;
 }
 
 export const waiverSchema = z

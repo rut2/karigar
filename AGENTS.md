@@ -34,3 +34,4 @@ pnpm typecheck
 - Dry-run persists nothing and starts no runtime.
 - `allowProductionDeployment` stays false. High confidence does not replace a named production approver.
 - ClickUp, GitHub, GitLab, ceremonies, and Postgres stay out of Sprint 0 through Sprint 4.
+- When a feature or enhancement lands, decide whether a first-time user needs it on the onboarding path. If they cannot finish setup or the next step without it, add the step in the same change. If they can skip it, offer connect or skip and still advance. State that choice in the change. The step must not call a network API, put a secret in the repo, or start a runtime.

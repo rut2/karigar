@@ -9,6 +9,8 @@
 
 This file sequences the build those specifications already require. It does not add product rules. Sprint 0 code starts when you ask to start development. Each sprint, when it starts, gets its own task plan under `docs/superpowers/plans/`.
 
+The next program, after M5, is the [platform roadmap](2026-12-22-platform-roadmap.md). It is a proposed vision. It does not start development. Its visual page is the [platform roadmap canvas](/Users/rut2/.cursor/projects/Users-rut2-Documents-workspace-pulsewise-code-hacks-karigar/canvases/karigar-platform-roadmap.canvas.tsx).
+
 The canvas is the visual review page. Its sprint statuses are a copy of the checklist below. When a status changes, edit this file and the `SPRINTS` data in the canvas in the same change.
 
 ## Status checklist

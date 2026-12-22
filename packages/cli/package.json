@@ -11,11 +11,15 @@
   },
   "dependencies": {
     "@karigar/application": "workspace:*",
+    "@karigar/contracts": "workspace:*",
     "@karigar/core": "workspace:*",
+    "@karigar/gate-command": "workspace:*",
     "@karigar/integration-clickup": "workspace:*",
     "@karigar/integration-local": "workspace:*",
+    "@karigar/runtime-cursor": "workspace:*",
     "@karigar/runtime-mock": "workspace:*",
     "@karigar/runtime-plugin": "workspace:*",
+    "@karigar/team-default": "workspace:*",
     "@karigar/worker": "workspace:*"
   },
   "devDependencies": {

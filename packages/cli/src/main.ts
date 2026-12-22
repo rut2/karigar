@@ -10,6 +10,7 @@ import { runLocalDemo } from "@karigar/worker";
 import { doctorJson, type ProbeResult } from "./doctor.ts";
 import { fixtureFile } from "./fixtures.ts";
 import { initProject } from "./init.ts";
+import { onboardCommand } from "./onboard.ts";
 import {
   attendanceCommand,
   confirmCommand,
@@ -35,10 +36,14 @@ import {
   saveStatus,
   statusFile,
 } from "./m1-status.ts";
+import { answerDevelop, developProject, loadDevelop } from "./develop.ts";
 import { runMockWorkflow } from "./mock-workflow.ts";
+import { runClickUp, type ClickUpDeps } from "./watch.ts";
 
 function commandExists(command: string): boolean {
-  const result = spawnSync("sh", ["-c", 'command -v "$1"', "sh", command], { encoding: "utf8" });
+  const result = spawnSync("sh", ["-c", 'command -v "$1"', "sh", command], {
+    encoding: "utf8",
+  });
   return result.status === 0;
 }
 
@@ -153,7 +158,13 @@ export function run(
     if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
     return { exitCode: 0, stdout: JSON.stringify(current) };
   }
+  if (command === "develop") return developProject(directory);
   if (command === "answer") {
+    const decision = flag(rest, "--decision");
+    const develop = loadDevelop(directory);
+    if (develop?.state === "waiting_human" && develop.decisionId === decision) {
+      return answerDevelop(directory, decision, flag(rest, "--revision"));
+    }
     const current = loadStatus(directory);
     if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
     const result = answerStatus(
@@ -198,7 +209,8 @@ export function run(
     saveStatus(directory, next);
     return { exitCode: 0, stdout: JSON.stringify(next) };
   }
-  if (command === "release") return releaseCommand(directory, flag(rest, "--candidate"));
+  if (command === "release")
+    return releaseCommand(directory, flag(rest, "--candidate"));
   if (command === "intake") {
     return intakeCommand(directory, {
       intakeTaskId: flag(rest, "--intake-task"),
@@ -211,12 +223,17 @@ export function run(
   if (command === "sprint") return sprintCommand(directory);
   if (command === "pin") return pinCommand(directory, flag(rest, "--proposal"));
   if (command === "attendance") return attendanceCommand(directory, rest);
-  if (command === "deploy") return deployCommand(directory, flag(rest, "--candidate"));
+  if (command === "deploy")
+    return deployCommand(directory, flag(rest, "--candidate"));
   if (command === "confirm") return confirmCommand(directory);
   if (command === "rollback") return rollbackCommand(directory);
-  if (command === "production") return productionCommand(directory, flag(rest, "--candidate"));
-  if (command === "plugin" && rest[0] === "test") return pluginTestCommand(directory);
-  if (command === "plugin" && rest[0] === "add") return pluginAddCommand(directory, flag(rest, "--id"));
+  if (command === "production")
+    return productionCommand(directory, flag(rest, "--candidate"));
+  if (command === "plugin" && rest[0] === "test")
+    return pluginTestCommand(directory);
+  if (command === "plugin" && rest[0] === "add")
+    return pluginAddCommand(directory, flag(rest, "--id"));
+  if (command === "onboard") return onboardCommand(rest, directory);
   return { exitCode: 1, stdout: "validation: unknown command\n" };
 }
 
@@ -225,12 +242,25 @@ function flag(args: string[], name: string): string | undefined {
   return index >= 0 ? args[index + 1] : undefined;
 }
 
+export async function dispatch(
+  argv: string[],
+  directory = process.cwd(),
+  deps?: ClickUpDeps,
+): Promise<{ exitCode: number; stdout: string }> {
+  if (argv[0] === "watch" || argv[0] === "integration")
+    return runClickUp(argv, directory, deps);
+  return run(argv, directory);
+}
+
 const entry = process.argv[1] ?? "";
-const executedDirectly = entry.endsWith(`${path.sep}main.ts`) || entry.endsWith(`${path.sep}main.js`);
+const executedDirectly =
+  entry.endsWith(`${path.sep}main.ts`) || entry.endsWith(`${path.sep}main.js`);
 if (executedDirectly) {
-  const result = run(process.argv.slice(2));
-  process.stdout.write(
-    result.stdout.endsWith("\n") ? result.stdout : `${result.stdout}\n`,
-  );
-  process.exitCode = result.exitCode;
+  const argv = process.argv.slice(2);
+  void dispatch(argv).then((result) => {
+    process.stdout.write(
+      result.stdout.endsWith("\n") ? result.stdout : `${result.stdout}\n`,
+    );
+    process.exitCode = result.exitCode;
+  });
 }

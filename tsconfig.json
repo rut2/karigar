@@ -10,6 +10,7 @@
       "@karigar/storage-sqlite": ["./packages/storage-sqlite/src/index.ts"],
       "@karigar/artifact-fs": ["./packages/artifact-fs/src/index.ts"],
       "@karigar/runtime-mock": ["./packages/runtime-mock/src/index.ts"],
+      "@karigar/runtime-cursor": ["./packages/runtime-cursor/src/index.ts"],
       "@karigar/gate-command": ["./packages/gate-command/src/index.ts"],
       "@karigar/worker": ["./packages/worker/src/index.ts"],
       "@karigar/integration-local": ["./packages/integration-local/src/index.ts"],

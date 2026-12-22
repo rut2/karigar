@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@rut2prajapati/karigar':
+        specifier: 0.1.4
+        version: 0.1.4
       '@types/node':
         specifier: ^24.10.1
         version: 24.19.5
@@ -48,21 +51,33 @@ importers:
       '@karigar/application':
         specifier: workspace:*
         version: link:../application
+      '@karigar/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@karigar/core':
         specifier: workspace:*
         version: link:../core
+      '@karigar/gate-command':
+        specifier: workspace:*
+        version: link:../gate-command
       '@karigar/integration-clickup':
         specifier: workspace:*
         version: link:../integration-clickup
       '@karigar/integration-local':
         specifier: workspace:*
         version: link:../integration-local
+      '@karigar/runtime-cursor':
+        specifier: workspace:*
+        version: link:../runtime-cursor
       '@karigar/runtime-mock':
         specifier: workspace:*
         version: link:../runtime-mock
       '@karigar/runtime-plugin':
         specifier: workspace:*
         version: link:../runtime-plugin
+      '@karigar/team-default':
+        specifier: workspace:*
+        version: link:../team-default
       '@karigar/worker':
         specifier: workspace:*
         version: link:../worker
@@ -85,7 +100,11 @@ importers:
 
   packages/gate-command: {}
 
-  packages/integration-clickup: {}
+  packages/integration-clickup:
+    dependencies:
+      '@karigar/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
   packages/integration-github: {}
 
@@ -476,6 +495,11 @@ packages:
     resolution: {integrity: sha512-YYcodNoko0rmfbnCZIy5m9TXIHNy1c5AxtQBANLZqvUQCVY5EmV4rZNQes15IIk/xJg9ISV0FVie4IzdWTOe8Q==}
     cpu: [x64]
     os: [win32]
+
+  '@rut2prajapati/karigar@0.1.4':
+    resolution: {integrity: sha512-qPEQnHqj/ZOZmjb4U4h0vzprCZ5/l2CO2ge7+a6152zXtreO1i1vQaB43n3sKPFaoN+ZWhZh5MyhhufLI8bq/g==}
+    engines: {node: '>=24'}
+    hasBin: true
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -1159,6 +1183,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
+
+  '@rut2prajapati/karigar@0.1.4': {}
 
   '@types/chai@5.2.3':
     dependencies:

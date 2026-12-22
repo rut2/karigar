@@ -8,17 +8,26 @@ You install one command. It runs on your machine. Your code stays in your repo. 
 
 You need Node 24 or newer.
 
-This guide ships in version 0.1.4.
+This guide ships in version 0.1.5.
 
 ```bash
-npm install -D @rut2prajapati/karigar@0.1.4
-npx karigar doctor
-npx karigar init
-npx karigar run
-npx karigar status
+npm install -D @rut2prajapati/karigar@0.1.5
+npx karigar onboard
 ```
 
 Package page: [@rut2prajapati/karigar](https://www.npmjs.com/package/@rut2prajapati/karigar).
+
+### What onboard does
+
+`onboard` in a terminal asks the setup questions. It checks Node, git, an `origin` remote, and the Cursor Agent CLI. It asks whether to connect ClickUp and GitHub, or to skip them. It does not ask for a token. For ClickUp it stores the environment variable name, and that variable must already hold the token. For GitHub it stores `owner/name`.
+
+The answers are saved in `.karigar/pack.yaml` and `.karigar-local/onboarding.json`. A second run leaves an existing pack in place. `--dry-run` asks the same questions and writes nothing. `--json` and a pipe do not prompt.
+
+`onboard setup` is the non-interactive form. It takes `--clickup-env`, `--github-repo`, `--skip-clickup`, and `--skip-github`.
+
+When setup is complete, the next line is to write `.karigar/requirement.md`, then run `npx karigar develop`.
+
+`doctor`, `init`, `run`, and `status` are still available. `run` is the practice job. `develop` reads your requirement. `karigar watch clickup` is the later polling command. It reads `.karigar/clickup.yaml`. Onboarding does not call ClickUp or GitHub.
 
 ### What those four commands do
 
@@ -36,34 +45,53 @@ Add this to `.gitignore` in the repo where you run Karigar:
 .karigar-local/
 ```
 
-Do not commit secrets or provider tokens. Karigar does not need them for `doctor`, `init`, or `run`.
+Do not commit secrets or provider tokens. Karigar does not need them in the repo for `doctor`, `init`, `run`, or `onboard`.
 
 ## More commands
 
-Run these from the same directory after `run`. They read and update `.karigar-local/`.
+Run these from the same directory. They read and update `.karigar-local/`.
 
-| Command | What you get |
-|---|---|
-| `karigar answer --decision DEC-medium --revision <sha>` | Records one human answer for that decision and that SHA. A second answer is refused. A different SHA is refused as stale. |
-| `karigar pause` | Pauses the same run. Accepted work stays put. |
-| `karigar resume` | Returns to the state from before the pause. It does not repeat an accepted stage. |
-| `karigar graph` | Shows the plan stage and the implement stage, with the same hashes. |
-| `karigar evidence` | Shows the gate result and artifact refs for the candidate SHA. |
-| `karigar retry` | Reconciles the same pull request. It does not open a second one. |
-| `karigar release --candidate <sha>` | Reads the QA result, then refuses a production deploy. |
-| `karigar production --candidate <sha>` | Refuses production again, even when confidence is high. |
-| `karigar sprint` | Prints the sprint record: ceremony ids, the empty daily scrum, and both skill pins. |
-| `karigar pin --proposal agree` | Pins the next sprint only when everyone who worked agrees, confidence is high, and the eval passes. `object` and `governance` wait for a person. |
-| `karigar attendance grace --actor synthetic-admin --minutes 10` | Saves a grace period on the synthetic attendance fixture. |
-| `karigar attendance preview --actor synthetic-admin` | Shows a deduction. Stored payroll hours stay the same. |
-| `karigar attendance round` | Prints the timezone and rounding example from the fixture. |
-| `karigar attendance policy --actor <name>` | An admin can read the policy. Anyone else is refused. |
-| `karigar attendance audit` | Shows the change and how to roll it back. |
-| `karigar deploy` | Records an unknown staging deploy. A second deploy is refused until you confirm. |
-| `karigar confirm` | Attaches the smoke result to one deployment id. |
-| `karigar rollback` | Restores the previous artifact id on the local staging double. |
-| `karigar plugin test` | Runs the fake fourth runtime check. |
-| `karigar plugin add --id <id>` | Loads that id only when it is on the local allowlist. |
+| Command                                                         | What you get                                                                                                                                                                                                                       |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `karigar answer --decision DEC-medium --revision <sha>`         | Records one human answer for that decision and that SHA. A second answer is refused. A different SHA is refused as stale.                                                                                                          |
+| `karigar pause`                                                 | Pauses the same run. Accepted work stays put.                                                                                                                                                                                      |
+| `karigar resume`                                                | Returns to the state from before the pause. It does not repeat an accepted stage.                                                                                                                                                  |
+| `karigar graph`                                                 | Shows the plan stage and the implement stage, with the same hashes.                                                                                                                                                                |
+| `karigar evidence`                                              | Shows the gate result and artifact refs for the candidate SHA.                                                                                                                                                                     |
+| `karigar retry`                                                 | Reconciles the same pull request. It does not open a second one.                                                                                                                                                                   |
+| `karigar release --candidate <sha>`                             | Reads the QA result, then refuses a production deploy.                                                                                                                                                                             |
+| `karigar production --candidate <sha>`                          | Refuses production again, even when confidence is high.                                                                                                                                                                            |
+| `karigar sprint`                                                | Prints the sprint record: ceremony ids, the empty daily scrum, and both skill pins.                                                                                                                                                |
+| `karigar pin --proposal agree`                                  | Pins the next sprint only when everyone who worked agrees, confidence is high, and the eval passes. `object` and `governance` wait for a person.                                                                                   |
+| `karigar attendance grace --actor synthetic-admin --minutes 10` | Saves a grace period on the synthetic attendance fixture.                                                                                                                                                                          |
+| `karigar attendance preview --actor synthetic-admin`            | Shows a deduction. Stored payroll hours stay the same.                                                                                                                                                                             |
+| `karigar attendance round`                                      | Prints the timezone and rounding example from the fixture.                                                                                                                                                                         |
+| `karigar attendance policy --actor <name>`                      | An admin can read the policy. Anyone else is refused.                                                                                                                                                                              |
+| `karigar attendance audit`                                      | Shows the change and how to roll it back.                                                                                                                                                                                          |
+| `karigar deploy`                                                | Records an unknown staging deploy. A second deploy is refused until you confirm.                                                                                                                                                   |
+| `karigar confirm`                                               | Attaches the smoke result to one deployment id.                                                                                                                                                                                    |
+| `karigar rollback`                                              | Restores the previous artifact id on the local staging double.                                                                                                                                                                     |
+| `karigar plugin test`                                           | Runs the fake fourth runtime check.                                                                                                                                                                                                |
+| `karigar plugin add --id <id>`                                  | Loads that id only when it is on the local allowlist.                                                                                                                                                                              |
+| `karigar onboard`                                               | Asks the setup questions in a terminal, then prints the one next action. `setup` is the non-interactive form. `--dry-run` writes nothing.                                                                                          |
+| `karigar develop`                                               | Runs the default roster on `.karigar/requirement.md` with Cursor Agent. One unmerged pull request. `karigar run` stays the practice job.                                                                                           |
+| `karigar integration connect clickup --dry-run`                 | Reads `.karigar/clickup.yaml` and prints the list id, name, and statuses. The token stays in `CLICKUP_TOKEN` (`tokenRef: env:CLICKUP_TOKEN`). Writes nothing.                                                                      |
+| `karigar watch clickup`                                         | Polls that one list every 60 seconds. A task starts `develop` only after a person moves it to Ready and adds the `karigar` tag. Other open tasks get one readiness comment. One ticket at a time. The pull request stays unmerged. |
+| `karigar watch clickup --once`                                  | One poll, then exit.                                                                                                                                                                                                               |
+| `karigar watch clickup --once --dry-run`                        | Prints the poll. No comment, no requirement file, and no develop.                                                                                                                                                                  |
+
+ClickUp watch reads `.karigar/clickup.yaml`:
+
+```yaml
+workspaceId: "<workspace-id>"
+listId: "<list-id>"
+tokenRef: env:CLICKUP_TOKEN
+syncMode: polling
+intakeStatus: Ready
+intakeTag: karigar
+```
+
+`syncMode: webhook` is refused. This command does not open a listener. Put the token in the environment. Karigar does not write it to disk.
 
 `release` and `production` refuse a production deploy while `allowProductionDeployment` is false. There is no hosted production site behind those commands. Staging is a local stand-in, not a live server.
 
@@ -71,11 +99,11 @@ Run these from the same directory after `run`. They read and update `.karigar-lo
 
 ## What stays on your machine
 
-`.karigar/` holds the pack file from `init`. `.karigar-local/` holds the run, evidence, and any demo git repo. Both belong to the directory where you started Karigar.
+`.karigar/` holds the pack file from `init` or `onboard setup`. `.karigar-local/` holds the onboarding record, the run, evidence, and any demo git repo. Both belong to the directory where you started Karigar.
 
 ## Working on Karigar itself
 
-This repository is the engine. Product rules are in [the PRD](docs/prd/Karigar-PRD.md). Module boundaries are in [the design](docs/architecture/design.md). The build sequence is in [the delivery program](docs/plan/2026-12-21-delivery-program.md).
+This repository is the engine. Product rules are in [the PRD](docs/prd/Karigar-PRD.md). Module boundaries are in [the design](docs/architecture/design.md). The build sequence through M5 is in [the delivery program](docs/plan/2026-12-21-delivery-program.md). The proposed program after that is the [platform roadmap](docs/plan/2026-12-22-platform-roadmap.md).
 
 ```bash
 pnpm install
@@ -92,26 +120,26 @@ From a checkout you can also run the CLI without npm:
 node packages/cli/src/main.ts doctor
 ```
 
-| Package | Role |
-|---|---|
-| `@karigar/contracts` | Schemas, events, error codes, port types |
-| `@karigar/core` | Workflow compile, fold, confidence, and policy. No disk or network. |
-| `@karigar/application` | Commands and queries shared by every host |
-| `@karigar/team-default` | Default role and ceremony pack |
-| `@karigar/workflows` | Default workflow pack |
-| `@karigar/cli` | The terminal command, bundled into the npm package |
-| `@karigar/sdk` | `createKarigar(deps)` for scripts |
-| `@karigar/storage-sqlite` | State store and queue |
-| `@karigar/artifact-fs` | Content-addressed files |
-| `@karigar/runtime-mock` | The runtime used by `run` and by CI |
-| `@karigar/runtime-codex` | Headless Codex boundary. Not called by `run`. |
-| `@karigar/runtime-cursor` | Cursor Agent CLI boundary. Not called by `run`. |
-| `@karigar/runtime-claude-code` | Claude Code boundary. Not called by `run`. |
-| `@karigar/integration-local` | Local files and the practice pull request |
-| `@karigar/integration-clickup` | ClickUp webhook and status checks |
-| `@karigar/integration-github` | GitHub pull requests and checks |
-| `@karigar/integration-gitlab` | GitLab merge requests and pipelines |
-| `@karigar/gate-command` | Command gates |
-| `@karigar/worker` | Lease, workspace, and runtime launch |
+| Package                        | Role                                                                 |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `@karigar/contracts`           | Schemas, events, error codes, port types                             |
+| `@karigar/core`                | Workflow compile, fold, confidence, and policy. No disk or network.  |
+| `@karigar/application`         | Commands and queries shared by every host                            |
+| `@karigar/team-default`        | Default role and ceremony pack                                       |
+| `@karigar/workflows`           | Default workflow pack                                                |
+| `@karigar/cli`                 | The terminal command, bundled into the npm package                   |
+| `@karigar/sdk`                 | `createKarigar(deps)` for scripts                                    |
+| `@karigar/storage-sqlite`      | State store and queue                                                |
+| `@karigar/artifact-fs`         | Content-addressed files                                              |
+| `@karigar/runtime-mock`        | The runtime used by `run` and by CI                                  |
+| `@karigar/runtime-codex`       | Headless Codex boundary. Not called by `run`.                        |
+| `@karigar/runtime-cursor`      | Cursor Agent CLI boundary. Called by `develop`. Not called by `run`. |
+| `@karigar/runtime-claude-code` | Claude Code boundary. Not called by `run`.                           |
+| `@karigar/integration-local`   | Local files and the practice pull request                            |
+| `@karigar/integration-clickup` | ClickUp list polling, comments, webhook dedup, and status checks     |
+| `@karigar/integration-github`  | GitHub pull requests and checks                                      |
+| `@karigar/integration-gitlab`  | GitLab merge requests and pipelines                                  |
+| `@karigar/gate-command`        | Command gates                                                        |
+| `@karigar/worker`              | Lease, workspace, and runtime launch                                 |
 
 `@karigar/server` and `@karigar/web` are named in the design and are not part of this install. Postgres and S3 adapters exist as the same port shapes with injected clients. They do not start a live database or a live bucket.

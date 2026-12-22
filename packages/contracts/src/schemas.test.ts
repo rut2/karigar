@@ -7,6 +7,7 @@ import {
   approvalSchema,
   artifactSchema,
   ceremonyRecordSchema,
+  clickUpWatchConfigSchema,
   contextBundleSchema,
   decisionSchema,
   domainEventSchema,
@@ -15,6 +16,9 @@ import {
   gateResultSchema,
   gateSatisfiesPass,
   idempotencyKeySchema,
+  intakeCommentKey,
+  intakeTaskSchema,
+  intakeWatchStateSchema,
   impliesGatePass,
   isSafeWhen,
   packManifestSchema,
@@ -66,7 +70,13 @@ const gate = {
   candidateSha: "abc123",
   policyVersion: "quality-v1",
   status: "pass",
-  checks: [{ id: "api-contract", exitCode: 0, evidenceRef: "artifact:contract-report" }],
+  checks: [
+    {
+      id: "api-contract",
+      exitCode: 0,
+      evidenceRef: "artifact:contract-report",
+    },
+  ],
   requirementIds: ["REQ-4"],
   evaluatedBy: "gate-runner",
   evaluatedAt: "2026-12-21T00:00:00.000Z",
@@ -100,7 +110,12 @@ const workflow = {
   version: "1.0.0",
   decisions: { requireConfidence: "high" },
   stages: [
-    { id: "discovery", role: "product-researcher", kind: "llm", produces: ["research-brief", "decision-record"] },
+    {
+      id: "discovery",
+      role: "product-researcher",
+      kind: "llm",
+      produces: ["research-brief", "decision-record"],
+    },
     {
       id: "prd",
       role: "product-manager",
@@ -145,8 +160,20 @@ const workflow = {
       gate: "independent-code-review",
       onFailure: { rework: "implement", maxCycles: 3 },
     },
-    { id: "verify", role: "sre", kind: "command", needs: ["release"], gate: "post-release-health" },
-    { id: "uat-decision", role: "end-user", kind: "human", needs: ["uat-simulation"], gate: "uat-policy" },
+    {
+      id: "verify",
+      role: "sre",
+      kind: "command",
+      needs: ["release"],
+      gate: "post-release-health",
+    },
+    {
+      id: "uat-decision",
+      role: "end-user",
+      kind: "human",
+      needs: ["uat-simulation"],
+      gate: "uat-policy",
+    },
     {
       id: "release",
       role: "release-manager",
@@ -155,7 +182,12 @@ const workflow = {
       gate: "production-approval",
       action: "authorized-ci-release",
     },
-    { id: "sync", role: "delivery-manager", kind: "integration", needs: ["release"] },
+    {
+      id: "sync",
+      role: "delivery-manager",
+      kind: "integration",
+      needs: ["release"],
+    },
   ],
 };
 
@@ -164,13 +196,19 @@ const config = {
   project: {
     id: "pulsewise-example",
     teamProfile: "squad",
-    repositories: [{ id: "app", path: ".", scm: "github", defaultBranch: "main" }],
+    repositories: [
+      { id: "app", path: ".", scm: "github", defaultBranch: "main" },
+    ],
   },
   providers: {
     default: "codex",
     enabled: ["codex", "cursor", "claude-code"],
     routing: { architect: "claude-code" },
-    fallback: { enabled: true, allowed: ["codex"], requireSameDataPolicy: true },
+    fallback: {
+      enabled: true,
+      allowed: ["codex"],
+      requireSameDataPolicy: true,
+    },
   },
   execution: {
     mode: "approval-gated",
@@ -183,7 +221,11 @@ const config = {
     requireSandboxForUntrustedCode: true,
     allowProductionDeployment: false,
     confidence: { required: "high", missingConfidence: "wait-for-human" },
-    budget: { currency: "USD", maxKnownCost: 25, unknownCostPolicy: "pause-before-new-task" },
+    budget: {
+      currency: "USD",
+      maxKnownCost: 25,
+      unknownCostPolicy: "pause-before-new-task",
+    },
   },
   scrum: {
     timezone: "Asia/Kolkata",
@@ -212,7 +254,10 @@ const config = {
     },
     scm: {
       github: { credentialRef: "env:GITHUB_TOKEN" },
-      gitlab: { baseUrl: "https://gitlab.com", credentialRef: "env:GITLAB_TOKEN" },
+      gitlab: {
+        baseUrl: "https://gitlab.com",
+        credentialRef: "env:GITLAB_TOKEN",
+      },
     },
   },
   quality: {
@@ -333,7 +378,11 @@ const waiver = {
   scope: "stage:ux",
 };
 
-function rejectWithout(schema: z.ZodType, example: Record<string, unknown>, field: string): void {
+function rejectWithout(
+  schema: z.ZodType,
+  example: Record<string, unknown>,
+  field: string,
+): void {
   const copy = { ...example };
   delete copy[field];
   expect(schema.safeParse(copy).success).toBe(false);
@@ -408,8 +457,12 @@ describe("decision records", () => {
     ]) {
       rejectWithout(decisionSchema, decision, field);
     }
-    expect(decisionSchema.safeParse({ ...decision, confidence: "certain" }).success).toBe(false);
-    expect(decisionSchema.safeParse({ ...decision, probability: 0.99 }).success).toBe(false);
+    expect(
+      decisionSchema.safeParse({ ...decision, confidence: "certain" }).success,
+    ).toBe(false);
+    expect(
+      decisionSchema.safeParse({ ...decision, probability: 0.99 }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-DEC-001] parses the PRD example with high confidence and the five rubric keys", () => {
@@ -427,9 +480,14 @@ describe("decision records", () => {
   it("[UNIT-CONTRACT-DEC-002] requires sprintId only when the run has a sprint", () => {
     const { sprintId: _sprintId, ...withoutSprint } = decision;
     expect(parseDecision(withoutSprint).success).toBe(true);
-    expect(parseDecision(withoutSprint, { sprintId: "SPR-7" }).success).toBe(false);
+    expect(parseDecision(withoutSprint, { sprintId: "SPR-7" }).success).toBe(
+      false,
+    );
     expect(parseDecision(decision, { sprintId: "SPR-7" }).success).toBe(true);
-    expect(parseDecision({ ...decision, confidence: "nope" }, { sprintId: "SPR-7" }).success).toBe(false);
+    expect(
+      parseDecision({ ...decision, confidence: "nope" }, { sprintId: "SPR-7" })
+        .success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-DEC-003] allows empty alternatives only when the rationale says why", () => {
@@ -440,31 +498,56 @@ describe("decision records", () => {
         confidenceRationale: "schema allows empty alternatives",
       }).success,
     ).toBe(true);
-    expect(decisionSchema.safeParse({ ...decision, alternatives: [] }).success).toBe(false);
+    expect(
+      decisionSchema.safeParse({ ...decision, alternatives: [] }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-DEC-004] rejects confidence outside high, medium, and low", () => {
-    expect(decisionSchema.safeParse({ ...decision, confidence: 0.99 }).success).toBe(false);
-    expect(decisionSchema.safeParse({ ...decision, confidence: "medium" }).success).toBe(true);
-    expect(decisionSchema.safeParse({ ...decision, confidence: "low" }).success).toBe(true);
+    expect(
+      decisionSchema.safeParse({ ...decision, confidence: 0.99 }).success,
+    ).toBe(false);
+    expect(
+      decisionSchema.safeParse({ ...decision, confidence: "medium" }).success,
+    ).toBe(true);
+    expect(
+      decisionSchema.safeParse({ ...decision, confidence: "low" }).success,
+    ).toBe(true);
   });
 
   it("[UNIT-CONTRACT-DEC-005] rejects an unsupported schemaVersion", () => {
-    expect(decisionSchema.safeParse({ ...decision, schemaVersion: 2 }).success).toBe(false);
+    expect(
+      decisionSchema.safeParse({ ...decision, schemaVersion: 2 }).success,
+    ).toBe(false);
   });
 });
 
 describe("gate results", () => {
   it("[UNIT-CONTRACT-GATE-FIELDS] accepts one example and rejects missing fields, illegal enums, and unknown fields", () => {
     expect(gateResultSchema.safeParse(gate).success).toBe(true);
-    for (const field of ["schemaVersion", "gateId", "runId", "candidateSha", "status", "evidence", "evaluatedBy"]) {
+    for (const field of [
+      "schemaVersion",
+      "gateId",
+      "runId",
+      "candidateSha",
+      "status",
+      "evidence",
+      "evaluatedBy",
+    ]) {
       rejectWithout(gateResultSchema, gate, field);
     }
-    expect(gateResultSchema.safeParse({ ...gate, status: "green" }).success).toBe(false);
-    expect(gateResultSchema.safeParse({ ...gate, extra: true }).success).toBe(false);
-    expect(gateResultSchema.safeParse({ ...gate, evidence: { ...gate.evidence, subjectHash: "other" } }).success).toBe(
+    expect(
+      gateResultSchema.safeParse({ ...gate, status: "green" }).success,
+    ).toBe(false);
+    expect(gateResultSchema.safeParse({ ...gate, extra: true }).success).toBe(
       false,
     );
+    expect(
+      gateResultSchema.safeParse({
+        ...gate,
+        evidence: { ...gate.evidence, subjectHash: "other" },
+      }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-GATE-001] parses the section 14 example evaluated by the gate runner", () => {
@@ -483,10 +566,19 @@ describe("gate results", () => {
   });
 
   it("[UNIT-CONTRACT-GATE-004] requires the evidence fields", () => {
-    for (const field of ["result", "environment", "subjectHash", "rawOutputRef", "checkVersion", "timestamp"]) {
+    for (const field of [
+      "result",
+      "environment",
+      "subjectHash",
+      "rawOutputRef",
+      "checkVersion",
+      "timestamp",
+    ]) {
       const evidence = { ...gate.evidence };
       delete evidence[field as keyof typeof evidence];
-      expect(gateResultSchema.safeParse({ ...gate, evidence }).success).toBe(false);
+      expect(gateResultSchema.safeParse({ ...gate, evidence }).success).toBe(
+        false,
+      );
     }
   });
 });
@@ -495,8 +587,12 @@ describe("packs and workflows", () => {
   it("[UNIT-CONTRACT-PACK-FIELDS] accepts the manifest and rejects a broken field", () => {
     expect(packManifestSchema.safeParse(pack).success).toBe(true);
     rejectWithout(packManifestSchema, pack, "kind");
-    expect(packManifestSchema.safeParse({ ...pack, kind: "other" }).success).toBe(false);
-    expect(packManifestSchema.safeParse({ ...pack, extra: true }).success).toBe(false);
+    expect(
+      packManifestSchema.safeParse({ ...pack, kind: "other" }).success,
+    ).toBe(false);
+    expect(packManifestSchema.safeParse({ ...pack, extra: true }).success).toBe(
+      false,
+    );
   });
 
   it("[UNIT-CONTRACT-PACK-001] parses the design section 6.1 manifest", () => {
@@ -512,12 +608,21 @@ describe("packs and workflows", () => {
   it("[UNIT-CONTRACT-WF-FIELDS] accepts the feature workflow and rejects illegal kinds", () => {
     expect(workflowSchema.safeParse(workflow).success).toBe(true);
     rejectWithout(workflowSchema, workflow, "stages");
-    expect(workflowSchema.safeParse({ ...workflow, stages: [{ id: "x", kind: "magic" }] }).success).toBe(false);
-    expect(workflowSchema.safeParse({ ...workflow, extra: true }).success).toBe(false);
+    expect(
+      workflowSchema.safeParse({
+        ...workflow,
+        stages: [{ id: "x", kind: "magic" }],
+      }).success,
+    ).toBe(false);
+    expect(workflowSchema.safeParse({ ...workflow, extra: true }).success).toBe(
+      false,
+    );
   });
 
   it("[UNIT-CONTRACT-WF-001] parses rework and maxCycles", () => {
-    const review = workflowSchema.parse(workflow).stages.find((stage) => stage.id === "review");
+    const review = workflowSchema
+      .parse(workflow)
+      .stages.find((stage) => stage.id === "review");
     expect(review?.onFailure).toEqual({ rework: "implement", maxCycles: 3 });
   });
 
@@ -526,18 +631,29 @@ describe("packs and workflows", () => {
     expect(isSafeWhen("eval('1')")).toBe(false);
     expect(isSafeWhen("feature.ui()")).toBe(false);
     expect(isSafeWhen("../secret")).toBe(false);
-    expect(workflowSchema.safeParse({ ...workflow, stages: [{ id: "ux", kind: "llm", when: "eval(1)" }] }).success).toBe(
-      false,
-    );
+    expect(
+      workflowSchema.safeParse({
+        ...workflow,
+        stages: [{ id: "ux", kind: "llm", when: "eval(1)" }],
+      }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-WF-003] rejects a kind outside the closed set", () => {
-    expect(workflowSchema.safeParse({ ...workflow, stages: [{ id: "x", kind: "script" }] }).success).toBe(false);
+    expect(
+      workflowSchema.safeParse({
+        ...workflow,
+        stages: [{ id: "x", kind: "script" }],
+      }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-WF-004] rejects requireConfidence other than high", () => {
     expect(
-      workflowSchema.safeParse({ ...workflow, decisions: { requireConfidence: "medium" } }).success,
+      workflowSchema.safeParse({
+        ...workflow,
+        decisions: { requireConfidence: "medium" },
+      }).success,
     ).toBe(false);
   });
 });
@@ -546,20 +662,30 @@ describe("project config", () => {
   it("[UNIT-CONTRACT-CONFIG-FIELDS] accepts the sample and rejects unknown or illegal fields", () => {
     expect(projectConfigSchema.safeParse(config).success).toBe(true);
     rejectWithout(projectConfigSchema, config, "execution");
-    expect(projectConfigSchema.safeParse({ ...config, execution: { ...config.execution, mode: "yolo" } }).success).toBe(
-      false,
-    );
-    expect(projectConfigSchema.safeParse({ ...config, extra: true }).success).toBe(false);
+    expect(
+      projectConfigSchema.safeParse({
+        ...config,
+        execution: { ...config.execution, mode: "yolo" },
+      }).success,
+    ).toBe(false);
+    expect(
+      projectConfigSchema.safeParse({ ...config, extra: true }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-CONFIG-001] keeps credentials as refs", () => {
-    expect(projectConfigSchema.parse(config).integrations.projectManagement.tokenRef).toBe("env:CLICKUP_TOKEN");
+    expect(
+      projectConfigSchema.parse(config).integrations.projectManagement.tokenRef,
+    ).toBe("env:CLICKUP_TOKEN");
     expect(
       projectConfigSchema.safeParse({
         ...config,
         integrations: {
           ...config.integrations,
-          projectManagement: { ...config.integrations.projectManagement, tokenRef: "sk-live-secret" },
+          projectManagement: {
+            ...config.integrations.projectManagement,
+            tokenRef: "sk-live-secret",
+          },
         },
       }).success,
     ).toBe(false);
@@ -569,13 +695,22 @@ describe("project config", () => {
     expect(
       projectConfigSchema.safeParse({
         ...config,
-        execution: { ...config.execution, confidence: { required: "medium", missingConfidence: "wait-for-human" } },
+        execution: {
+          ...config.execution,
+          confidence: {
+            required: "medium",
+            missingConfidence: "wait-for-human",
+          },
+        },
       }).success,
     ).toBe(false);
     expect(
       projectConfigSchema.safeParse({
         ...config,
-        execution: { ...config.execution, confidence: { required: "high", missingConfidence: "continue" } },
+        execution: {
+          ...config.execution,
+          confidence: { required: "high", missingConfidence: "continue" },
+        },
       }).success,
     ).toBe(false);
   });
@@ -583,9 +718,12 @@ describe("project config", () => {
   it("[UNIT-CONTRACT-CONFIG-003] parses production as disabled when the flag is false", () => {
     const parsed = projectConfigSchema.parse(config);
     expect(productionDisabled(parsed)).toBe(true);
-    expect(productionDisabled({ ...parsed, execution: { ...parsed.execution, allowProductionDeployment: true } })).toBe(
-      false,
-    );
+    expect(
+      productionDisabled({
+        ...parsed,
+        execution: { ...parsed.execution, allowProductionDeployment: true },
+      }),
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-CONFIG-004] rejects unknown nested fields", () => {
@@ -609,7 +747,9 @@ describe("project config", () => {
         ...config,
         project: {
           ...config.project,
-          repositories: [{ id: "app", path: "src/*", scm: "github", defaultBranch: "main" }],
+          repositories: [
+            { id: "app", path: "src/*", scm: "github", defaultBranch: "main" },
+          ],
         },
       }).success,
     ).toBe(false);
@@ -622,7 +762,12 @@ describe("project config", () => {
         ],
       }).success,
     ).toBe(true);
-    expect(projectConfigSchema.safeParse({ ...config, packEdges: [{ from: "a", to: "a" }] }).success).toBe(false);
+    expect(
+      projectConfigSchema.safeParse({
+        ...config,
+        packEdges: [{ from: "a", to: "a" }],
+      }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-MODEL-001] accepts a model catalog and rejects a high default", () => {
@@ -643,17 +788,42 @@ describe("project config", () => {
       },
       fallback: { enabled: false, allowed: [], requireSameDataPolicy: true },
     };
-    expect(providerProfileSchema.parse(profile)).toMatchObject({ defaultModel: "cursor-standard" });
-    expect(providerProfileSchema.safeParse({ ...profile, routing: undefined }).success).toBe(true);
-    expect(projectConfigSchema.safeParse({ ...config, providers: profile }).success).toBe(true);
-    expect(providerProfileSchema.safeParse(config.providers).success).toBe(true);
-    expect(providerProfileSchema.safeParse({ ...config.providers, routing: undefined }).success).toBe(true);
+    expect(providerProfileSchema.parse(profile)).toMatchObject({
+      defaultModel: "cursor-standard",
+    });
     expect(
-      providerProfileSchema.safeParse({ ...profile, defaultModel: "claude-high" }).success,
+      providerProfileSchema.safeParse({ ...profile, routing: undefined })
+        .success,
+    ).toBe(true);
+    expect(
+      projectConfigSchema.safeParse({ ...config, providers: profile }).success,
+    ).toBe(true);
+    expect(providerProfileSchema.safeParse(config.providers).success).toBe(
+      true,
+    );
+    expect(
+      providerProfileSchema.safeParse({
+        ...config.providers,
+        routing: undefined,
+      }).success,
+    ).toBe(true);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        defaultModel: "claude-high",
+      }).success,
     ).toBe(false);
-    expect(providerProfileSchema.safeParse({ ...profile, defaultModel: undefined }).success).toBe(false);
-    expect(providerProfileSchema.safeParse({ ...profile, defaultModel: "missing" }).success).toBe(false);
-    expect(providerProfileSchema.safeParse({ ...profile, default: "codex" }).success).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({ ...profile, defaultModel: undefined })
+        .success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({ ...profile, defaultModel: "missing" })
+        .success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({ ...profile, default: "codex" }).success,
+    ).toBe(false);
     expect(
       providerProfileSchema.safeParse({
         ...profile,
@@ -664,7 +834,10 @@ describe("project config", () => {
     expect(
       providerProfileSchema.safeParse({
         ...profile,
-        models: { ...profile.models, cursor: { provider: "cursor", tier: "low" } },
+        models: {
+          ...profile.models,
+          cursor: { provider: "cursor", tier: "low" },
+        },
       }).success,
     ).toBe(false);
     expect(
@@ -677,14 +850,20 @@ describe("project config", () => {
     expect(
       providerProfileSchema.safeParse({
         ...profile,
-        models: { ...profile.models, "ghost-low": { provider: "ghost", tier: "low" } },
+        models: {
+          ...profile.models,
+          "ghost-low": { provider: "ghost", tier: "low" },
+        },
         routing: { writer: "ghost-low" },
       }).success,
     ).toBe(false);
     expect(
       providerProfileSchema.safeParse({
         ...profile,
-        models: { ...profile.models, ghost: { provider: "ghost", tier: "low" } },
+        models: {
+          ...profile.models,
+          ghost: { provider: "ghost", tier: "low" },
+        },
       }).success,
     ).toBe(false);
     expect(
@@ -730,10 +909,14 @@ describe("project config", () => {
       providerProfileSchema.safeParse({
         ...profile,
         enabled: ["cursor"],
-        models: { "cursor-standard": { provider: "claude-code", tier: "standard" } },
+        models: {
+          "cursor-standard": { provider: "claude-code", tier: "standard" },
+        },
         defaultModel: "cursor-standard",
         default: "claude-code",
-        routing: { reviewer: { provider: "claude-code", model: "cursor-standard" } },
+        routing: {
+          reviewer: { provider: "claude-code", model: "cursor-standard" },
+        },
       }).success,
     ).toBe(false);
   });
@@ -742,166 +925,355 @@ describe("project config", () => {
 describe("domain events and entities", () => {
   it("[UNIT-CONTRACT-EVENT-FIELDS] accepts one event and rejects a missing envelope field", () => {
     expect(domainEventSchema.safeParse(event).success).toBe(true);
-    for (const field of ["eventId", "aggregateVersion", "payloadHash", "runId"]) {
+    for (const field of [
+      "eventId",
+      "aggregateVersion",
+      "payloadHash",
+      "runId",
+    ]) {
       rejectWithout(domainEventSchema, event, field);
     }
-    expect(domainEventSchema.safeParse({ ...event, type: "NotAnEvent" }).success).toBe(false);
-    expect(domainEventSchema.safeParse({ ...event, extra: true }).success).toBe(false);
-    expect(domainEventSchema.safeParse({ ...event, subjectHash: "other" }).success).toBe(false);
-    expect(domainEventSchema.safeParse({ ...event, subjectHash: event.payloadHash }).success).toBe(true);
+    expect(
+      domainEventSchema.safeParse({ ...event, type: "NotAnEvent" }).success,
+    ).toBe(false);
+    expect(domainEventSchema.safeParse({ ...event, extra: true }).success).toBe(
+      false,
+    );
+    expect(
+      domainEventSchema.safeParse({ ...event, subjectHash: "other" }).success,
+    ).toBe(false);
+    expect(
+      domainEventSchema.safeParse({ ...event, subjectHash: event.payloadHash })
+        .success,
+    ).toBe(true);
     const { runId: _runId, ...sprintOnly } = event;
-    expect(domainEventSchema.safeParse({ ...sprintOnly, sprintId: "SPR-7" }).success).toBe(true);
+    expect(
+      domainEventSchema.safeParse({ ...sprintOnly, sprintId: "SPR-7" }).success,
+    ).toBe(true);
   });
 
   it("[UNIT-CONTRACT-EVENT-CLOSED] rejects an event name outside the closed list", () => {
     expect(eventTypes).toHaveLength(17);
-    expect(domainEventSchema.safeParse({ ...event, type: "RunDeleted" }).success).toBe(false);
+    expect(
+      domainEventSchema.safeParse({ ...event, type: "RunDeleted" }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-EVENT-RUN-CREATED] parses RunCreated", () => {
-    expect(domainEventSchema.parse({ ...event, type: "RunCreated" }).type).toBe("RunCreated");
+    expect(domainEventSchema.parse({ ...event, type: "RunCreated" }).type).toBe(
+      "RunCreated",
+    );
   });
   it("[UNIT-CONTRACT-EVENT-TASK-READY] parses TaskReady", () => {
-    expect(domainEventSchema.parse({ ...event, type: "TaskReady" }).type).toBe("TaskReady");
+    expect(domainEventSchema.parse({ ...event, type: "TaskReady" }).type).toBe(
+      "TaskReady",
+    );
   });
   it("[UNIT-CONTRACT-EVENT-ATTEMPT-STARTED] parses AttemptStarted", () => {
-    expect(domainEventSchema.parse({ ...event, type: "AttemptStarted" }).type).toBe("AttemptStarted");
+    expect(
+      domainEventSchema.parse({ ...event, type: "AttemptStarted" }).type,
+    ).toBe("AttemptStarted");
   });
   it("[UNIT-CONTRACT-EVENT-ATTEMPT-FINISHED] parses AttemptFinished", () => {
-    expect(domainEventSchema.parse({ ...event, type: "AttemptFinished" }).type).toBe("AttemptFinished");
+    expect(
+      domainEventSchema.parse({ ...event, type: "AttemptFinished" }).type,
+    ).toBe("AttemptFinished");
   });
   it("[UNIT-CONTRACT-EVENT-ARTIFACT-ACCEPTED] parses ArtifactAccepted", () => {
-    expect(domainEventSchema.parse({ ...event, type: "ArtifactAccepted" }).type).toBe("ArtifactAccepted");
+    expect(
+      domainEventSchema.parse({ ...event, type: "ArtifactAccepted" }).type,
+    ).toBe("ArtifactAccepted");
   });
   it("[UNIT-CONTRACT-EVENT-GATE-EVALUATED] parses GateEvaluated", () => {
-    expect(domainEventSchema.parse({ ...event, type: "GateEvaluated" }).type).toBe("GateEvaluated");
+    expect(
+      domainEventSchema.parse({ ...event, type: "GateEvaluated" }).type,
+    ).toBe("GateEvaluated");
   });
   it("[UNIT-CONTRACT-EVENT-DECISION-RECORDED] parses DecisionRecorded", () => {
-    expect(domainEventSchema.parse({ ...event, type: "DecisionRecorded" }).type).toBe("DecisionRecorded");
+    expect(
+      domainEventSchema.parse({ ...event, type: "DecisionRecorded" }).type,
+    ).toBe("DecisionRecorded");
   });
   it("[UNIT-CONTRACT-EVENT-HUMAN-REVIEW-OPENED] parses HumanReviewOpened", () => {
-    expect(domainEventSchema.parse({ ...event, type: "HumanReviewOpened" }).type).toBe("HumanReviewOpened");
+    expect(
+      domainEventSchema.parse({ ...event, type: "HumanReviewOpened" }).type,
+    ).toBe("HumanReviewOpened");
   });
   it("[UNIT-CONTRACT-EVENT-APPROVAL-REQUESTED] parses ApprovalRequested", () => {
-    expect(domainEventSchema.parse({ ...event, type: "ApprovalRequested" }).type).toBe("ApprovalRequested");
+    expect(
+      domainEventSchema.parse({ ...event, type: "ApprovalRequested" }).type,
+    ).toBe("ApprovalRequested");
   });
   it("[UNIT-CONTRACT-EVENT-APPROVAL-RECORDED] parses ApprovalRecorded", () => {
-    expect(domainEventSchema.parse({ ...event, type: "ApprovalRecorded" }).type).toBe("ApprovalRecorded");
+    expect(
+      domainEventSchema.parse({ ...event, type: "ApprovalRecorded" }).type,
+    ).toBe("ApprovalRecorded");
   });
   it("[UNIT-CONTRACT-EVENT-FINDING-OPENED] parses FindingOpened", () => {
-    expect(domainEventSchema.parse({ ...event, type: "FindingOpened" }).type).toBe("FindingOpened");
+    expect(
+      domainEventSchema.parse({ ...event, type: "FindingOpened" }).type,
+    ).toBe("FindingOpened");
   });
   it("[UNIT-CONTRACT-EVENT-CEREMONY-RECORDED] parses CeremonyRecorded", () => {
-    expect(domainEventSchema.parse({ ...event, type: "CeremonyRecorded" }).type).toBe("CeremonyRecorded");
+    expect(
+      domainEventSchema.parse({ ...event, type: "CeremonyRecorded" }).type,
+    ).toBe("CeremonyRecorded");
   });
   it("[UNIT-CONTRACT-EVENT-SKILL-PIN-PROPOSED] parses SkillPinProposed", () => {
-    expect(domainEventSchema.parse({ ...event, type: "SkillPinProposed" }).type).toBe("SkillPinProposed");
+    expect(
+      domainEventSchema.parse({ ...event, type: "SkillPinProposed" }).type,
+    ).toBe("SkillPinProposed");
   });
   it("[UNIT-CONTRACT-EVENT-SKILL-PINNED] parses SkillPinned", () => {
-    expect(domainEventSchema.parse({ ...event, type: "SkillPinned" }).type).toBe("SkillPinned");
+    expect(
+      domainEventSchema.parse({ ...event, type: "SkillPinned" }).type,
+    ).toBe("SkillPinned");
   });
   it("[UNIT-CONTRACT-EVENT-EXTERNAL-UNKNOWN] parses ExternalEffectUnknown", () => {
-    expect(domainEventSchema.parse({ ...event, type: "ExternalEffectUnknown" }).type).toBe("ExternalEffectUnknown");
+    expect(
+      domainEventSchema.parse({ ...event, type: "ExternalEffectUnknown" }).type,
+    ).toBe("ExternalEffectUnknown");
   });
   it("[UNIT-CONTRACT-EVENT-BUDGET-PAUSED] parses BudgetPaused", () => {
-    expect(domainEventSchema.parse({ ...event, type: "BudgetPaused" }).type).toBe("BudgetPaused");
+    expect(
+      domainEventSchema.parse({ ...event, type: "BudgetPaused" }).type,
+    ).toBe("BudgetPaused");
   });
   it("[UNIT-CONTRACT-EVENT-HUMAN-RESPONSE-REQUIRED] parses HumanResponseRequired", () => {
-    expect(domainEventSchema.parse({ ...event, type: "HumanResponseRequired" }).type).toBe(
-      "HumanResponseRequired",
-    );
+    expect(
+      domainEventSchema.parse({ ...event, type: "HumanResponseRequired" }).type,
+    ).toBe("HumanResponseRequired");
   });
 
   it("[UNIT-CONTRACT-RESULT-001] [UNIT-CONTRACT-RESULT-FIELDS] keeps succeeded from implying a gate pass", () => {
     const parsed = agentResultSchema.parse(agentResult);
     expect(parsed.outcome).toBe("succeeded");
     expect(impliesGatePass(parsed)).toBe(false);
-    expect(impliesGatePass(agentResultSchema.parse({ outcome: "succeeded", gateStatus: "pass" }))).toBe(true);
-    expect(agentResultSchema.safeParse({ outcome: "succeeded" }).success).toBe(true);
-    expect(agentResultSchema.safeParse({ outcome: "maybe" }).success).toBe(false);
-    expect(agentResultSchema.safeParse({ ...agentResult, extra: true }).success).toBe(false);
+    expect(
+      impliesGatePass(
+        agentResultSchema.parse({ outcome: "succeeded", gateStatus: "pass" }),
+      ),
+    ).toBe(true);
+    expect(agentResultSchema.safeParse({ outcome: "succeeded" }).success).toBe(
+      true,
+    );
+    expect(agentResultSchema.safeParse({ outcome: "maybe" }).success).toBe(
+      false,
+    );
+    expect(
+      agentResultSchema.safeParse({ ...agentResult, extra: true }).success,
+    ).toBe(false);
     rejectWithout(agentResultSchema, agentResult, "outcome");
-    expect(agentResultSchema.parse({ outcome: "failed", nativeSessionId: "sess" }).nativeSessionId).toBe("sess");
+    expect(
+      agentResultSchema.parse({ outcome: "failed", nativeSessionId: "sess" })
+        .nativeSessionId,
+    ).toBe("sess");
   });
 
   it("[UNIT-CONTRACT-CAP-001] [UNIT-CONTRACT-CAP-FIELDS] parses capability booleans and usage reporting", () => {
-    expect(runtimeCapabilitiesSchema.parse(capabilities).usageReporting).toBe("partial");
+    expect(runtimeCapabilitiesSchema.parse(capabilities).usageReporting).toBe(
+      "partial",
+    );
     rejectWithout(runtimeCapabilitiesSchema, capabilities, "cancellation");
-    expect(runtimeCapabilitiesSchema.safeParse({ ...capabilities, usageReporting: "full" }).success).toBe(false);
-    expect(runtimeCapabilitiesSchema.safeParse({ ...capabilities, extra: true }).success).toBe(false);
+    expect(
+      runtimeCapabilitiesSchema.safeParse({
+        ...capabilities,
+        usageReporting: "full",
+      }).success,
+    ).toBe(false);
+    expect(
+      runtimeCapabilitiesSchema.safeParse({ ...capabilities, extra: true })
+        .success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-CEREMONY-001] [UNIT-CONTRACT-CEREMONY-FIELDS] parses one of the six ceremonies", () => {
     expect(ceremonyRecordSchema.parse(ceremony).type).toBe("retrospective");
-    expect(ceremonyRecordSchema.safeParse({ ...ceremony, type: "standup" }).success).toBe(false);
-    expect(ceremonyRecordSchema.safeParse({ ...ceremony, extra: true }).success).toBe(false);
+    expect(
+      ceremonyRecordSchema.safeParse({ ...ceremony, type: "standup" }).success,
+    ).toBe(false);
+    expect(
+      ceremonyRecordSchema.safeParse({ ...ceremony, extra: true }).success,
+    ).toBe(false);
     rejectWithout(ceremonyRecordSchema, ceremony, "facilitator");
   });
 
   it("[UNIT-CONTRACT-POSITION-001] [UNIT-CONTRACT-POSITION-FIELDS] requires a reason to object or abstain", () => {
     expect(participantPositionSchema.parse(position).position).toBe("agree");
-    expect(participantPositionSchema.safeParse({ ...position, position: "object" }).success).toBe(false);
     expect(
-      participantPositionSchema.parse({ ...position, position: "abstain", reason: "not involved" }).position,
+      participantPositionSchema.safeParse({ ...position, position: "object" })
+        .success,
+    ).toBe(false);
+    expect(
+      participantPositionSchema.parse({
+        ...position,
+        position: "abstain",
+        reason: "not involved",
+      }).position,
     ).toBe("abstain");
-    expect(participantPositionSchema.safeParse({ ...position, position: "later" }).success).toBe(false);
-    expect(participantPositionSchema.safeParse({ ...position, extra: true }).success).toBe(false);
+    expect(
+      participantPositionSchema.safeParse({ ...position, position: "later" })
+        .success,
+    ).toBe(false);
+    expect(
+      participantPositionSchema.safeParse({ ...position, extra: true }).success,
+    ).toBe(false);
     rejectWithout(participantPositionSchema, position, "role");
   });
 
   it("[UNIT-CONTRACT-SKILL-001] [UNIT-CONTRACT-SKILL-FIELDS] parses a skill change proposal", () => {
     expect(skillChangeProposalSchema.parse(skill).diffHash).toBe("diff");
     rejectWithout(skillChangeProposalSchema, skill, "evalResult");
-    expect(skillChangeProposalSchema.safeParse({ ...skill, evalResult: "maybe" }).success).toBe(false);
-    expect(skillChangeProposalSchema.safeParse({ ...skill, extra: true }).success).toBe(false);
+    expect(
+      skillChangeProposalSchema.safeParse({ ...skill, evalResult: "maybe" })
+        .success,
+    ).toBe(false);
+    expect(
+      skillChangeProposalSchema.safeParse({ ...skill, extra: true }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-FINDING-001] [UNIT-CONTRACT-FINDING-FIELDS] parses a finding", () => {
     expect(findingSchema.parse(finding).findingId).toBe("F-1");
     rejectWithout(findingSchema, finding, "candidateSha");
-    expect(findingSchema.safeParse({ ...finding, severity: "huge" }).success).toBe(false);
-    expect(findingSchema.safeParse({ ...finding, extra: true }).success).toBe(false);
+    expect(
+      findingSchema.safeParse({ ...finding, severity: "huge" }).success,
+    ).toBe(false);
+    expect(findingSchema.safeParse({ ...finding, extra: true }).success).toBe(
+      false,
+    );
   });
 
   it("[UNIT-CONTRACT-ARTIFACT-001] [UNIT-CONTRACT-ARTIFACT-FIELDS] identifies an artifact by hash, not filename", () => {
     const parsed = artifactSchema.parse(artifact);
-    expect(sameArtifactIdentity(parsed, { ...parsed, filename: "same.ts" })).toBe(true);
-    expect(sameArtifactIdentity(parsed, { ...parsed, hash: "other", filename: "same.ts" })).toBe(false);
-    expect(artifactSchema.safeParse({ ...artifact, byteHash: "other" }).success).toBe(false);
-    expect(artifactSchema.safeParse({ ...artifact, byteHash: artifact.hash }).success).toBe(true);
-    expect(artifactSchema.safeParse({ ...artifact, extra: true }).success).toBe(false);
+    expect(
+      sameArtifactIdentity(parsed, { ...parsed, filename: "same.ts" }),
+    ).toBe(true);
+    expect(
+      sameArtifactIdentity(parsed, {
+        ...parsed,
+        hash: "other",
+        filename: "same.ts",
+      }),
+    ).toBe(false);
+    expect(
+      artifactSchema.safeParse({ ...artifact, byteHash: "other" }).success,
+    ).toBe(false);
+    expect(
+      artifactSchema.safeParse({ ...artifact, byteHash: artifact.hash })
+        .success,
+    ).toBe(true);
+    expect(artifactSchema.safeParse({ ...artifact, extra: true }).success).toBe(
+      false,
+    );
     rejectWithout(artifactSchema, artifact, "hash");
   });
 
   it("[UNIT-CONTRACT-APPROVAL-001] [UNIT-CONTRACT-APPROVAL-FIELDS] parses an approval", () => {
     expect(approvalSchema.parse(approval).revision).toBe("abc123");
     rejectWithout(approvalSchema, approval, "actor");
-    expect(approvalSchema.safeParse({ ...approval, decision: "later" }).success).toBe(false);
-    expect(approvalSchema.safeParse({ ...approval, extra: true }).success).toBe(false);
+    expect(
+      approvalSchema.safeParse({ ...approval, decision: "later" }).success,
+    ).toBe(false);
+    expect(approvalSchema.safeParse({ ...approval, extra: true }).success).toBe(
+      false,
+    );
   });
 
   it("[UNIT-CONTRACT-IDEM-001] [UNIT-CONTRACT-IDEM-FIELDS] treats a different version as a different key", () => {
     const parsed = idempotencyKeySchema.parse(idempotency);
     expect(sameIdempotencyKey(parsed, parsed)).toBe(true);
-    expect(sameIdempotencyKey(parsed, { ...parsed, expectedVersion: "2" })).toBe(false);
-    expect(sameIdempotencyKey(parsed, { ...parsed, action: "other" })).toBe(false);
-    expect(sameIdempotencyKey(parsed, { ...parsed, externalSystem: "gitlab" })).toBe(false);
-    expect(sameIdempotencyKey(parsed, { ...parsed, logicalEntity: "RUN-9" })).toBe(false);
+    expect(
+      sameIdempotencyKey(parsed, { ...parsed, expectedVersion: "2" }),
+    ).toBe(false);
+    expect(sameIdempotencyKey(parsed, { ...parsed, action: "other" })).toBe(
+      false,
+    );
+    expect(
+      sameIdempotencyKey(parsed, { ...parsed, externalSystem: "gitlab" }),
+    ).toBe(false);
+    expect(
+      sameIdempotencyKey(parsed, { ...parsed, logicalEntity: "RUN-9" }),
+    ).toBe(false);
     rejectWithout(idempotencyKeySchema, idempotency, "expectedVersion");
-    expect(idempotencyKeySchema.safeParse({ ...idempotency, extra: true }).success).toBe(false);
+    expect(
+      idempotencyKeySchema.safeParse({ ...idempotency, extra: true }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-CONTEXT-001] [UNIT-CONTRACT-CONTEXT-FIELDS] requires output schema and policy", () => {
-    expect(contextBundleSchema.parse(contextBundle).outputSchema).toBe("decision-record");
+    expect(contextBundleSchema.parse(contextBundle).outputSchema).toBe(
+      "decision-record",
+    );
     rejectWithout(contextBundleSchema, contextBundle, "outputSchema");
     rejectWithout(contextBundleSchema, contextBundle, "policy");
-    expect(contextBundleSchema.safeParse({ ...contextBundle, extra: true }).success).toBe(false);
+    expect(
+      contextBundleSchema.safeParse({ ...contextBundle, extra: true }).success,
+    ).toBe(false);
   });
 
   it("[UNIT-CONTRACT-WAIVER-001] [UNIT-CONTRACT-WAIVER-FIELDS] rejects a waiver without an owner or expiry", () => {
     expect(waiverSchema.parse(waiver).owner).toBe("delivery-manager");
     rejectWithout(waiverSchema, waiver, "owner");
     rejectWithout(waiverSchema, waiver, "expiry");
-    expect(waiverSchema.safeParse({ ...waiver, extra: true }).success).toBe(false);
+    expect(waiverSchema.safeParse({ ...waiver, extra: true }).success).toBe(
+      false,
+    );
+  });
+
+  it("parses a ClickUp watch file and builds a comment key", () => {
+    const config = {
+      workspaceId: "w1",
+      listId: "l1",
+      tokenRef: "env:CLICKUP_TOKEN",
+      syncMode: "polling",
+      intakeStatus: "Ready",
+      intakeTag: "karigar",
+    };
+    expect(clickUpWatchConfigSchema.parse(config).listId).toBe("l1");
+    expect(
+      clickUpWatchConfigSchema.safeParse({
+        ...config,
+        tokenRef: "pk_live_secret",
+      }).success,
+    ).toBe(false);
+    expect(
+      clickUpWatchConfigSchema.safeParse({ ...config, extra: true }).success,
+    ).toBe(false);
+    expect(
+      clickUpWatchConfigSchema.safeParse({ ...config, syncMode: "push" })
+        .success,
+    ).toBe(false);
+    const task = {
+      id: "t1",
+      name: "Ship the preview",
+      status: "Ready",
+      tags: ["karigar"],
+      description: "Acceptance: the preview opens.",
+      updatedAt: "2026-12-22T00:00:00.000Z",
+      url: "https://app.clickup.com/t/t1",
+    };
+    expect(intakeTaskSchema.parse(task).id).toBe("t1");
+    expect(intakeTaskSchema.safeParse({ ...task, extra: true }).success).toBe(
+      false,
+    );
+    expect(intakeTaskSchema.safeParse({ ...task, id: "" }).success).toBe(false);
+    const state = { claims: {}, comments: {}, activeTaskId: null };
+    expect(intakeWatchStateSchema.parse(state).activeTaskId).toBeNull();
+    expect(
+      intakeWatchStateSchema.safeParse({
+        ...state,
+        claims: { t1: { marker: "start", comment: "posted" } },
+        comments: { "comment:clickup:t1:start": "posted" },
+        activeTaskId: "t1",
+      }).success,
+    ).toBe(true);
+    expect(
+      intakeWatchStateSchema.safeParse({ ...state, comments: { k: "sent" } })
+        .success,
+    ).toBe(false);
+    expect(intakeCommentKey("t1", "wait:tag")).toBe(
+      "comment:clickup:t1:wait:tag",
+    );
   });
 });

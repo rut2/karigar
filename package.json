@@ -13,10 +13,12 @@
     "test:all": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.packages.json",
     "build:cli": "pnpm --filter @karigar/cli build",
+    "karigar": "node packages/cli/src/main.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@rut2prajapati/karigar": "0.1.4",
     "@types/node": "^24.10.1",
     "@vitest/coverage-v8": "^3.2.7",
     "fast-check": "^5.0.1",

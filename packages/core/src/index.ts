@@ -30,5 +30,22 @@ export {
   simulationSatisfiesDecision,
   stageRelease,
 } from "./engine.ts";
-export type { CompiledStage, ConfidenceInput, Effect, FoldResult, PlanTask, PolicyLayer, RouteResult, RouteSelection, Run, RunCommand, RunStatus, StageInput, TaskState, TaskStatus } from "./engine.ts";
+export { emptyIntakeWatch, planIntakeTick } from "./intake.ts";
+export type { DevelopView, IntakeEffect } from "./intake.ts";
+export type {
+  CompiledStage,
+  ConfidenceInput,
+  Effect,
+  FoldResult,
+  PlanTask,
+  PolicyLayer,
+  RouteResult,
+  RouteSelection,
+  Run,
+  RunCommand,
+  RunStatus,
+  StageInput,
+  TaskState,
+  TaskStatus,
+} from "./engine.ts";
 export { INDEPENDENT_REVIEW_ROLES } from "./engine.ts";
