@@ -32,6 +32,7 @@ for (const name of [
 }
 
 cpSync(path.resolve(root, "../../LICENSE"), path.join(out, "LICENSE"));
+cpSync(path.resolve(root, "../../README.md"), path.join(out, "README.md"));
 writeFileSync(
   path.join(out, "package.json"),
   `${JSON.stringify(
@@ -46,7 +47,7 @@ writeFileSync(
         url: "git+https://github.com/rut2/karigar.git",
       },
       bin: { karigar: "./main.js" },
-      files: ["main.js", "fixtures", "LICENSE"],
+      files: ["main.js", "fixtures", "LICENSE", "README.md"],
       engines: { node: ">=24" },
     },
     null,
