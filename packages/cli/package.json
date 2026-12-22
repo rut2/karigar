@@ -19,6 +19,7 @@
     "@karigar/runtime-cursor": "workspace:*",
     "@karigar/runtime-mock": "workspace:*",
     "@karigar/runtime-plugin": "workspace:*",
+    "@karigar/storage-sqlite": "workspace:*",
     "@karigar/team-default": "workspace:*",
     "@karigar/worker": "workspace:*"
   },

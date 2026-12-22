@@ -39,6 +39,7 @@ import {
 import { answerDevelop, developProject, loadDevelop } from "./develop.ts";
 import { runMockWorkflow } from "./mock-workflow.ts";
 import { runClickUp, type ClickUpDeps } from "./watch.ts";
+import { openSession, preloadSessionTickets, type SessionHostOptions } from "./session-host.ts";
 
 function commandExists(command: string): boolean {
   const result = spawnSync("sh", ["-c", 'command -v "$1"', "sh", command], {
@@ -101,7 +102,14 @@ export function defaultProbes(
 export function run(
   argv: string[],
   directory = process.cwd(),
+  options?: SessionHostOptions,
 ): { exitCode: number; stdout: string } {
+  if (argv.length === 0) {
+    return openSession(directory, {
+      ...options,
+      probes: options?.probes ?? defaultProbes().map((probe) => ({ id: probe.id, ok: probe.ok })),
+    });
+  }
   const [command, ...rest] = argv;
   if (command === "doctor") {
     const secrets = Object.values(process.env).filter(
@@ -247,6 +255,10 @@ export async function dispatch(
   directory = process.cwd(),
   deps?: ClickUpDeps,
 ): Promise<{ exitCode: number; stdout: string }> {
+  if (argv.length === 0) {
+    const tickets = await preloadSessionTickets(directory, deps?.fetch);
+    return run(argv, directory, { readTickets: () => tickets });
+  }
   if (argv[0] === "watch" || argv[0] === "integration")
     return runClickUp(argv, directory, deps);
   return run(argv, directory);
@@ -258,9 +270,11 @@ const executedDirectly =
 if (executedDirectly) {
   const argv = process.argv.slice(2);
   void dispatch(argv).then((result) => {
-    process.stdout.write(
-      result.stdout.endsWith("\n") ? result.stdout : `${result.stdout}\n`,
-    );
+    if (argv.length > 0) {
+      process.stdout.write(
+        result.stdout.endsWith("\n") ? result.stdout : `${result.stdout}\n`,
+      );
+    }
     process.exitCode = result.exitCode;
   });
 }

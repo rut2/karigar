@@ -8,26 +8,28 @@ You install one command. It runs on your machine. Your code stays in your repo. 
 
 You need Node 24 or newer.
 
-This guide ships in version 0.1.5.
+This guide ships in version 0.1.6.
 
 ```bash
-npm install -D @rut2prajapati/karigar@0.1.5
-npx karigar onboard
+npm install -D @rut2prajapati/karigar@0.1.6
+npx karigar
 ```
 
 Package page: [@rut2prajapati/karigar](https://www.npmjs.com/package/@rut2prajapati/karigar).
 
-### What onboard does
+The documented start is `npx karigar`. With no arguments, in a terminal, it walks setup, one ticket, and one run. `onboard` remains the scripted setup command. A pipe, `--json`, or a non-TTY does not prompt.
 
-`onboard` in a terminal asks the setup questions. It checks Node, git, an `origin` remote, and the Cursor Agent CLI. It asks whether to connect ClickUp and GitHub, or to skip them. It does not ask for a token. For ClickUp it stores the environment variable name, and that variable must already hold the token. For GitHub it stores `owner/name`.
+### What that conversation does
 
-The answers are saved in `.karigar/pack.yaml` and `.karigar-local/onboarding.json`. A second run leaves an existing pack in place. `--dry-run` asks the same questions and writes nothing. `--json` and a pipe do not prompt.
+It checks Node and git. It asks whether to connect ClickUp and GitHub, or to skip them. Connect or skip both advance. It does not ask for a token. For ClickUp it stores the environment variable name, and that variable must already hold the token. For GitHub it stores `owner/name`.
+
+Yes on the preview writes `.karigar/pack.yaml` and `.karigar/connectors.json`. State stays in `.karigar-local/`. Nothing is written until yes. The scripted preview is still `karigar onboard --dry-run`.
+
+When setup is complete, the next step is to say what to build in the same conversation. This path does not ask you to write `.karigar/requirement.md` by hand.
 
 `onboard setup` is the non-interactive form. It takes `--clickup-env`, `--github-repo`, `--skip-clickup`, and `--skip-github`.
 
-When setup is complete, the next line is to write `.karigar/requirement.md`, then run `npx karigar develop`.
-
-`doctor`, `init`, `run`, and `status` are still available. `run` is the practice job. `develop` reads your requirement. `karigar watch clickup` is the later polling command. It reads `.karigar/clickup.yaml`. Onboarding does not call ClickUp or GitHub.
+`doctor`, `init`, `run`, and `status` are still available for scripts. `run` is the practice job. `develop` reads a requirement file when you call it directly. `karigar watch clickup` is the later polling command. It reads `.karigar/clickup.yaml`. This conversation does not call ClickUp or GitHub during setup.
 
 ### What those four commands do
 

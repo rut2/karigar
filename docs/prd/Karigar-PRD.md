@@ -116,7 +116,7 @@ A small, adaptable AI software company working alongside humans, with the discip
 
 ### 3.1 Primary journey
 
-1. Install package and run `karigar init`; detect repository conventions and installed runtimes; choose ClickUp workspace/list, SCM, roles and autonomy policy.
+1. Install the package and run `karigar` with no arguments. `init` remains the application command the host submits during setup. The host detects repository conventions and installed runtimes, then asks you to connect or skip ClickUp and the SCM. Connect or skip still advances.
 2. Import an approved requirement from ClickUp or create it via CLI/SDK. Generate a unique work item and snapshot its scope. Place it on the team backlog.
 3. The team refines the backlog, plans the release, and plans the sprint. Product research, PRD, and success metrics proceed inside that plan. Human approves scope when required or when confidence is not high.
 4. UX and architecture proceed in parallel after dependencies are satisfied. ARB and SRR independently review risks. Material issues loop back to the responsible authors. Each material decision has a high-confidence decision record or a human review.

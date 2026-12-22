@@ -509,6 +509,7 @@ Every mutating command runs these steps. `UNIT-APP-PIPE-001` through `UNIT-APP-P
 | `UNIT-APP-ANSWER-004` | `answer` | Missing actor in a shared environment is `missing_actor`. |
 | `UNIT-APP-CEREMONY-001` | `ceremony` | Stores the record, participant positions, and any proposal. Does not pin by itself. |
 | `UNIT-APP-CEREMONY-002` | `ceremony` | A daily scrum command with no attempts writes the empty-evidence update. |
+| `UNIT-APP-CEREMONY-GOAL` | `ceremony` | Sprint planning stores the goal sentence and this person's position. A reload of the store returns that goal. Dry-run does not write it. |
 | `UNIT-APP-PINSKILLS-001` | `pinSkills` | Calls `evaluateRetro` and the eval gate. Success writes the next sprint pin. |
 | `UNIT-APP-PINSKILLS-002` | `pinSkills` | Objection, missing response, failed eval, or governance class: no pin. |
 | `UNIT-APP-PINSKILLS-003` | `pinSkills` | Missing actor in a shared environment is `missing_actor`. |
@@ -566,6 +567,14 @@ CLI names and the application command they map to:
 | `HOST-CLI-WORKER` | `worker start --concurrency 2` | Cap is honored. M1 in-process. |
 | `HOST-CLI-PLUGIN-ADD` | `plugin add` | Unapproved package is exit 2. M5. |
 | `HOST-CLI-PLUGIN-TEST` | `plugin test` | Runs the contract suite for that adapter id. M5. |
+| `HOST-CLI-SESSION-NOTTY` | `karigar` | No arguments and no TTY. Exit 1. One sentence. No prompt and no write. |
+| `HOST-CLI-SESSION-SETUP-DRY` | `karigar` | Setup preview writes nothing until yes. Skip still reaches the next question. No network and no runtime. |
+| `HOST-CLI-SESSION-CEREMONY-BEFORE-RUN` | `karigar` | `run` follows a sprint query that returned the goal. One run. Retry is not a second run. |
+| `HOST-CLI-SESSION-NO-DEPLOY` | `karigar` | No production question. Pull request text, when present, says unmerged. |
+| `HOST-CLI-SESSION-NO-STDIN` | `karigar` | Human text is a command. The runtime execute list stays empty for this host path. |
+| `HOST-CLI-SESSION-UNKNOWN` | `karigar` | Unknown evidence is not a pass. Choices are retry or pause. |
+| `HOST-CLI-SESSION-WAIT` | `karigar` | Decision id and artifact hash come from `status`. |
+| `HOST-CLI-SESSION-STOP` | `karigar` | Stop pauses only an existing run. |
 
 `HOST-SDK-CREATE-001` (M1). `createKarigar(deps)` returns the command and query functions. Missing a required port fails at construction. The SDK tests call `approve` and `status` and expect the same results as the application tests, proving the host did not wrap a second rule set.
 

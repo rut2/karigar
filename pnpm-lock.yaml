@@ -75,6 +75,9 @@ importers:
       '@karigar/runtime-plugin':
         specifier: workspace:*
         version: link:../runtime-plugin
+      '@karigar/storage-sqlite':
+        specifier: workspace:*
+        version: link:../storage-sqlite
       '@karigar/team-default':
         specifier: workspace:*
         version: link:../team-default

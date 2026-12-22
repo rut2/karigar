@@ -288,6 +288,7 @@ export function resolveRoute(input: {
 
 const STEPS: Record<string, { to: RunStatus; effect?: string; remember?: boolean }> = {
   "created|start_planning": { to: "planning" },
+  "created|pause": { to: "paused", remember: true },
   "planning|wait_human": { to: "waiting_human", effect: "HumanResponseRequired" },
   "planning|pause": { to: "paused", remember: true },
   "planning|cancel": { to: "canceling", effect: "reconcile" },

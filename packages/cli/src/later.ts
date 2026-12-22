@@ -73,6 +73,7 @@ function stdout(value: unknown, exitCode = 0): CommandOutput {
 
 function memoryStore(): StateStore {
   const records = new Map<string, Parameters<StateStore["commit"]>[0]>();
+  let sprint: SprintState | undefined;
   let version = 0;
   return {
     commit(record) {
@@ -85,6 +86,13 @@ function memoryStore(): StateStore {
     },
     version() {
       return version;
+    },
+    readSprint() {
+      return sprint;
+    },
+    commitSprint(state) {
+      sprint = state;
+      return { ok: true };
     },
   };
 }
@@ -111,6 +119,7 @@ function sprintFrom(application: ReturnType<typeof applicationFor>): SprintState
   const view = application.sprint();
   return {
     sprintId: view.sprintId,
+    goal: view.goal,
     ceremonies: view.records,
     activePin: view.activePin,
     nextPin: view.nextPin,
@@ -205,6 +214,7 @@ function sprintFile(directory: string): string {
 function blankSprint(): SprintState {
   return {
     sprintId: "SPR-1",
+    goal: "",
     ceremonies: [],
     activePin: "pin-sprint-0",
     nextPin: "",

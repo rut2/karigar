@@ -86,6 +86,12 @@ describe("application pipeline", () => {
     expect(dry.application.approve("run-1", "abc").ok).toBe(true);
     expect(dry.store.version()).toBe(version);
     expect(dry.runtime.calls).toEqual([]);
+    expect(
+      dry.application.ceremony({ type: "sprint-planning", goal: "Fix the login", position: "founder" }).ok,
+    ).toBe(true);
+    expect(dry.store.readSprint()).toBeUndefined();
+    expect(dry.store.version()).toBe(version);
+    expect(dry.application.sprint().goal).toBe("");
     const retrying = app();
     seedRun(retrying.store, { status: "failed", unknownKeys: ["deploy"] });
     expect(retrying.application.retry("run-1").error).toBe("unknown");
@@ -136,6 +142,7 @@ describe("application pipeline", () => {
       }).error,
     ).toBe("validation");
     expect(application.sprint().skillPin).toBe("");
+    expect(application.sprint().goal).toBe("");
     expect(application.skillsPending()).toEqual([]);
     const version = store.version();
     seedRun(store, { humanReviews: ["DEC-1"], gatesPassed: ["abc"], staleGates: ["old"] });
@@ -175,6 +182,35 @@ describe("application pipeline", () => {
     const approval = app();
     seedRun(approval.store, { status: "waiting_approval", reworkCycles: 3 });
     expect(approval.application.reject("run-1").error).toBe("rework_exhausted");
+  });
+
+  it("[UNIT-APP-CEREMONY-GOAL] stores the planning goal and reloads it from the store", () => {
+    const { application, store } = app();
+    const version = store.version();
+    const recorded = application.ceremony({
+      type: "sprint-planning",
+      goal: "Fix the login",
+      position: "founder",
+    });
+    expect(recorded.ok).toBe(true);
+    expect(recorded.sprint?.goal).toBe("Fix the login");
+    expect(recorded.sprint?.ceremonies[0]?.position).toBe("founder");
+    expect(application.sprint().goal).toBe("Fix the login");
+    expect(store.version()).toBe(version);
+    const reloaded = createApplication({
+      store,
+      runtime: createRuntime(),
+      integration: createIntegration(),
+      shared: false,
+      approvers: ["ada"],
+      allowProductionDeployment: false,
+    });
+    expect(reloaded.sprint().goal).toBe("Fix the login");
+    expect(reloaded.sprint().records[0]?.position).toBe("founder");
+    store.failNext();
+    expect(application.ceremony({ type: "sprint-planning", goal: "Other" }).error).toBe("unknown");
+    expect(store.readSprint()?.goal).toBe("Fix the login");
+    expect(application.sprint().goal).toBe("Fix the login");
   });
 
   it("[UNIT-APP-SPRINT-001] stores ceremonies and pins the next sprint only", () => {

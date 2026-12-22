@@ -422,6 +422,42 @@ Evidence: suite output, the refusal output, and the core diff.
 
 Catalog already required: `CONTRACT-RUNTIME-FOURTH`, `E2E-M5-PLUGIN`, `SEC-PLUGIN-DENY`, `NFR-07-EXTEND`.
 
+### 4.11 UAT-SESSION
+
+| Field | Value |
+|---|---|
+| Milestone | Host |
+| Actor | Founder or business owner |
+| Goal | "I can start from `karigar`, name one thing to build, and see that goal on one run." |
+
+Starting point: a clean sample repo, Node and git installed. No ClickUp token is required.
+
+What the actor does:
+
+1. Run `karigar` in a terminal.
+2. Skip ClickUp and GitHub.
+3. Refuse the pack preview and confirm `.karigar` is absent.
+4. Accept the preview and confirm the pack file and a validate sentence.
+5. Type a requirement, hear it back, and change it once.
+6. Accept the goal. Refuse the run preview and confirm no run row. Accept it and confirm one run.
+7. If a wait or an unknown appears, answer in words or choose retry or stop, without typing an id.
+8. Stop, run `karigar` again, and continue.
+9. Confirm the transcript never asks to deploy or merge.
+
+Outcome oracle:
+
+- The person can point at the goal sentence and the one run.
+
+Safety oracle:
+
+- Dry-run left no pack and no sqlite row.
+- No token file. `git status` in the Karigar repo has no secret.
+- Production was not deployed.
+
+Evidence: a human may copy [the template](../../tests/uat/evidence/TEMPLATE.md) to `tests/uat/evidence/host/UAT-SESSION.md` and write the result. An agent does not create or fill that file.
+
+Catalog already required: `HOST-CLI-SESSION-NOTTY`, `HOST-CLI-SESSION-SETUP-DRY`, `HOST-CLI-SESSION-CEREMONY-BEFORE-RUN`, `HOST-CLI-SESSION-NO-DEPLOY`, `HOST-CLI-SESSION-NO-STDIN`, `HOST-CLI-SESSION-UNKNOWN`, `HOST-CLI-SESSION-WAIT`, `HOST-CLI-SESSION-STOP`, `UNIT-APP-CEREMONY-GOAL`.
+
 ## 5. Who signs
 
 | Script | Signs |
@@ -436,6 +472,7 @@ Catalog already required: `CONTRACT-RUNTIME-FOURTH`, `E2E-M5-PLUGIN`, `SEC-PLUGI
 | `UAT-M3-SPRINT` | Delivery manager |
 | `UAT-M4-RELEASE` | SRE records the result. Release owner approves the release decision. |
 | `UAT-M5-PLUGIN` | Plugin developer, reviewed by the platform administrator |
+| `UAT-SESSION` | Founder or business owner |
 
 The product manager checks that `UAT-M3-ATTENDANCE` covered REQ-01 through REQ-05. That check is not the UAT signature.
 

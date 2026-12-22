@@ -23,6 +23,8 @@ export type StateStore = {
   commit(record: StoredRun, outbox: Effect[]): { ok: true } | { ok: false; error: "unknown" };
   read(id: string): StoredRun | undefined;
   version(): number;
+  readSprint(): SprintState | undefined;
+  commitSprint(state: SprintState): { ok: true } | { ok: false; error: "unknown" };
 };
 
 export type ModelRoute = { provider?: string; model?: string; tier?: ModelTier };
@@ -46,6 +48,7 @@ export type CeremonyNote = {
   participantIds?: string[];
   status?: "draft" | "recorded";
   evidenceRefs?: string[];
+  position?: string;
 };
 
 export type SprintProposal = {
@@ -56,6 +59,7 @@ export type SprintProposal = {
 
 export type SprintState = {
   sprintId: string;
+  goal: string;
   ceremonies: CeremonyNote[];
   activePin: string;
   nextPin: string;
@@ -84,6 +88,7 @@ const ACTOR_COMMANDS = new Set(["approve", "reject", "answer", "pinSkills"]);
 function blankSprint(source?: Partial<SprintState>): SprintState {
   return {
     sprintId: source?.sprintId ?? "SPR-1",
+    goal: source?.goal ?? "",
     ceremonies: source?.ceremonies?.map((item) => ({ ...item })) ?? [],
     activePin: source?.activePin ?? "",
     nextPin: source?.nextPin ?? "",
@@ -104,11 +109,12 @@ function proposalReason(input: Parameters<typeof evaluateRetro>[0]): string {
 
 export function createApplication(deps: ApplicationDeps) {
   const fold = deps.fold ?? coreFold;
-  const sprintState = blankSprint(deps.sprint);
+  const sprintState = blankSprint(deps.store.readSprint() ?? deps.sprint);
 
   function snapshot(): SprintState {
     return {
       sprintId: sprintState.sprintId,
+      goal: sprintState.goal,
       ceremonies: sprintState.ceremonies.map((item) => ({ ...item })),
       activePin: sprintState.activePin,
       nextPin: sprintState.nextPin,
@@ -256,13 +262,26 @@ export function createApplication(deps: ApplicationDeps) {
       }
       return pipeline(id, { name: "retry" }, "retry");
     },
-    ceremony(record: { type: string; empty?: boolean }) {
+    ceremony(record: { type: string; empty?: boolean; goal?: string; position?: string }) {
       const key = record.empty ? "no new evidence" : record.type;
-      sprintState.ceremonies.push({
+      const note: CeremonyNote = {
         ceremonyId: `CER-${sprintState.ceremonies.length + 1}`,
         type: record.type,
         note: key,
-      });
+      };
+      if (record.position) note.position = record.position;
+      const next: SprintState = {
+        ...snapshot(),
+        ceremonies: [...sprintState.ceremonies, note],
+        goal: record.goal ?? sprintState.goal,
+      };
+      if (deps.dryRun) {
+        return { ok: true, effects: [{ type: "CeremonyRecorded", key }] as Effect[], sprint: next };
+      }
+      const committed = deps.store.commitSprint(next);
+      if (!committed.ok) return { ok: false, error: committed.error, effects: [] as Effect[] };
+      sprintState.ceremonies.push(note);
+      if (record.goal) sprintState.goal = record.goal;
       return { ok: true, effects: [{ type: "CeremonyRecorded", key }] as Effect[], sprint: snapshot() };
     },
     pinSkills(input: Parameters<typeof evaluateRetro>[0], proposal?: { id: string }) {
@@ -300,7 +319,7 @@ export function createApplication(deps: ApplicationDeps) {
       const state = snapshot();
       return {
         sprintId: state.sprintId,
-        goal: "",
+        goal: state.goal,
         backlog: [] as string[],
         ceremonies: state.ceremonies.map((item) => item.ceremonyId),
         skillPin: state.activePin,

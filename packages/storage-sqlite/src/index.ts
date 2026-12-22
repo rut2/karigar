@@ -24,7 +24,9 @@ export function createSqliteStore(file: string) {
     "CREATE TABLE IF NOT EXISTS inbox (event_id TEXT PRIMARY KEY, body TEXT NOT NULL)",
   );
 
+  const sprintId = "sprint";
   const readRun = db.prepare("SELECT body FROM runs WHERE id = ?");
+  const countRuns = db.prepare("SELECT count(*) AS c FROM runs WHERE id != ?");
   const writeRun = db.prepare(
     "INSERT INTO runs (id, body) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET body = excluded.body",
   );
@@ -49,8 +51,27 @@ export function createSqliteStore(file: string) {
       }
     },
     read(id: string) {
+      if (id === sprintId) return undefined;
       const row = readRun.get(id) as RunRow | undefined;
       return row ? (JSON.parse(row.body) as { id: string; [key: string]: unknown }) : undefined;
+    },
+    version() {
+      return Number((countRuns.get(sprintId) as CountRow).c);
+    },
+    readSprint() {
+      const row = readRun.get(sprintId) as RunRow | undefined;
+      return row ? (JSON.parse(row.body) as { goal?: string }) : undefined;
+    },
+    commitSprint(state: unknown) {
+      db.exec("BEGIN");
+      try {
+        writeRun.run(sprintId, JSON.stringify(state));
+        db.exec("COMMIT");
+        return { ok: true as const };
+      } catch {
+        db.exec("ROLLBACK");
+        return { ok: false as const, error: "unknown" as const };
+      }
     },
     outboxCount() {
       return Number((countOutbox.get() as CountRow).c);

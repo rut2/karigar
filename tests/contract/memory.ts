@@ -1,10 +1,11 @@
 import type { Effect, Run } from "@karigar/core";
 import { initialRun } from "@karigar/core";
-import type { RuntimePort, StateStore, StoredRun } from "@karigar/application";
+import type { RuntimePort, SprintState, StateStore, StoredRun } from "@karigar/application";
 
 export function createMemoryStore(): StateStore & { failNext(): void; outbox: Effect[] } {
   const rows = new Map<string, StoredRun>();
   const outbox: Effect[] = [];
+  let sprint: SprintState | undefined;
   let version = 0;
   let fail = false;
   return {
@@ -27,6 +28,17 @@ export function createMemoryStore(): StateStore & { failNext(): void; outbox: Ef
     read(id) {
       const row = rows.get(id);
       return row ? structuredClone(row) : undefined;
+    },
+    readSprint() {
+      return sprint ? structuredClone(sprint) : undefined;
+    },
+    commitSprint(state) {
+      if (fail) {
+        fail = false;
+        return { ok: false, error: "unknown" };
+      }
+      sprint = structuredClone(state);
+      return { ok: true };
     },
     outbox,
   };

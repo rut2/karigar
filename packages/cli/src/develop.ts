@@ -159,6 +159,7 @@ function defaultSha(workspace: string): string {
 
 function memoryStore(): StateStore {
   const records = new Map<string, Parameters<StateStore["commit"]>[0]>();
+  let sprint: SprintState | undefined;
   let version = 0;
   return {
     commit(record) {
@@ -171,6 +172,13 @@ function memoryStore(): StateStore {
     },
     version() {
       return version;
+    },
+    readSprint() {
+      return sprint;
+    },
+    commitSprint(state) {
+      sprint = state;
+      return { ok: true };
     },
   };
 }
@@ -204,6 +212,7 @@ function recordCeremonies(directory: string, status: DevelopStatus): void {
   }));
   const state: SprintState = {
     sprintId: existing?.sprintId ?? "SPR-1",
+    goal: existing?.goal ?? "",
     ceremonies,
     activePin: existing?.activePin ?? "pin-sprint-0",
     nextPin: existing?.nextPin ?? "",

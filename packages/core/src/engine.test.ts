@@ -47,6 +47,7 @@ const rubric = {
 
 const legal: Array<[RunStatus, string, RunStatus]> = [
   ["created", "start_planning", "planning"],
+  ["created", "pause", "paused"],
   ["planning", "accept_plan", "running"],
   ["planning", "wait_human", "waiting_human"],
   ["planning", "pause", "paused"],
@@ -144,6 +145,9 @@ describe("core", () => {
       expect(result.error, `${from}|${command}`).toBeUndefined();
       expect(result.run.status, `${from}|${command}`).toBe(to);
     }
+    const paused = fold(runIn("created"), { name: "pause" });
+    expect(paused.run.resumeState).toBe("created");
+    expect(fold(paused.run, { name: "resume" }).run.status).toBe("created");
     const legalKeys = new Set(legal.map(([from, command]) => `${from}|${command}`));
     for (const status of states) {
       for (const name of commands) {
