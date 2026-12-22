@@ -38,6 +38,7 @@ describe("CI lanes", () => {
     expect(source).not.toContain("NPM_TOKEN");
     expect(source).toContain("working-directory: packages/cli/dist");
     expect(build).toContain('process.env.KARIGAR_VERSION ?? "0.0.0"');
+    expect(build).toContain("git+https://github.com/rut2/karigar.git");
     expect(build).not.toMatch(/version:\s*"\d/);
   });
 

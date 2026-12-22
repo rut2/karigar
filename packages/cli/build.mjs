@@ -41,6 +41,10 @@ writeFileSync(
       description: "Local-first engine for a Scrum team of agents.",
       type: "module",
       license: "MIT",
+      repository: {
+        type: "git",
+        url: "git+https://github.com/rut2/karigar.git",
+      },
       bin: { karigar: "./main.js" },
       files: ["main.js", "fixtures", "LICENSE"],
       engines: { node: ">=24" },
