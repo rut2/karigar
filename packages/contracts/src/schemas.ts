@@ -202,6 +202,87 @@ export const workflowSchema = z
 
 export const credentialRefSchema = z.string().regex(/^(env|os):[A-Z0-9_]+$/);
 
+export const modelTierSchema = z.enum(["low", "standard", "high"]);
+
+const modelEntrySchema = z
+  .object({
+    provider: z.string().min(1),
+    tier: modelTierSchema,
+  })
+  .strict();
+
+const routeValueSchema = z.union([
+  z.string().min(1),
+  z
+    .object({
+      provider: z.string().min(1),
+      model: z.string().min(1),
+    })
+    .strict(),
+]);
+
+function providerIssue(ctx: z.RefinementCtx, path: (string | number)[], message: string): void {
+  ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
+}
+
+export const providerProfileSchema = z
+  .object({
+    default: z.string().min(1),
+    enabled: z.array(z.string()),
+    defaultModel: z.string().min(1).optional(),
+    models: z.record(modelEntrySchema).optional(),
+    routing: z.record(routeValueSchema).optional(),
+    fallback: z
+      .object({
+        enabled: z.boolean(),
+        allowed: z.array(z.string()),
+        requireSameDataPolicy: z.boolean(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    const enabled = new Set(value.enabled);
+    if (!enabled.has(value.default)) providerIssue(ctx, ["default"], "disabled_provider");
+    const models = value.models;
+    if (!models) {
+      if (value.defaultModel) providerIssue(ctx, ["defaultModel"], "model_unassigned");
+      for (const [role, route] of Object.entries(value.routing ?? {})) {
+        if (typeof route !== "string") providerIssue(ctx, ["routing", role], "model_unassigned");
+        else if (!enabled.has(route)) providerIssue(ctx, ["routing", role], "disabled_provider");
+      }
+      return;
+    }
+    if (!value.defaultModel || !models[value.defaultModel]) {
+      providerIssue(ctx, ["defaultModel"], value.defaultModel ? "unknown_model" : "model_unassigned");
+      return;
+    }
+    const selected = models[value.defaultModel];
+    if (selected.tier === "high") providerIssue(ctx, ["defaultModel"], "high_default");
+    if (selected.provider !== value.default) providerIssue(ctx, ["defaultModel"], "disabled_provider");
+    for (const [id, model] of Object.entries(models)) {
+      if (enabled.has(id) || id === value.default) providerIssue(ctx, ["models", id], "ambiguous_route");
+      if (!enabled.has(model.provider)) providerIssue(ctx, ["models", id], "disabled_provider");
+    }
+    for (const [role, route] of Object.entries(value.routing ?? {})) {
+      if (typeof route === "string") {
+        const named = models[route];
+        if (named) {
+          if (!enabled.has(named.provider)) providerIssue(ctx, ["routing", role], "disabled_provider");
+        } else if (!enabled.has(route)) providerIssue(ctx, ["routing", role], "unknown_model");
+      } else {
+        const named = models[route.model];
+        if (!named || named.provider !== route.provider) {
+          providerIssue(ctx, ["routing", role], "unknown_model");
+        } else if (!enabled.has(route.provider)) providerIssue(ctx, ["routing", role], "disabled_provider");
+      }
+    }
+  });
+
+export type ProviderProfile = z.infer<typeof providerProfileSchema>;
+export type ModelTier = z.infer<typeof modelTierSchema>;
+
 export const projectConfigSchema = z
   .object({
     schemaVersion: z.literal(SCHEMA_VERSION),
@@ -221,21 +302,7 @@ export const projectConfigSchema = z
         ),
       })
       .strict(),
-    providers: z
-      .object({
-        default: z.string().min(1),
-        enabled: z.array(z.string()),
-        routing: z.record(z.string()).optional(),
-        fallback: z
-          .object({
-            enabled: z.boolean(),
-            allowed: z.array(z.string()),
-            requireSameDataPolicy: z.boolean(),
-          })
-          .strict()
-          .optional(),
-      })
-      .strict(),
+    providers: providerProfileSchema,
     execution: z
       .object({
         mode: z.enum(["plan-only", "supervised", "approval-gated", "policy-autonomous", "emergency"]),

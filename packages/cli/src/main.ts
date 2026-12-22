@@ -8,6 +8,7 @@ import {
 import { createMockRuntime } from "@karigar/runtime-mock";
 import { runLocalDemo } from "@karigar/worker";
 import { doctorJson, type ProbeResult } from "./doctor.ts";
+import { fixtureFile } from "./fixtures.ts";
 import { initProject } from "./init.ts";
 import {
   attendanceCommand,
@@ -121,10 +122,7 @@ export function run(
     const runtime = createMockRuntime();
     const workspace = path.join(directory, ".karigar-local");
     const broker = createLocalBroker(workspace);
-    const fixtureDir = path.resolve(
-      import.meta.dirname,
-      "../../../tests/fixtures/FX-R1-FAILING-TEST",
-    );
+    const fixtureDir = fixtureFile("FX-R1-FAILING-TEST");
     const demo = runLocalDemo({
       runtime,
       broker,
@@ -227,7 +225,8 @@ function flag(args: string[], name: string): string | undefined {
   return index >= 0 ? args[index + 1] : undefined;
 }
 
-const executedDirectly = process.argv[1]?.includes("main.ts");
+const entry = process.argv[1] ?? "";
+const executedDirectly = entry.endsWith(`${path.sep}main.ts`) || entry.endsWith(`${path.sep}main.js`);
 if (executedDirectly) {
   const result = run(process.argv.slice(2));
   process.stdout.write(

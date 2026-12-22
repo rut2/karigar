@@ -1,0 +1,54 @@
+# Logical model ids. They are labels for cost tiers, not CLI flags.
+default: cursor
+defaultModel: cursor-standard
+enabled:
+  - cursor
+  - claude-code
+models:
+  cursor-low:
+    provider: cursor
+    tier: low
+  cursor-standard:
+    provider: cursor
+    tier: standard
+  claude-standard:
+    provider: claude-code
+    tier: standard
+  claude-high:
+    provider: claude-code
+    tier: high
+routing:
+  senior-software-engineer:
+    provider: cursor
+    model: cursor-low
+  software-engineer:
+    provider: cursor
+    model: cursor-low
+  qa-automation:
+    provider: cursor
+    model: cursor-low
+  technical-writer:
+    provider: cursor
+    model: cursor-low
+  learning-agent:
+    provider: cursor
+    model: cursor-low
+  business-analyst:
+    provider: cursor
+    model: cursor-low
+  product-researcher:
+    provider: cursor
+    model: cursor-low
+  code-reviewer:
+    provider: claude-code
+    model: claude-standard
+  arb-reviewer:
+    provider: claude-code
+    model: claude-standard
+  srr-reviewer:
+    provider: claude-code
+    model: claude-standard
+fallback:
+  enabled: false
+  allowed: []
+  requireSameDataPolicy: true

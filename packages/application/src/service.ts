@@ -1,7 +1,9 @@
+import type { ModelTier, ProviderProfile } from "@karigar/contracts";
 import {
   evaluateRetro,
   fold as coreFold,
   initialRun,
+  resolveRoute,
   type Effect,
   type Run,
   type RunCommand,
@@ -23,8 +25,10 @@ export type StateStore = {
   version(): number;
 };
 
+export type ModelRoute = { provider?: string; model?: string; tier?: ModelTier };
+
 export type RuntimePort = {
-  execute(key: string): void;
+  execute(key: string, route?: ModelRoute): void;
   reconcile(key: string): { outcome: "succeeded" | "failed" | "unknown" };
   calls: string[];
 };
@@ -69,6 +73,8 @@ export type ApplicationDeps = {
   dryRun?: boolean;
   fold?: typeof coreFold;
   sprint?: Partial<SprintState>;
+  routeProfile?: ProviderProfile;
+  requireIndependentReview?: boolean;
 };
 
 export type CommandResult = { ok: boolean; error?: string; run?: StoredRun; effects: Effect[] };
@@ -83,6 +89,11 @@ function blankSprint(source?: Partial<SprintState>): SprintState {
     nextPin: source?.nextPin ?? "",
     pending: source?.pending?.map((item) => ({ ...item })) ?? [],
   };
+}
+
+function stampedRoute(item: Effect): ModelRoute | undefined {
+  if (!item.provider && !item.model && !item.tier) return undefined;
+  return { provider: item.provider, model: item.model, tier: item.tier };
 }
 
 function proposalReason(input: Parameters<typeof evaluateRetro>[0]): string {
@@ -139,7 +150,7 @@ export function createApplication(deps: ApplicationDeps) {
     if (!committed.ok) return { ok: false, error: committed.error, effects: [] };
     for (const item of folded.effects) {
       if (item.type === "dispatch" || item.type === "release") {
-        deps.runtime.execute(item.key ?? item.hash ?? item.type);
+        deps.runtime.execute(item.key ?? item.hash ?? item.type, stampedRoute(item));
         deps.integration.upsert(item.key ?? item.hash ?? item.type);
       }
     }
@@ -192,6 +203,49 @@ export function createApplication(deps: ApplicationDeps) {
     },
     cancel(id: string) {
       return pipeline(id, { name: "cancel" }, "cancel");
+    },
+    dispatch(
+      id: string,
+      input: {
+        key: string;
+        role: string;
+        kind: "llm" | "command" | "human" | "integration";
+        cacheKey?: string;
+        authorRole?: string;
+        available?: boolean;
+      },
+    ): CommandResult {
+      if (!deps.store.read(id)) return { ok: false, error: "validation", effects: [] };
+      let provider: string | undefined;
+      let model: string | undefined;
+      let tier: ModelTier | undefined;
+      if (input.kind === "llm" && deps.routeProfile) {
+        const resolved = resolveRoute({
+          role: input.role,
+          kind: input.kind,
+          profile: deps.routeProfile,
+          authorRole: input.authorRole,
+          requireIndependentReview: deps.requireIndependentReview,
+          available: input.available,
+        });
+        if (!resolved.ok) return { ok: false, error: resolved.error, effects: [] };
+        provider = resolved.route.provider;
+        model = resolved.route.model;
+        tier = resolved.route.tier;
+      }
+      return pipeline(
+        id,
+        {
+          name: "dispatch",
+          key: input.key,
+          kind: input.kind,
+          cacheKey: input.cacheKey,
+          provider,
+          model,
+          tier,
+        },
+        "dispatch",
+      );
     },
     retry(id: string) {
       const current = deps.store.read(id);

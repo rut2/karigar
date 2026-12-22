@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { ProviderProfile } from "@karigar/contracts";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -25,6 +26,7 @@ import {
   judgeCommandGate,
   leaseReady,
   packageName,
+  resolveRoute,
   redactText,
   redactValue,
   replay,
@@ -875,6 +877,297 @@ it("[UNIT-CORE-FINDING-001] [UNIT-CORE-GATE-STATUS-001] closes a finding only wi
     const leaked = fold(runIn("planning"), { name: "wait_human", decisionId: secrets[0] ?? "" });
     const rendered = JSON.stringify(redactValue({ line: secrets.join(" "), payload: leaked.effects }, secrets));
     for (const secret of secrets) expect(rendered).not.toContain(secret);
+  });
+
+  it("[UNIT-CORE-ROUTE-001] assigns a model per role and keeps command tasks off the catalog", () => {
+    const profile: ProviderProfile = {
+      default: "cursor",
+      defaultModel: "cursor-standard",
+      enabled: ["cursor", "claude-code", "codex", "cheap"],
+      models: {
+        "a-low": { provider: "cursor", tier: "low" },
+        "b-low": { provider: "cursor", tier: "low" },
+        "cursor-standard": { provider: "cursor", tier: "standard" },
+        "cheap-low": { provider: "cheap", tier: "low" },
+        "claude-standard": { provider: "claude-code", tier: "standard" },
+        "claude-high": { provider: "claude-code", tier: "high" },
+        "codex-high": { provider: "codex", tier: "high" },
+      },
+      routing: {
+        "software-engineer": "cursor",
+        "senior-software-engineer": "a-low",
+        architect: { provider: "claude-code", model: "claude-high" },
+        "code-reviewer": { provider: "claude-code", model: "claude-standard" },
+      },
+      fallback: {
+        enabled: true,
+        allowed: ["ghost", "codex", "cursor", "claude-code", "cheap"],
+        requireSameDataPolicy: true,
+      },
+    };
+    const llm = (role: string, extra: Record<string, unknown> = {}) =>
+      resolveRoute({ role, kind: "llm", profile, ...extra });
+
+    expect(llm("product-manager")).toEqual({
+      ok: true,
+      route: { provider: "cursor", model: "cursor-standard", tier: "standard" },
+    });
+    expect(llm("senior-software-engineer")).toEqual({
+      ok: true,
+      route: { provider: "cursor", model: "a-low", tier: "low" },
+    });
+    expect(llm("software-engineer")).toEqual({
+      ok: true,
+      route: { provider: "cursor", model: "a-low", tier: "low" },
+    });
+    expect(
+      llm("reversed", {
+        profile: {
+          ...profile,
+          models: {
+            "b-low": { provider: "cursor", tier: "low" },
+            "a-low": { provider: "cursor", tier: "low" },
+            "cursor-standard": { provider: "cursor", tier: "standard" },
+          },
+          routing: { reversed: "cursor" },
+        },
+      }),
+    ).toEqual({ ok: true, route: { provider: "cursor", model: "a-low", tier: "low" } });
+    expect(llm("architect")).toEqual({
+      ok: true,
+      route: { provider: "claude-code", model: "claude-high", tier: "high" },
+    });
+    expect(llm("empty-provider", { profile: { ...profile, routing: { "empty-provider": "empty" }, enabled: [...profile.enabled, "empty"] } })).toEqual({
+      ok: false,
+      error: "model_unassigned",
+    });
+    expect(llm("codex-role", { profile: { ...profile, routing: { "codex-role": "codex" } } })).toEqual({
+      ok: false,
+      error: "high_tier_requires_explicit_model",
+    });
+    expect(llm("missing", { profile: { ...profile, routing: { missing: "no-such-model" } } })).toEqual({
+      ok: false,
+      error: "unknown_model",
+    });
+    expect(
+      llm("writer", { profile: { ...profile, routing: { writer: { provider: "cursor", model: "claude-standard" } } } }),
+    ).toEqual({ ok: false, error: "unknown_model" });
+    expect(
+      llm("writer", { profile: { ...profile, routing: { writer: { provider: "cursor", model: "missing" } } } }),
+    ).toEqual({ ok: false, error: "unknown_model" });
+    expect(llm("writer", { profile: { ...profile, models: { ...profile.models, "ghost-low": { provider: "ghost", tier: "low" } }, routing: { writer: "ghost-low" } } })).toEqual({
+      ok: false,
+      error: "disabled_provider",
+    });
+    expect(
+      llm("writer", {
+        profile: {
+          ...profile,
+          models: { ...profile.models, "ghost-low": { provider: "ghost", tier: "low" } },
+          routing: { writer: { provider: "ghost", model: "ghost-low" } },
+        },
+      }),
+    ).toEqual({ ok: false, error: "disabled_provider" });
+    expect(llm("writer", { profile: { ...profile, enabled: ["claude-code"], routing: {} } })).toEqual({
+      ok: false,
+      error: "disabled_provider",
+    });
+    expect(llm("writer", { profile: { ...profile, defaultModel: undefined } })).toEqual({
+      ok: false,
+      error: "unknown_model",
+    });
+    expect(llm("writer", { profile: { ...profile, defaultModel: "missing" } })).toEqual({
+      ok: false,
+      error: "unknown_model",
+    });
+    expect(
+      llm("writer", {
+        profile: {
+          default: "cursor",
+          defaultModel: "only-high",
+          enabled: ["cursor"],
+          models: { "only-high": { provider: "cursor", tier: "high" } },
+        },
+      }),
+    ).toEqual({ ok: false, error: "high_default" });
+
+    for (const kind of ["command", "human", "integration"] as const) {
+      const resolved = resolveRoute({ role: "code-reviewer", kind, profile });
+      expect(resolved.ok).toBe(true);
+      if (resolved.ok) expect(resolved.route).toEqual({});
+    }
+
+    expect(
+      llm("code-reviewer", { requireIndependentReview: true, authorRole: "senior-software-engineer" }).ok,
+    ).toBe(true);
+    expect(
+      llm("code-reviewer", {
+        requireIndependentReview: true,
+        authorRole: "senior-software-engineer",
+        profile: {
+          ...profile,
+          routing: { ...profile.routing, "code-reviewer": "a-low", "senior-software-engineer": "a-low" },
+        },
+      }),
+    ).toEqual({ ok: false, error: "independent_model" });
+    expect(
+      llm("code-reviewer", {
+        requireIndependentReview: true,
+        authorRole: "senior-software-engineer",
+        profile: {
+          ...profile,
+          routing: {
+            "code-reviewer": "cursor-standard",
+            "senior-software-engineer": "a-low",
+          },
+        },
+      }).ok,
+    ).toBe(true);
+    expect(llm("code-reviewer", { requireIndependentReview: true })).toEqual({
+      ok: false,
+      error: "independent_model",
+    });
+    expect(
+      llm("code-reviewer", {
+        requireIndependentReview: true,
+        authorRole: "senior-software-engineer",
+        profile: { ...profile, routing: { ...profile.routing, "senior-software-engineer": "nope" } },
+      }),
+    ).toEqual({ ok: false, error: "unknown_model" });
+    expect(
+      llm("code-reviewer", {
+        requireIndependentReview: false,
+        authorRole: "senior-software-engineer",
+        profile: { ...profile, routing: { "code-reviewer": "a-low", "senior-software-engineer": "a-low" } },
+      }).ok,
+    ).toBe(true);
+    expect(
+      llm("software-engineer", { requireIndependentReview: true, authorRole: "software-engineer" }).ok,
+    ).toBe(true);
+
+    expect(llm("code-reviewer", { available: false })).toEqual({ ok: false, error: "reviewer_fallback" });
+    expect(llm("software-engineer", { available: false })).toEqual({
+      ok: true,
+      route: { provider: "cheap", model: "cheap-low", tier: "low" },
+    });
+    expect(
+      llm("software-engineer", {
+        available: false,
+        profile: { ...profile, fallback: { enabled: false, allowed: ["cheap"], requireSameDataPolicy: true } },
+      }),
+    ).toEqual({ ok: false, error: "unavailable" });
+    expect(llm("software-engineer", { available: false, profile: { ...profile, fallback: undefined } })).toEqual({
+      ok: false,
+      error: "unavailable",
+    });
+    expect(
+      llm("software-engineer", {
+        available: false,
+        profile: { ...profile, fallback: { enabled: true, allowed: ["ghost", "codex", "cursor"], requireSameDataPolicy: true } },
+      }),
+    ).toEqual({ ok: false, error: "unavailable" });
+
+    const bare = {
+      default: "cursor",
+      enabled: ["cursor", "claude-code"],
+      routing: { "software-engineer": "cursor", "code-reviewer": "cursor" },
+      fallback: { enabled: true, allowed: ["ghost", "cursor", "claude-code"], requireSameDataPolicy: true },
+    } satisfies ProviderProfile;
+    expect(resolveRoute({ role: "software-engineer", kind: "llm", profile: bare })).toEqual({
+      ok: true,
+      route: { provider: "cursor" },
+    });
+    expect(resolveRoute({ role: "product-manager", kind: "llm", profile: bare })).toEqual({
+      ok: true,
+      route: { provider: "cursor" },
+    });
+    expect(
+      resolveRoute({
+        role: "software-engineer",
+        kind: "llm",
+        profile: bare,
+        available: false,
+      }),
+    ).toEqual({ ok: true, route: { provider: "claude-code" } });
+    expect(
+      resolveRoute({
+        role: "code-reviewer",
+        kind: "llm",
+        profile: { ...bare, routing: { "code-reviewer": { provider: "claude-code", model: "claude-standard" } } },
+      }),
+    ).toEqual({ ok: false, error: "unknown_model" });
+    expect(
+      resolveRoute({
+        role: "software-engineer",
+        kind: "llm",
+        profile: { ...bare, routing: { "software-engineer": "ghost" } },
+      }),
+    ).toEqual({ ok: false, error: "disabled_provider" });
+    expect(
+      resolveRoute({
+        role: "code-reviewer",
+        kind: "llm",
+        profile: bare,
+        requireIndependentReview: true,
+        authorRole: "software-engineer",
+      }),
+    ).toEqual({ ok: false, error: "independent_model" });
+    expect(
+      resolveRoute({
+        role: "code-reviewer",
+        kind: "llm",
+        profile: { ...bare, routing: { "code-reviewer": "claude-code", "software-engineer": "cursor" } },
+        requireIndependentReview: true,
+        authorRole: "software-engineer",
+      }).ok,
+    ).toBe(true);
+    expect(
+      resolveRoute({
+        role: "software-engineer",
+        kind: "llm",
+        profile: {
+          ...bare,
+          fallback: { enabled: false, allowed: ["claude-code"], requireSameDataPolicy: true },
+        },
+        available: false,
+      }),
+    ).toEqual({ ok: false, error: "unavailable" });
+    expect(
+      resolveRoute({
+        role: "software-engineer",
+        kind: "llm",
+        profile: {
+          ...bare,
+          fallback: { enabled: true, allowed: ["ghost", "cursor"], requireSameDataPolicy: true },
+        },
+        available: false,
+      }),
+    ).toEqual({ ok: false, error: "unavailable" });
+
+    const stamped = fold(initialRun(), {
+      name: "dispatch",
+      key: "llm-1",
+      kind: "llm",
+      provider: "cursor",
+      model: "a-low",
+      tier: "low",
+    });
+    expect(stamped.effects[0]).toMatchObject({ provider: "cursor", model: "a-low", tier: "low" });
+    const plain = fold(initialRun(), { name: "dispatch", key: "llm-2", kind: "llm" });
+    expect(plain.effects[0]?.provider).toBeUndefined();
+    expect(plain.effects[0]?.model).toBeUndefined();
+    expect(plain.effects[0]?.tier).toBeUndefined();
+    const command = fold(initialRun(), {
+      name: "dispatch",
+      key: "gate",
+      kind: "command",
+      provider: "cursor",
+      model: "a-low",
+      tier: "low",
+    });
+    expect(command.effects[0]?.provider).toBeUndefined();
+    expect(command.effects[0]?.model).toBeUndefined();
+    expect(command.effects[0]?.tier).toBeUndefined();
   });
 });
 

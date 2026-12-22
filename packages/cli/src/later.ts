@@ -10,6 +10,7 @@ import {
 import { evaluateConfidence, judgeCommandGate, RUBRIC_KEYS, stageRelease } from "@karigar/core";
 import { acceptWebhook, doneStatusPassesGate } from "@karigar/integration-clickup";
 import { createPluginRuntime } from "@karigar/runtime-plugin";
+import { fixtureFile } from "./fixtures.ts";
 import { loadStatus } from "./m1-status.ts";
 
 const CEREMONIES = [
@@ -134,7 +135,7 @@ function fixtureSource(directory: string, sha: string): { file: string; blob: st
     }
   }
   return {
-    file: path.resolve(import.meta.dirname, "../../../tests/fixtures/FX-R1-FAILING-TEST/failing-check.ts"),
+    file: fixtureFile("FX-R1-FAILING-TEST", "failing-check.ts"),
     blob: "",
   };
 }
@@ -324,7 +325,7 @@ export function pinCommand(directory: string, proposal?: string): CommandOutput 
 }
 
 function policy(): AttendancePolicy {
-  const file = path.resolve(import.meta.dirname, "../../../tests/fixtures/FX-ATTENDANCE-SYNTH/policy.json");
+  const file = fixtureFile("FX-ATTENDANCE-SYNTH", "policy.json");
   return JSON.parse(readFileSync(file, "utf8")) as AttendancePolicy;
 }
 
@@ -420,7 +421,7 @@ export function attendanceCommand(directory: string, args: string[]): CommandOut
 }
 
 function providerFixture(name: string): { known: boolean; smoke?: string } {
-  const file = path.resolve(import.meta.dirname, `../../../tests/fixtures/${name}/provider.json`);
+  const file = fixtureFile(name, "provider.json");
   return JSON.parse(readFileSync(file, "utf8")) as { known: boolean; smoke?: string };
 }
 

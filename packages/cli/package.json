@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "scripts": {
+    "build": "node build.mjs"
+  },
   "dependencies": {
     "@karigar/application": "workspace:*",
     "@karigar/core": "workspace:*",
@@ -14,5 +17,8 @@
     "@karigar/runtime-mock": "workspace:*",
     "@karigar/runtime-plugin": "workspace:*",
     "@karigar/worker": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

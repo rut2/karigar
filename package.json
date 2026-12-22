@@ -12,6 +12,7 @@
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.packages.json",
+    "build:cli": "pnpm --filter @karigar/cli build",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -21,6 +22,7 @@
     "fast-check": "^5.0.1",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "yaml": "^2.9.1"
   }
 }
