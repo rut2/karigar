@@ -36,12 +36,12 @@ writeFileSync(
   path.join(out, "package.json"),
   `${JSON.stringify(
     {
-      name: "@karigar/karigar",
+      name: "@rut2prajapati/karigar",
       version,
       description: "Local-first engine for a Scrum team of agents.",
       type: "module",
       license: "MIT",
-      bin: { karigar: "main.js" },
+      bin: { karigar: "./main.js" },
       files: ["main.js", "fixtures", "LICENSE"],
       engines: { node: ">=24" },
     },
