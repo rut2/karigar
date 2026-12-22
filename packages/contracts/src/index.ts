@@ -2,6 +2,7 @@ export const packageName = "@karigar/contracts";
 
 export { coverageSample, errorCodes, isErrorCode } from "./errors.ts";
 export type { ErrorCode } from "./errors.ts";
+export type { ModelTier, ProviderProfile } from "./schemas.ts";
 export {
   SCHEMA_VERSION,
   agentResultSchema,
@@ -26,8 +27,10 @@ export {
   packManifestSchema,
   parseDecision,
   participantPositionSchema,
+  modelTierSchema,
   productionDisabled,
   projectConfigSchema,
+  providerProfileSchema,
   rubricSchema,
   runtimeCapabilitiesSchema,
   sameArtifactIdentity,

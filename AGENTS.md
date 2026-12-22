@@ -27,7 +27,7 @@ pnpm typecheck
 
 ## Rules that do not bend
 
-- Do not publish packages. Do not add a license file until a human confirms one.
+- The release workflow may publish `@rut2prajapati/karigar` from a `vX.Y.Z` tag. `@karigar/*` packages stay private and unpublished. Do not add or change the license file.
 - Do not put secrets or provider credentials in the repo. Local state belongs in `.karigar-local/`.
 - Do not delete a failing-path test to make a demo green.
 - Do not sign UAT. Evidence files under `tests/uat/evidence/` are filled by a human.

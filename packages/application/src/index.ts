@@ -6,6 +6,7 @@ export type {
   CeremonyNote,
   CommandResult,
   IntegrationPort,
+  ModelRoute,
   RuntimePort,
   SprintProposal,
   SprintState,

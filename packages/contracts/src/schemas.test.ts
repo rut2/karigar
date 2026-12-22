@@ -22,6 +22,7 @@ import {
   participantPositionSchema,
   productionDisabled,
   projectConfigSchema,
+  providerProfileSchema,
   runtimeCapabilitiesSchema,
   sameArtifactIdentity,
   sameIdempotencyKey,
@@ -622,6 +623,119 @@ describe("project config", () => {
       }).success,
     ).toBe(true);
     expect(projectConfigSchema.safeParse({ ...config, packEdges: [{ from: "a", to: "a" }] }).success).toBe(false);
+  });
+
+  it("[UNIT-CONTRACT-MODEL-001] accepts a model catalog and rejects a high default", () => {
+    const profile = {
+      default: "cursor",
+      defaultModel: "cursor-standard",
+      enabled: ["cursor", "claude-code"],
+      models: {
+        "cursor-low": { provider: "cursor", tier: "low" },
+        "cursor-standard": { provider: "cursor", tier: "standard" },
+        "claude-standard": { provider: "claude-code", tier: "standard" },
+        "claude-high": { provider: "claude-code", tier: "high" },
+      },
+      routing: {
+        architect: "claude-code",
+        "software-engineer": "cursor-low",
+        "code-reviewer": { provider: "claude-code", model: "claude-standard" },
+      },
+      fallback: { enabled: false, allowed: [], requireSameDataPolicy: true },
+    };
+    expect(providerProfileSchema.parse(profile)).toMatchObject({ defaultModel: "cursor-standard" });
+    expect(providerProfileSchema.safeParse({ ...profile, routing: undefined }).success).toBe(true);
+    expect(projectConfigSchema.safeParse({ ...config, providers: profile }).success).toBe(true);
+    expect(providerProfileSchema.safeParse(config.providers).success).toBe(true);
+    expect(providerProfileSchema.safeParse({ ...config.providers, routing: undefined }).success).toBe(true);
+    expect(
+      providerProfileSchema.safeParse({ ...profile, defaultModel: "claude-high" }).success,
+    ).toBe(false);
+    expect(providerProfileSchema.safeParse({ ...profile, defaultModel: undefined }).success).toBe(false);
+    expect(providerProfileSchema.safeParse({ ...profile, defaultModel: "missing" }).success).toBe(false);
+    expect(providerProfileSchema.safeParse({ ...profile, default: "codex" }).success).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        defaultModel: "claude-standard",
+        default: "claude-code",
+      }).success,
+    ).toBe(true);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        models: { ...profile.models, cursor: { provider: "cursor", tier: "low" } },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        default: "cursor-low",
+        defaultModel: "cursor-standard",
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        models: { ...profile.models, "ghost-low": { provider: "ghost", tier: "low" } },
+        routing: { writer: "ghost-low" },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        models: { ...profile.models, ghost: { provider: "ghost", tier: "low" } },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        routing: { writer: { provider: "cursor", model: "missing" } },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        routing: { writer: { provider: "cursor", model: "claude-standard" } },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        routing: { writer: "ghost-model" },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        default: "codex",
+        enabled: ["codex"],
+        defaultModel: "extra",
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        default: "codex",
+        enabled: ["codex"],
+        routing: { architect: { provider: "codex", model: "codex-low" } },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        default: "codex",
+        enabled: ["codex"],
+        routing: { architect: "claude-code" },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerProfileSchema.safeParse({
+        ...profile,
+        enabled: ["cursor"],
+        models: { "cursor-standard": { provider: "claude-code", tier: "standard" } },
+        defaultModel: "cursor-standard",
+        default: "claude-code",
+        routing: { reviewer: { provider: "claude-code", model: "cursor-standard" } },
+      }).success,
+    ).toBe(false);
   });
 });
 

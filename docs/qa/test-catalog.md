@@ -465,6 +465,15 @@ Every mutating command runs these steps. `UNIT-APP-PIPE-001` through `UNIT-APP-P
 | `UNIT-APP-PIPE-006` | Reconcile | `retry` calls reconcile on `unknown` effects before a new attempt. |
 | `UNIT-APP-PIPE-DRY` | Dry-run | Execution stops after the fold. The store has no new row. The runtime port has no `execute` call. |
 
+### 11.1.1 Role model routing
+
+| ID | Assertion |
+|---|---|
+| `UNIT-CONTRACT-MODEL-001` | A provider profile accepts a model catalog, a provider string, a model id, and an object route. A high-tier default model is rejected. A profile with no catalog still parses. |
+| `UNIT-CORE-ROUTE-001` | An `llm` role uses the default model, an explicit low or high model, or the lowest tier for a provider string. Command, human, and integration tasks carry no model. An independent reviewer cannot share the author's provider and model, and cannot fall back to another provider. |
+| `UNIT-APP-ROUTE-001` | `dispatch` stamps the route on an `llm` effect and the fake runtime records it. Dry-run returns the route and does not call `execute`. A resolver error does not execute. A command task has no model. |
+| `UNIT-APP-ROUTE-002` | `.karigar/providers.yaml` parses. No default-roster role resolves to tier `high`. `code-reviewer`, `arb-reviewer`, and `srr-reviewer` use a different model from `senior-software-engineer`. |
+
 ### 11.2 Commands
 
 | ID | Command | Assertion |

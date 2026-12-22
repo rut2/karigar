@@ -1,3 +1,4 @@
+import type { ProviderProfile } from "@karigar/contracts";
 import { initialRun, type Run } from "@karigar/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryStore, createIntegration, createRuntime, seedRun } from "../../../tests/contract/memory.ts";
@@ -235,6 +236,111 @@ describe("application pipeline", () => {
     expect(defaults.application.ceremony({ type: "daily-scrum", empty: true }).sprint?.ceremonies[0]?.note).toBe(
       "no new evidence",
     );
+  });
+
+  it("[UNIT-APP-ROUTE-001] stamps an llm route and does not launch a model for dry-run or a command", () => {
+    const profile: ProviderProfile = {
+      default: "cursor",
+      defaultModel: "cursor-standard",
+      enabled: ["cursor", "claude-code"],
+      models: {
+        "cursor-low": { provider: "cursor", tier: "low" },
+        "cursor-standard": { provider: "cursor", tier: "standard" },
+        "claude-standard": { provider: "claude-code", tier: "standard" },
+      },
+      routing: {
+        "software-engineer": "cursor-low",
+        "code-reviewer": { provider: "claude-code", model: "claude-standard" },
+      },
+      fallback: { enabled: false, allowed: [], requireSameDataPolicy: true },
+    };
+    const routed = app({ routeProfile: profile, requireIndependentReview: true });
+    seedRun(routed.store);
+    const stamped = routed.application.dispatch("run-1", {
+      key: "implement",
+      role: "software-engineer",
+      kind: "llm",
+      authorRole: "software-engineer",
+    });
+    expect(stamped.ok).toBe(true);
+    expect(stamped.effects[0]).toMatchObject({
+      type: "dispatch",
+      key: "implement",
+      provider: "cursor",
+      model: "cursor-low",
+      tier: "low",
+    });
+    expect(routed.runtime.calls).toEqual(["implement"]);
+    expect(routed.runtime.routes).toEqual([{ provider: "cursor", model: "cursor-low", tier: "low" }]);
+
+    const preview = app({ routeProfile: profile, dryRun: true });
+    seedRun(preview.store);
+    const dry = preview.application.dispatch("run-1", {
+      key: "implement",
+      role: "software-engineer",
+      kind: "llm",
+    });
+    expect(dry.effects[0]).toMatchObject({ model: "cursor-low", tier: "low" });
+    expect(preview.runtime.calls).toEqual([]);
+    expect(preview.store.version()).toBe(1);
+
+    const blocked = app({
+      routeProfile: {
+        ...profile,
+        routing: { "code-reviewer": "cursor-low", "software-engineer": "cursor-low" },
+      },
+      requireIndependentReview: true,
+    });
+    seedRun(blocked.store);
+    const denied = blocked.application.dispatch("run-1", {
+      key: "review",
+      role: "code-reviewer",
+      kind: "llm",
+      authorRole: "software-engineer",
+    });
+    expect(denied).toEqual({ ok: false, error: "independent_model", effects: [] });
+    expect(blocked.runtime.calls).toEqual([]);
+
+    const command = routed.application.dispatch("run-1", {
+      key: "gate",
+      role: "qa-automation",
+      kind: "command",
+    });
+    expect(command.effects[0]?.model).toBeUndefined();
+    expect(command.effects[0]?.provider).toBeUndefined();
+    expect(routed.runtime.calls).toEqual(["implement", "gate"]);
+    expect(routed.runtime.routes[1]).toBeUndefined();
+
+    const plain = app();
+    seedRun(plain.store);
+    const unprofiled = plain.application.dispatch("run-1", {
+      key: "draft",
+      role: "software-engineer",
+      kind: "llm",
+    });
+    expect(unprofiled.effects[0]?.model).toBeUndefined();
+    expect(plain.runtime.routes).toEqual([undefined]);
+    expect(plain.application.dispatch("missing", { key: "draft", role: "software-engineer", kind: "llm" }).error).toBe(
+      "validation",
+    );
+
+    const partial = app({
+      fold: (run) => ({
+        run,
+        effects: [
+          { type: "dispatch", key: "model-only", model: "cursor-low" },
+          { type: "dispatch", key: "tier-only", tier: "low" },
+          { type: "release", hash: "sha" },
+        ],
+      }),
+    });
+    seedRun(partial.store);
+    partial.application.dispatch("run-1", { key: "ignored", role: "software-engineer", kind: "command" });
+    expect(partial.runtime.routes).toEqual([
+      { provider: undefined, model: "cursor-low", tier: undefined },
+      { provider: undefined, model: undefined, tier: "low" },
+      undefined,
+    ]);
   });
 });
 

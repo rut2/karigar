@@ -25,6 +25,22 @@ describe("CI lanes", () => {
     expect(triggerKeys("pr-integration.yml")).toContain("push");
   });
 
+  it("publishes the CLI only from a version tag", () => {
+    const source = readFileSync(path.join(root, ".github", "workflows", "release.yml"), "utf8");
+    const build = readFileSync(path.join(root, "packages", "cli", "build.mjs"), "utf8");
+    expect(triggerKeys("release.yml")).toEqual(["push"]);
+    expect(source).not.toContain("pull_request");
+    expect(source).not.toContain("schedule");
+    expect(source).toContain('tags:');
+    expect(source).toContain('"v*.*.*"');
+    expect(source).toContain("tag must be vMAJOR.MINOR.PATCH");
+    expect(source).toContain("npm publish --access public --provenance");
+    expect(source).not.toContain("NPM_TOKEN");
+    expect(source).toContain("working-directory: packages/cli/dist");
+    expect(build).toContain('process.env.KARIGAR_VERSION ?? "0.0.0"');
+    expect(build).not.toMatch(/version:\s*"\d/);
+  });
+
   it("keeps nightly and opt-in off push", () => {
     expect(triggerKeys("nightly.yml")).not.toContain("push");
     expect(triggerKeys("opt-in.yml")).not.toContain("push");

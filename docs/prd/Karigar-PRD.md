@@ -635,12 +635,31 @@ project:
       defaultBranch: main
 providers:
   default: codex
+  defaultModel: codex-standard
   enabled: [codex, cursor, claude-code]
+  models:
+    codex-low:
+      provider: codex
+      tier: low
+    codex-standard:
+      provider: codex
+      tier: standard
+    cursor-low:
+      provider: cursor
+      tier: low
+    claude-standard:
+      provider: claude-code
+      tier: standard
+    claude-high:
+      provider: claude-code
+      tier: high
   routing:
-    architect: claude-code
+    architect: claude-high
     ux-designer: cursor
-    senior-software-engineer: codex
-    code-reviewer: claude-code
+    senior-software-engineer: codex-low
+    code-reviewer:
+      provider: claude-code
+      model: claude-standard
   fallback:
     enabled: true
     allowed: [codex, cursor, claude-code]

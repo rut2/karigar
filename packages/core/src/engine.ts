@@ -1,3 +1,5 @@
+import type { ModelTier, ProviderProfile } from "@karigar/contracts";
+
 const SECRET_PATTERNS = [/sk-[A-Za-z0-9]+/g, /ghp_[A-Za-z0-9]+/g, /xoxb-[A-Za-z0-9-]+/g, /AKIA[0-9A-Z]{16}/g];
 
 export const RUBRIC_KEYS = [
@@ -22,7 +24,15 @@ export type RunStatus =
   | "failed"
   | "completed";
 
-export type Effect = { type: string; decisionId?: string; hash?: string; key?: string };
+export type Effect = {
+  type: string;
+  decisionId?: string;
+  hash?: string;
+  key?: string;
+  provider?: string;
+  model?: string;
+  tier?: ModelTier;
+};
 
 export type Run = {
   status: RunStatus;
@@ -53,9 +63,12 @@ export type RunCommand = {
   skillPin?: string;
   workflowHash?: string;
   key?: string;
-  kind?: "llm" | "deploy" | "other";
+  kind?: "llm" | "command" | "human" | "integration" | "deploy" | "other";
   ambiguous?: boolean;
   cacheKey?: string;
+  provider?: string;
+  model?: string;
+  tier?: ModelTier;
 };
 
 export type FoldResult = { run: Run; effects: Effect[]; error?: string };
@@ -153,7 +166,124 @@ function effect(type: string, command: RunCommand): Effect {
   if (command.decisionId) value.decisionId = redactText(command.decisionId);
   if (command.hash) value.hash = redactText(command.hash);
   if (command.key) value.key = redactText(command.key);
+  if (command.kind === "llm") {
+    if (command.provider) value.provider = command.provider;
+    if (command.model) value.model = command.model;
+    if (command.tier) value.tier = command.tier;
+  }
   return value;
+}
+
+export const INDEPENDENT_REVIEW_ROLES = ["code-reviewer", "arb-reviewer", "srr-reviewer"] as const;
+
+export type RouteSelection = { provider?: string; model?: string; tier?: ModelTier };
+
+export type RouteResult = { ok: true; route: RouteSelection } | { ok: false; error: string };
+
+type PricedRoute = { provider: string; model: string; tier: ModelTier };
+type UnpricedRoute = { provider: string };
+type AssignedRoute = PricedRoute | UnpricedRoute;
+type Assignment = { ok: true; route: AssignedRoute } | { ok: false; error: string };
+
+const TIER_RANK: Record<ModelTier, number> = { low: 0, standard: 1, high: 2 };
+
+function isIndependent(role: string): boolean {
+  return (INDEPENDENT_REVIEW_ROLES as readonly string[]).includes(role);
+}
+
+function lowestModel(
+  models: NonNullable<ProviderProfile["models"]>,
+  provider: string,
+): { model: string; tier: ModelTier } | { error: "model_unassigned" | "high_tier_requires_explicit_model" } {
+  const rows = Object.entries(models)
+    .filter(([, row]) => row.provider === provider)
+    .sort((left, right) => {
+      const rank = TIER_RANK[left[1].tier] - TIER_RANK[right[1].tier];
+      if (rank !== 0) return rank;
+      return left[0] < right[0] ? -1 : 1;
+    });
+  const first = rows[0];
+  if (!first) return { error: "model_unassigned" };
+  if (first[1].tier === "high") return { error: "high_tier_requires_explicit_model" };
+  return { model: first[0], tier: first[1].tier };
+}
+
+function assignRole(profile: ProviderProfile, role: string): Assignment {
+  const route = profile.routing?.[role];
+  const models = profile.models;
+  if (!models) {
+    if (route && typeof route !== "string") return { ok: false, error: "unknown_model" };
+    const provider = typeof route === "string" ? route : profile.default;
+    if (!profile.enabled.includes(provider)) return { ok: false, error: "disabled_provider" };
+    return { ok: true, route: { provider } };
+  }
+  if (!profile.defaultModel || !models[profile.defaultModel]) return { ok: false, error: "unknown_model" };
+  const selected = models[profile.defaultModel];
+  if (selected.tier === "high") return { ok: false, error: "high_default" };
+  if (!route) {
+    if (!profile.enabled.includes(selected.provider)) return { ok: false, error: "disabled_provider" };
+    return {
+      ok: true,
+      route: { provider: selected.provider, model: profile.defaultModel, tier: selected.tier },
+    };
+  }
+  if (typeof route === "string") {
+    const named = models[route];
+    if (named) {
+      if (!profile.enabled.includes(named.provider)) return { ok: false, error: "disabled_provider" };
+      return { ok: true, route: { provider: named.provider, model: route, tier: named.tier } };
+    }
+    if (!profile.enabled.includes(route)) return { ok: false, error: "unknown_model" };
+    const lowest = lowestModel(models, route);
+    if ("error" in lowest) return { ok: false, error: lowest.error };
+    return { ok: true, route: { provider: route, model: lowest.model, tier: lowest.tier } };
+  }
+  const named = models[route.model];
+  if (!named || named.provider !== route.provider) return { ok: false, error: "unknown_model" };
+  if (!profile.enabled.includes(route.provider)) return { ok: false, error: "disabled_provider" };
+  return { ok: true, route: { provider: route.provider, model: route.model, tier: named.tier } };
+}
+
+function substitute(profile: ProviderProfile, current: AssignedRoute): Assignment {
+  const fallback = profile.fallback;
+  if (!fallback?.enabled) return { ok: false, error: "unavailable" };
+  for (const provider of fallback.allowed) {
+    if (!profile.enabled.includes(provider) || provider === current.provider) continue;
+    if (!("model" in current)) return { ok: true, route: { provider } };
+    const lowest = lowestModel(profile.models as NonNullable<ProviderProfile["models"]>, provider);
+    if ("error" in lowest) continue;
+    if (TIER_RANK[lowest.tier] > TIER_RANK[current.tier]) continue;
+    return { ok: true, route: { provider, model: lowest.model, tier: lowest.tier } };
+  }
+  return { ok: false, error: "unavailable" };
+}
+
+export function resolveRoute(input: {
+  role: string;
+  kind: "llm" | "command" | "human" | "integration" | "deploy" | "other";
+  profile: ProviderProfile;
+  authorRole?: string;
+  requireIndependentReview?: boolean;
+  available?: boolean;
+}): RouteResult {
+  if (input.kind !== "llm") return { ok: true, route: {} };
+  const assigned = assignRole(input.profile, input.role);
+  if (!assigned.ok) return assigned;
+  let route = assigned.route;
+  if (input.available === false) {
+    if (isIndependent(input.role)) return { ok: false, error: "reviewer_fallback" };
+    const replaced = substitute(input.profile, route);
+    if (!replaced.ok) return replaced;
+    route = replaced.route;
+  }
+  if (input.requireIndependentReview && isIndependent(input.role)) {
+    if (!input.authorRole) return { ok: false, error: "independent_model" };
+    const author = assignRole(input.profile, input.authorRole);
+    if (!author.ok) return author;
+    const sameModel = ("model" in author.route ? author.route.model : "") === ("model" in route ? route.model : "");
+    if (author.route.provider === route.provider && sameModel) return { ok: false, error: "independent_model" };
+  }
+  return { ok: true, route };
 }
 
 const STEPS: Record<string, { to: RunStatus; effect?: string; remember?: boolean }> = {

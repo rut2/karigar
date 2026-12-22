@@ -290,6 +290,7 @@ The UI may display a decision record and collect an `answer`. The engine decides
 |---|---|---|
 | Decision latency | In-memory fold. One transaction to commit state and outbox. | `core`, `application`, `storage-sqlite` |
 | Model spend | Start a runtime only when task kind is `llm`. | `application`, `worker` |
+| Role model | `resolveRoute` picks a catalog model and cost tier per role. Application stamps that route on the `llm` dispatch effect. A high tier is explicit. The default model is `low` or `standard`. | `core`, `application` |
 | Repeat work | Artifact and context hashes. Accepted stages are not executed again after resume or runtime switch. | `core`, `artifact-fs` |
 | Prompt size | Context bundle carries hashes and a path list. Large bodies stay in the artifact store. | `core`, `worker` |
 | Local throughput | 1 to 4 concurrent tasks. SQLite WAL. In-process worker. | `cli`, `worker` |

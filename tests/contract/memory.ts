@@ -32,14 +32,20 @@ export function createMemoryStore(): StateStore & { failNext(): void; outbox: Ef
   };
 }
 
-export function createRuntime(): RuntimePort & { reconciled: string[] } {
+export function createRuntime(): RuntimePort & {
+  reconciled: string[];
+  routes: Array<Parameters<RuntimePort["execute"]>[1]>;
+} {
   const calls: string[] = [];
   const reconciled: string[] = [];
+  const routes: Array<Parameters<RuntimePort["execute"]>[1]> = [];
   return {
     calls,
     reconciled,
-    execute(key) {
+    routes,
+    execute(key, route) {
       calls.push(key);
+      routes.push(route);
     },
     reconcile(key) {
       reconciled.push(key);
