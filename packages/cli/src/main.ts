@@ -39,7 +39,7 @@ import {
 import { answerDevelop, developProject, loadDevelop } from "./develop.ts";
 import { runMockWorkflow } from "./mock-workflow.ts";
 import { runClickUp, type ClickUpDeps } from "./watch.ts";
-import { openSession, preloadSessionTickets, type SessionHostOptions } from "./session-host.ts";
+import { askLine, openSession, preloadSessionTickets, type SessionHostOptions } from "./session-host.ts";
 
 function commandExists(command: string): boolean {
   const result = spawnSync("sh", ["-c", 'command -v "$1"', "sh", command], {
@@ -163,10 +163,16 @@ export function run(
   }
   if (command === "status") {
     const current = loadStatus(directory);
-    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    if (!current) return missingRun(rest);
     return { exitCode: 0, stdout: JSON.stringify(current) };
   }
-  if (command === "develop") return developProject(directory);
+  if (command === "develop") {
+    const interactive = Boolean(process.stdin.isTTY) && !rest.includes("--json");
+    return developProject(directory, {
+      interactive,
+      ask: interactive ? askLine : undefined,
+    });
+  }
   if (command === "answer") {
     const decision = flag(rest, "--decision");
     const develop = loadDevelop(directory);
@@ -174,7 +180,7 @@ export function run(
       return answerDevelop(directory, decision, flag(rest, "--revision"));
     }
     const current = loadStatus(directory);
-    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    if (!current) return missingRun(rest);
     const result = answerStatus(
       current,
       flag(rest, "--decision"),
@@ -185,26 +191,26 @@ export function run(
   }
   if (command === "pause") {
     const current = loadStatus(directory);
-    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    if (!current) return missingRun(rest);
     const result = pauseStatus(current);
     if (result.exitCode === 0) saveStatus(directory, result.status);
     return { exitCode: result.exitCode, stdout: result.stdout };
   }
   if (command === "resume") {
     const current = loadStatus(directory);
-    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    if (!current) return missingRun(rest);
     const result = resumeStatus(current);
     if (result.exitCode === 0) saveStatus(directory, result.status);
     return { exitCode: result.exitCode, stdout: result.stdout };
   }
   if (command === "graph") {
     const current = loadStatus(directory);
-    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    if (!current) return missingRun(rest);
     return { exitCode: 0, stdout: graphStatus(current) };
   }
   if (command === "evidence") {
     const current = loadStatus(directory);
-    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    if (!current) return missingRun(rest);
     return {
       exitCode: 0,
       stdout: evidenceStatus(current, flag(rest, "--revision")),
@@ -212,7 +218,7 @@ export function run(
   }
   if (command === "retry") {
     const current = loadStatus(directory);
-    if (!current) return { exitCode: 1, stdout: "validation: no run\n" };
+    if (!current) return missingRun(rest);
     const next = retryStatus(current);
     saveStatus(directory, next);
     return { exitCode: 0, stdout: JSON.stringify(next) };
@@ -243,6 +249,13 @@ export function run(
     return pluginAddCommand(directory, flag(rest, "--id"));
   if (command === "onboard") return onboardCommand(rest, directory);
   return { exitCode: 1, stdout: "validation: unknown command\n" };
+}
+
+function missingRun(args: string[]): { exitCode: number; stdout: string } {
+  if (!process.stdin.isTTY || args.includes("--json")) {
+    return { exitCode: 1, stdout: "validation: no run\n" };
+  }
+  return { exitCode: 1, stdout: "There is no run yet. Run karigar.\n" };
 }
 
 function flag(args: string[], name: string): string | undefined {

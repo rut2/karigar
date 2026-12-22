@@ -221,7 +221,7 @@ export function nextOnboardingStep(facts: OnboardFacts): OnboardReport {
       step: "requirement",
       ready: true,
       checks,
-      next: "Write .karigar/requirement.md, then run karigar develop.",
+      next: "Run karigar.",
     };
   }
   return {

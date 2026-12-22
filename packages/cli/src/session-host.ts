@@ -17,7 +17,9 @@ import {
   type SessionIO,
   type SessionProbe,
 } from "./session.ts";
+import { developProject } from "./develop.ts";
 import { initProject } from "./init.ts";
+import { bindRequirement } from "./requirement.ts";
 
 const ENV_NAME = /^[A-Z_][A-Z0-9_]*$/;
 
@@ -30,6 +32,7 @@ export type SessionHostOptions = {
   approvers?: string[];
   probes?: SessionProbe[];
   readTickets?: SessionIO["readTickets"];
+  roster?: (directory: string, requirement: string) => { exitCode: number; stdout: string };
 };
 
 export function sessionStoreFile(directory: string): string {
@@ -113,6 +116,11 @@ export function openSession(
     validatePack: () => validateProjectPack(directory),
     readTickets: options.readTickets ?? (() => ({ ok: false })),
     saveHandles: (handles) => saveSessionHandles(directory, handles),
+    startRoster(requirement) {
+      if (options.roster) return options.roster(directory, requirement);
+      bindRequirement(directory, requirement);
+      return developProject(directory, { interactive: tty, ask: options.ask ?? askLine });
+    },
   };
   if (!tty) return runSession(io, unusedApp());
 
@@ -293,6 +301,11 @@ function unusedApp(): SessionApp {
     reject: refuse,
     pinSkills: refuse,
   };
+}
+
+export function askLine(prompt: string): string | null {
+  process.stdout.write(prompt.endsWith("\n") ? prompt : `${prompt}\n`);
+  return readLine();
 }
 
 function readLine(): string | null {

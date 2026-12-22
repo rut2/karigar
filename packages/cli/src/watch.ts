@@ -19,6 +19,7 @@ import {
 import { watchIntake } from "@karigar/application";
 import { createClickUpBroker } from "@karigar/integration-clickup";
 import { developProject, loadDevelop } from "./develop.ts";
+import { bindRequirement } from "./requirement.ts";
 import { createEnvSecretBroker } from "./secrets.ts";
 
 export type ClickUpDeps = {
@@ -126,13 +127,7 @@ function performHostEffects(
       mkdirSync(dest, { recursive: true });
       renameSync(from, path.join(dest, `${effect.previousTaskId}.json`));
     }
-    if (effect.type === "bindRequirement") {
-      mkdirSync(path.join(directory, ".karigar"), { recursive: true });
-      writeFileSync(
-        path.join(directory, ".karigar", "requirement.md"),
-        effect.text,
-      );
-    }
+    if (effect.type === "bindRequirement") bindRequirement(directory, effect.text);
     if (effect.type === "startDevelop") (develop ?? developProject)(directory);
   }
 }

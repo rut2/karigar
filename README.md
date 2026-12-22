@@ -8,10 +8,10 @@ You install one command. It runs on your machine. Your code stays in your repo. 
 
 You need Node 24 or newer.
 
-This guide ships in version 0.1.6.
+This guide ships in version 0.1.7.
 
 ```bash
-npm install -D @rut2prajapati/karigar@0.1.6
+npm install -D @rut2prajapati/karigar@0.1.7
 npx karigar
 ```
 

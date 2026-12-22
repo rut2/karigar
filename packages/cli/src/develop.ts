@@ -20,6 +20,7 @@ import {
   READ_ONLY_ROLES,
   ROLE_MISSIONS,
 } from "@karigar/team-default";
+import { bindRequirement } from "./requirement.ts";
 
 const CEREMONIES = [
   "backlog-refinement",
@@ -62,6 +63,8 @@ export type DevelopDeps = {
   };
   worktree?: (directory: string, stageId: string) => string;
   sha?: (workspace: string) => string;
+  interactive?: boolean;
+  ask?: (prompt: string) => string | null;
 };
 
 function localDir(directory: string): string {
@@ -288,21 +291,77 @@ export function answerDevelop(
   return output(next);
 }
 
+function promptLines(parts: readonly string[]): string {
+  return [...parts, "Stop ends this."].join("\n");
+}
+
+function stopped(value: string | null): boolean {
+  return (value ?? "").trim().toLowerCase() === "stop";
+}
+
+function askRequirement(
+  deps: DevelopDeps,
+): { ok: true; text: string } | { ok: false; exitCode: number; stdout: string } {
+  const ask = deps.ask;
+  if (!deps.interactive || !ask) {
+    return {
+      ok: false,
+      exitCode: 1,
+      stdout:
+        "validation: missing requirement\nCreate .karigar/requirement.md in this repository, then run the command again.\n",
+    };
+  }
+  for (;;) {
+    const text = ask(promptLines(["What should we build?"]));
+    if (stopped(text) || text === null) return { ok: false, exitCode: 0, stdout: "Nothing was saved.\n" };
+    const requirement = text.trim();
+    if (!requirement) continue;
+    for (;;) {
+      const choice = ask(
+        promptLines([`We will build: ${requirement}`, "1. Yes", "2. Change it", "3. No"]),
+      );
+      if (stopped(choice) || choice === null) return { ok: false, exitCode: 0, stdout: "Nothing was saved.\n" };
+      const value = choice.trim();
+      if (value === "1") return { ok: true, text: requirement };
+      if (value === "2") break;
+      if (value === "3") return { ok: false, exitCode: 0, stdout: "Nothing was saved.\n" };
+    }
+  }
+}
+
+function resolveHuman(
+  directory: string,
+  status: DevelopStatus,
+  deps: DevelopDeps,
+): "continue" | { exitCode: number; stdout: string } {
+  if (!deps.interactive || !deps.ask) return output(status);
+  const words = deps.ask(promptLines([status.question ?? "Tell me your answer."]));
+  if (stopped(words) || words === null || !words.trim()) return output(status);
+  const answered = answerDevelop(directory, status.decisionId ?? undefined, status.candidateSha);
+  if (answered.exitCode !== 0) return answered;
+  return "continue";
+}
+
 export function developProject(
   directory: string,
   deps: DevelopDeps = {},
 ): { exitCode: number; stdout: string } {
   const requirementPath = path.join(directory, ".karigar", "requirement.md");
-  if (!existsSync(requirementPath)) {
-    return {
-      exitCode: 1,
-      stdout: "validation: missing requirement\nCreate .karigar/requirement.md in this repository, then run the command again.\n",
-    };
+  let requirement = "";
+  if (existsSync(requirementPath)) requirement = readFileSync(requirementPath, "utf8");
+  else {
+    const collected = askRequirement(deps);
+    if (!collected.ok) return { exitCode: collected.exitCode, stdout: collected.stdout };
+    bindRequirement(directory, collected.text);
+    requirement = collected.text;
   }
-  const requirement = readFileSync(requirementPath, "utf8");
-  const saved = loadDevelop(directory) ?? blankStatus();
+  let saved = loadDevelop(directory) ?? blankStatus();
   if (saved.state === "completed") return output(saved);
-  if (saved.state === "waiting_human") return output(saved);
+  if (saved.state === "waiting_human") {
+    const resolved = resolveHuman(directory, saved, deps);
+    if (resolved !== "continue") return resolved;
+    saved = loadDevelop(directory) ?? saved;
+  }
 
   const compiled = compileWorkflow(
     { id: "feature", stages: packageWorkflow() },
@@ -424,7 +483,10 @@ export function developProject(
           question: `Confirm ${stage.role} before continuing.`,
         };
         saveDevelop(directory, status);
-        return output(status);
+        const resolved = resolveHuman(directory, status, deps);
+        if (resolved !== "continue") return resolved;
+        status = loadDevelop(directory) ?? status;
+        continue;
       }
       status = {
         ...status,
@@ -470,7 +532,10 @@ export function developProject(
           question: "A human decision is required before this run can finish.",
         };
         saveDevelop(directory, status);
-        return output(status);
+        const resolved = resolveHuman(directory, status, deps);
+        if (resolved !== "continue") return resolved;
+        status = loadDevelop(directory) ?? status;
+        continue;
       }
       status = { ...status, completed: [...status.completed, stage.id] };
       continue;

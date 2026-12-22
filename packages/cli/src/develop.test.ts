@@ -60,6 +60,76 @@ afterEach(() => {
 });
 
 describe("develop", () => {
+  it("asks what to build on a terminal and then starts the roster", () => {
+    const directory = workspace();
+    const agent = runtime();
+    const answers = ["Ship a small note.", "1"];
+    const result = developProject(directory, {
+      ...depsFor(agent),
+      interactive: true,
+      ask() {
+        return answers.shift() ?? null;
+      },
+    });
+    expect(result.exitCode).toBe(0);
+    expect(readFileSync(path.join(directory, ".karigar", "requirement.md"), "utf8")).toBe(
+      "Ship a small note.",
+    );
+    expect(agent.calls.length).toBeGreaterThan(0);
+    expect(result.stdout).not.toContain("Create .karigar/requirement.md");
+  });
+
+  it("does not write a requirement when the person says no", () => {
+    const directory = workspace();
+    const agent = runtime();
+    const result = developProject(directory, {
+      ...depsFor(agent),
+      interactive: true,
+      ask: () => "3",
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("Nothing was saved.");
+    expect(agent.calls).toEqual([]);
+  });
+
+  it("asks a waiting question without a decision id", () => {
+    const directory = workspace();
+    requirement(directory);
+    mkdirSync(path.join(directory, ".karigar-local"));
+    writeFileSync(
+      path.join(directory, ".karigar-local", "develop.json"),
+      JSON.stringify({
+        runId: "develop",
+        state: "waiting_human",
+        stageId: "research",
+        decisionId: "DEC-research",
+        question: "Confirm product-researcher before continuing.",
+        completed: [],
+        participants: [],
+        candidateSha: "abc123",
+        pullRequestId: "",
+        pullRequestUrl: "",
+        pullRequestCount: 0,
+        gate: null,
+        unknownStage: null,
+        pausedStage: "research",
+        answers: [],
+      }),
+    );
+    const prompts: string[] = [];
+    developProject(directory, {
+      ...depsFor(runtime()),
+      interactive: true,
+      ask(text) {
+        prompts.push(text);
+        return prompts.length === 1 ? "Ship it" : null;
+      },
+    });
+    expect(prompts[0]).toContain("Confirm product-researcher before continuing.");
+    expect(prompts[0]).not.toContain("DEC-research");
+    expect(prompts[0]).not.toContain("--decision");
+  });
+
   it("does not start a run when the requirement file is missing", () => {
     const directory = workspace();
     const agent = runtime();

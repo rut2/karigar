@@ -114,7 +114,7 @@ describe("onboarding steps", () => {
     expect(step.step).toBe("requirement");
     expect(step.ready).toBe(true);
     expect(step.next).toBe(
-      "Write .karigar/requirement.md, then run karigar develop.",
+      "Run karigar.",
     );
   });
 

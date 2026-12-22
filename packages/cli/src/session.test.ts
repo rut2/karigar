@@ -419,12 +419,18 @@ it("keeps doctor json and a dry-run onboard", () => {
 
 it("records one sprint goal and does not start a second run", () => {
   const directory = workspace();
+  let built = "";
   const first = run([], directory, {
     tty: true,
     probes: hostProbes,
     actor: "ada",
     ask: answersOf(["2", "2", "1", "Fix the login", "1", "1", "1", "1", "2"]),
+    roster(_directory, requirement) {
+      built = requirement;
+      return { exitCode: 0, stdout: "" };
+    },
   });
+  expect(built).toBe("Fix the login");
   expect(first.stdout).toContain("Sprint started. Goal: Fix the login");
   expect(first.stdout).toContain("Nothing is saved yet.");
   const connectors = readFileSync(path.join(directory, ".karigar", "connectors.json"), "utf8");

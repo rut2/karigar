@@ -13,6 +13,7 @@ export type SessionIO = {
   validatePack(): { ok: boolean; sentence: string };
   readTickets(): { ok: true; tickets: Ticket[] } | { ok: false };
   saveHandles(handles: { clickup: string; github: string }): void;
+  startRoster?(requirement: string): { exitCode: number; stdout: string };
 };
 
 export type RunView = {
@@ -298,6 +299,11 @@ export function runSession(io: SessionIO, app: SessionApp): { exitCode: number; 
   if (!created.ok || !created.runId) {
     say(created.error ?? "validation");
     return finish(1);
+  }
+  const roster = io.startRoster?.(chosen.requirement);
+  if (roster) {
+    if (roster.stdout) say(roster.stdout);
+    if (roster.exitCode !== 0) return finish(roster.exitCode);
   }
   return settle(created.runId);
 
