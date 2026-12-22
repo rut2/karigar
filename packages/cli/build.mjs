@@ -5,7 +5,7 @@ import * as esbuild from "esbuild";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(root, "dist");
-const version = process.env.KARIGAR_VERSION ?? "0.1.0";
+const version = process.env.KARIGAR_VERSION ?? "0.0.0";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
