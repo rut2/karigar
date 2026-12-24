@@ -30,8 +30,14 @@ export {
   simulationSatisfiesDecision,
   stageRelease,
 } from "./engine.ts";
-export { emptyIntakeWatch, planIntakeTick } from "./intake.ts";
-export type { DevelopView, IntakeEffect } from "./intake.ts";
+export { emptyIntakeWatch, planIntakeBoard, planIntakeTick } from "./intake.ts";
+export type {
+  ArchivedIntake,
+  DevelopView,
+  IntakeBoard,
+  IntakeBoardCard,
+  IntakeEffect,
+} from "./intake.ts";
 export type {
   CompiledStage,
   ConfidenceInput,

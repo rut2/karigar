@@ -1,0 +1,276 @@
+:root {
+  --ink: #142028;
+  --ink-soft: #243038;
+  --paper: #e7eef0;
+  --paper-raised: #f4f8f8;
+  --line: #c5d0d4;
+  --waiting: #8f2d2d;
+  --waiting-wash: #f3e4df;
+  --active: #1f4d3a;
+  --active-wash: #e4efe8;
+  --focus: #142028;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.45;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+::selection {
+  background: var(--waiting-wash);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4rem;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+p,
+dd {
+  margin: 0.35rem 0 0;
+  max-width: 65ch;
+}
+
+.lede {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+}
+
+.regions {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 1.75rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 0.9fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+main.is-empty .start {
+  order: -1;
+}
+
+.panel {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1rem 1.15rem;
+}
+
+.goal-line {
+  margin: 0.2rem 0 0;
+  font-size: 1.2rem;
+}
+
+form,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select {
+  min-width: 10rem;
+  flex: 1;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+button {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button:hover {
+  background: #243038;
+}
+
+button.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.group {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.group summary {
+  cursor: pointer;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 9.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+
+.role[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.role[data-state="Active"] {
+  background: var(--active-wash);
+  color: var(--active);
+}
+
+.role[data-state="Waiting on you"] {
+  background: var(--waiting-wash);
+  color: var(--waiting);
+}
+
+.state {
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.ticket-wait {
+  margin-top: 0.8rem;
+  padding: 0.75rem;
+  border-radius: 6px;
+  background: var(--waiting-wash);
+  color: var(--waiting);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.columns ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.columns li {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  background: var(--paper);
+}
+
+.columns a {
+  color: inherit;
+}
+
+#column-doing li {
+  background: var(--active-wash);
+  color: var(--active);
+}
+
+#column-waiting li {
+  background: var(--waiting-wash);
+  color: var(--waiting);
+}
+
+.ticket-wait[hidden],
+.start[hidden],
+.panel [hidden] {
+  display: none;
+}
+
+#thread,
+#backlog,
+#evidence {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.error {
+  min-height: 1.4rem;
+  color: var(--waiting);
+}
+
+@media (max-width: 736px) {
+  .workspace,
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 1.45rem;
+  }
+}

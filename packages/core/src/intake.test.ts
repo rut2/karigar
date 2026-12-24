@@ -7,6 +7,7 @@ import {
 import {
   compareIntakeTasks,
   emptyIntakeWatch,
+  planIntakeBoard,
   planIntakeTick,
   type DevelopView,
 } from "./intake.ts";
@@ -66,6 +67,38 @@ it("starts the oldest ready tagged task with a claim, a requirement, and one dev
       (effect) => effect.type === "startDevelop" && effect.taskId === "later",
     ),
   ).toBe(false);
+});
+
+it("starts an open tagged task when no intake status is configured", () => {
+  const planned = planIntakeTick({
+    state: emptyIntakeWatch(),
+    tasks: [task("open", { status: "in progress", tags: ["karigar-ready"] })],
+    develop: { status: "idle" },
+    intakeTag: "karigar-ready",
+  });
+  expect(planned.effects).toEqual(
+    expect.arrayContaining([{ type: "startDevelop", taskId: "open" }]),
+  );
+  expect(planned.state.activeTaskId).toBe("open");
+});
+
+it("still waits for Ready when an intake status is configured", () => {
+  const planned = planIntakeTick({
+    state: emptyIntakeWatch(),
+    tasks: [task("open", { status: "in progress", tags: ["karigar"] })],
+    develop: { status: "idle" },
+    intakeStatus: "Ready",
+    intakeTag: "karigar",
+  });
+  expect(planned.effects).toEqual([
+    {
+      type: "comment",
+      key: intakeCommentKey("open", "wait:status"),
+      taskId: "open",
+      text: "karigar-readiness status",
+    },
+  ]);
+  expect(planned.state.activeTaskId).toBeNull();
 });
 
 it("comments on an open task that is missing the tag and does not start it", () => {
@@ -283,6 +316,150 @@ it("sorts equal timestamps by id and skips a report without a run id", () => {
         effect.type === "comment" && effect.text.startsWith("karigar-report"),
     ),
   ).toBe(false);
+});
+
+it("places tagged tasks on the board and keeps a finished run", () => {
+  const board = planIntakeBoard({
+    tag: "karigar-ready",
+    tasks: [
+      task("gap", {
+        status: "Open",
+        tags: ["karigar-ready"],
+        description: " ",
+        updatedAt: "2026-12-24T00:00:00.000Z",
+      }),
+      task("live", {
+        status: "Open",
+        tags: ["karigar-ready"],
+        name: "Ship the preview",
+        updatedAt: "2026-12-23T00:00:00.000Z",
+      }),
+      task("other", { tags: [] }),
+      task("closed", { status: "Closed", tags: ["karigar-ready"] }),
+    ],
+    activeTaskId: "live",
+    develop: {
+      status: "running",
+      runId: "develop",
+      completed: ["plan"],
+      stageId: "implement",
+      pullRequestUrl: "https://github.com/acme/repo/pull/7",
+    },
+    archived: [
+      {
+        taskId: "old",
+        completed: ["plan"],
+        stageId: null,
+        runId: "develop",
+        pullRequestUrl: "https://github.com/acme/repo/pull/3",
+      },
+    ],
+  });
+  expect(board).toEqual({
+    tag: "karigar-ready",
+    cards: [
+      {
+        id: "gap",
+        name: "gap",
+        url: "https://app.clickup.com/t/gap",
+        column: "backlog",
+        detail: "description",
+      },
+      {
+        id: "live",
+        name: "Ship the preview",
+        url: "https://app.clickup.com/t/live",
+        column: "doing",
+        detail:
+          "plan. Now implement. Run develop. https://github.com/acme/repo/pull/7",
+      },
+      {
+        id: "old",
+        name: "old",
+        url: "https://app.clickup.com/t/old",
+        column: "done",
+        detail: "plan. Run develop. https://github.com/acme/repo/pull/3",
+      },
+    ],
+  });
+});
+
+it("moves the active task to waiting or done and skips a status gap when status is set", () => {
+  const waiting = planIntakeBoard({
+    tag: "karigar",
+    intakeStatus: "Ready",
+    tasks: [
+      task("held", { status: "Ready" }),
+      task("soon", { status: "Open", updatedAt: "2026-12-21T00:00:00.000Z" }),
+      task("zeta", { status: "Open", updatedAt: "2026-12-20T00:00:00.000Z" }),
+    ],
+    activeTaskId: "held",
+    develop: { status: "waiting_human", runId: "develop" },
+    archived: [],
+  });
+  expect(
+    waiting.cards.map((card) => [card.id, card.column, card.detail]),
+  ).toEqual([
+    ["soon", "backlog", "status"],
+    ["zeta", "backlog", "status"],
+    ["held", "waiting", "Run develop."],
+  ]);
+  const blocked = planIntakeBoard({
+    tag: "karigar",
+    tasks: [task("held")],
+    activeTaskId: "held",
+    develop: { status: "blocked", stageId: "review" },
+    archived: [],
+  });
+  expect(blocked.cards[0]).toMatchObject({
+    column: "waiting",
+    detail: "Now review.",
+  });
+  const finished = planIntakeBoard({
+    tag: "karigar",
+    tasks: [task("held", { name: "Held" })],
+    activeTaskId: "held",
+    develop: { status: "completed" },
+    archived: [{ taskId: "held", completed: [] }],
+  });
+  expect(finished.cards).toEqual([
+    {
+      id: "held",
+      name: "Held",
+      url: "https://app.clickup.com/t/held",
+      column: "done",
+      detail: "",
+    },
+  ]);
+  const idle = planIntakeBoard({
+    tag: "karigar",
+    tasks: [task("held")],
+    activeTaskId: "held",
+    develop: { status: "idle" },
+    archived: [],
+  });
+  expect(idle.cards[0]?.column).toBe("backlog");
+  expect(idle.cards[0]?.detail).toBe("");
+  const finishedLive = planIntakeBoard({
+    tag: "karigar",
+    tasks: [task("held")],
+    activeTaskId: "held",
+    develop: { status: "completed", completed: ["plan"] },
+    archived: [],
+  });
+  expect(finishedLive.cards[0]).toMatchObject({
+    column: "done",
+    detail: "plan.",
+  });
+  const untagged = planIntakeBoard({
+    tag: "karigar",
+    tasks: [task("held", { tags: [] })],
+    activeTaskId: "held",
+    develop: { status: "running", runId: "develop" },
+    archived: [],
+  });
+  expect(untagged.cards).toHaveLength(1);
+  expect(untagged.cards[0]?.column).toBe("doing");
 });
 
 it("breaks a sort tie when two rows share an id", () => {

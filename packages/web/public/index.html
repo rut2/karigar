@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="karigar-actor" content="__KARIGAR_ACTOR__" />
+    <title>Karigar</title>
+    <link rel="stylesheet" href="/board.css" />
+  </head>
+  <body>
+    <main id="board" class="is-empty">
+      <header>
+        <h1>Karigar</h1>
+        <p class="lede">
+          Production was not deployed. The pull request stays unmerged.
+        </p>
+      </header>
+
+      <div class="regions">
+        <section class="panel" aria-labelledby="scrum-heading">
+          <h2 id="scrum-heading">Scrum</h2>
+          <p id="scrum-empty">
+            Connect ClickUp to fill this backlog, or queue a line below.
+          </p>
+          <div class="columns">
+            <section aria-labelledby="col-backlog">
+              <h3 id="col-backlog">Backlog</h3>
+              <ul id="column-backlog"></ul>
+            </section>
+            <section aria-labelledby="col-doing">
+              <h3 id="col-doing">Doing</h3>
+              <ul id="column-doing"></ul>
+            </section>
+            <section aria-labelledby="col-waiting">
+              <h3 id="col-waiting">Waiting on you</h3>
+              <ul id="column-waiting"></ul>
+            </section>
+            <section aria-labelledby="col-done">
+              <h3 id="col-done">Done</h3>
+              <ul id="column-done"></ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel start" id="start-panel">
+          <h2>What should we build?</h2>
+          <form id="start-form">
+            <input
+              id="requirement"
+              name="requirement"
+              aria-label="Requirement"
+            />
+            <button type="button" id="preview" class="quiet">Preview</button>
+            <button type="submit">Start</button>
+          </form>
+          <p id="preview-note"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="goal-heading">
+          <h2 id="goal-heading">Goal</h2>
+          <p id="mission" class="goal-line">No mission yet.</p>
+          <form id="mission-form">
+            <input id="mission-input" name="mission" aria-label="Mission" />
+            <button type="submit">Save mission</button>
+          </form>
+          <p id="goal">No goal yet.</p>
+          <form id="goal-form">
+            <input id="goal-input" name="goal" aria-label="Sprint goal" />
+            <button type="button" id="goal-preview" class="quiet">
+              Preview
+            </button>
+            <button type="submit">Save goal</button>
+          </form>
+        </section>
+
+        <div class="workspace">
+          <section class="panel" aria-labelledby="team-heading">
+            <h2 id="team-heading">Team</h2>
+            <p class="lede" id="selected-role">
+              Choose a role to assign work or set its wake.
+            </p>
+            <div id="org"></div>
+            <h3>Next</h3>
+            <ul id="backlog"></ul>
+            <form id="queue-form">
+              <input id="queue" name="queue" aria-label="Next requirement" />
+              <button type="submit">Queue</button>
+            </form>
+            <form id="assign-form">
+              <select id="assign-id" aria-label="Queued requirement"></select>
+              <button type="submit">Assign role</button>
+            </form>
+            <form id="wake-form">
+              <input
+                id="interval"
+                name="interval"
+                aria-label="Wake interval in minutes"
+                inputmode="numeric"
+              />
+              <button type="submit">Set wake</button>
+            </form>
+            <p id="wake-line">No wake has run yet.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="ticket-heading">
+            <h2 id="ticket-heading">Ticket</h2>
+            <p id="run-line">No run yet.</p>
+            <p id="role-line">No role assigned.</p>
+            <ul id="thread"></ul>
+            <ul id="evidence"></ul>
+            <div class="row">
+              <button type="button" id="pause" class="quiet">Pause</button>
+              <button type="button" id="resume" class="quiet">Resume</button>
+            </div>
+            <div class="ticket-wait" id="human-answer" hidden>
+              <p id="wait-human">Tell me your answer.</p>
+              <form id="answer-form">
+                <input id="answer" name="answer" aria-label="Answer" />
+                <button type="submit">Send answer</button>
+              </form>
+            </div>
+            <div class="ticket-wait" id="human-gate" hidden>
+              <p id="wait-gate">A gate is waiting.</p>
+              <div class="row">
+                <button type="button" id="accept">Accept</button>
+                <button type="button" id="refuse" class="quiet">Refuse</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel" aria-labelledby="cost-heading">
+          <h2 id="cost-heading">Cost</h2>
+          <p id="budget-line">No limit yet.</p>
+          <p id="spend">Spend was not reported.</p>
+          <p id="budget-state"></p>
+          <form id="budget-form">
+            <input
+              id="currency"
+              name="currency"
+              aria-label="Currency"
+              value="USD"
+            />
+            <input
+              id="limit"
+              name="limit"
+              aria-label="Known cost limit"
+              inputmode="decimal"
+            />
+            <select id="budget-role" aria-label="Budget role"></select>
+            <button type="submit">Set limit</button>
+          </form>
+        </section>
+      </div>
+      <p id="error" class="error" role="status"></p>
+    </main>
+    <script>
+      const actor = document.querySelector(
+        'meta[name="karigar-actor"]',
+      ).content;
+      const errorLine = document.querySelector("#error");
+      const GROUPS = [
+        ["Delivery", ["delivery-manager"]],
+        [
+          "Product",
+          ["product-researcher", "product-manager", "business-analyst"],
+        ],
+        ["Design", ["ux-researcher", "ux-designer"]],
+        [
+          "Architecture",
+          [
+            "architect",
+            "arb-reviewer",
+            "security-engineer",
+            "srr-reviewer",
+            "data-engineer",
+            "tech-lead",
+          ],
+        ],
+        [
+          "Build",
+          [
+            "senior-software-engineer",
+            "software-engineer",
+            "code-reviewer",
+            "quality-analyst",
+          ],
+        ],
+        [
+          "Check",
+          [
+            "qa-lead",
+            "qa-exploratory",
+            "qa-automation",
+            "qa-contract",
+            "qa-performance",
+            "accessibility-reviewer",
+            "bug-triage",
+            "uat-simulator",
+          ],
+        ],
+        [
+          "Ship",
+          [
+            "devops-engineer",
+            "release-manager",
+            "sre",
+            "technical-writer",
+            "learning-agent",
+          ],
+        ],
+      ];
+      const ACTIVE = new Set(["created", "planning", "running"]);
+      const WAITING = new Set(["waiting_human", "waiting_approval"]);
+      let selectedRole = "";
+      let idempotency = 0;
+      let lastRoster = [];
+      let lastBacklog = [];
+
+      function showError(error) {
+        errorLine.textContent = error ? String(error) : "";
+      }
+
+      async function call(method, url, body) {
+        const headers = { "x-karigar-actor": actor };
+        if (method === "POST")
+          headers["idempotency-key"] = String(++idempotency);
+        if (body) headers["content-type"] = "application/json";
+        const response = await fetch(url, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const payload = await response.json();
+        if (!response.ok || (payload && payload.ok === false))
+          showError((payload && payload.error) || response.status);
+        else showError("");
+        return payload;
+      }
+
+      function post(name, body) {
+        return call("POST", "/commands/" + name, body);
+      }
+
+      function query(name, search) {
+        return call("GET", "/queries/" + name + (search || ""));
+      }
+
+      function matchedRole(run, backlog) {
+        if (!run) return "";
+        const line = (backlog || []).find(
+          (item) => item.startedRunId === run.id && item.roleId,
+        );
+        return line ? line.roleId : "";
+      }
+
+      function roleState(run, backlog, roleId) {
+        if (run && matchedRole(run, backlog) === roleId) {
+          if (WAITING.has(run.status)) return "Waiting on you";
+          if (ACTIVE.has(run.status)) return "Active";
+        }
+        if (
+          (backlog || []).some(
+            (item) => item.roleId === roleId && !item.startedRunId,
+          )
+        )
+          return "Queued";
+        return "Idle";
+      }
+
+      function spendLine(budget) {
+        if (!budget || budget.lastReportedCost === undefined)
+          return "Spend was not reported.";
+        const line =
+          "Last reported cost: " +
+          budget.lastReportedCost +
+          " " +
+          budget.currency;
+        if (
+          budget.lastReportedCost >= budget.maxKnownCost * 0.8 &&
+          budget.lastReportedCost <= budget.maxKnownCost
+        ) {
+          return line + ". Warning: 80% of the limit.";
+        }
+        return line;
+      }
+
+      function wakeText(result) {
+        if (result === "started")
+          return "The last wake started the next requirement.";
+        if (result === "active")
+          return "The last wake skipped because a run is active.";
+        if (result === "waiting")
+          return "The last wake skipped because a person is waiting.";
+        if (result === "same-window")
+          return "The last wake skipped because this window already started work.";
+        if (result === "idle") return "The last wake found nothing queued.";
+        return "No wake has run yet.";
+      }
+
+      function fillSelect(select, options, placeholder) {
+        select.replaceChildren();
+        const blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = placeholder;
+        select.append(blank);
+        for (const option of options) {
+          const node = document.createElement("option");
+          node.value = option.value;
+          node.textContent = option.label;
+          select.append(node);
+        }
+      }
+
+      function drawTeam(run, backlog, roster) {
+        const byId = new Map((roster || []).map((role) => [role.id, role]));
+        const org = document.querySelector("#org");
+        org.replaceChildren();
+        const placed = new Set();
+        for (const [name, ids] of GROUPS) {
+          const roles = ids.filter((id) => byId.has(id));
+          if (!roles.length) continue;
+          for (const id of roles) placed.add(id);
+          const states = roles.map((id) => roleState(run, backlog, id));
+          const details = document.createElement("details");
+          details.className = "group";
+          if (states.includes("Active") || states.includes("Waiting on you"))
+            details.open = true;
+          const summary = document.createElement("summary");
+          summary.textContent = name;
+          details.append(summary);
+          const list = document.createElement("ul");
+          list.className = "roles";
+          for (const id of roles) {
+            const state = roleState(run, backlog, id);
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "role";
+            button.dataset.role = id;
+            button.dataset.state = state;
+            button.setAttribute(
+              "aria-pressed",
+              selectedRole === id ? "true" : "false",
+            );
+            const title = document.createElement("span");
+            title.textContent = id;
+            const mark = document.createElement("span");
+            mark.className = "state";
+            mark.textContent = state;
+            button.append(title, mark);
+            button.addEventListener("click", () => {
+              selectedRole = id;
+              document.querySelector("#selected-role").textContent =
+                id + " is " + state + ".";
+              drawTeam(run, backlog, roster);
+            });
+            item.append(button);
+            list.append(item);
+          }
+          details.append(list);
+          org.append(details);
+        }
+      }
+
+      function drawScrum(intake) {
+        const cards = (intake && intake.cards) || [];
+        document.querySelector("#scrum-empty").hidden = cards.length > 0;
+        for (const column of ["backlog", "doing", "waiting", "done"]) {
+          const list = document.querySelector("#column-" + column);
+          list.replaceChildren();
+          for (const card of cards.filter((item) => item.column === column)) {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = card.url;
+            link.textContent = card.name;
+            item.append(link);
+            if (card.detail) {
+              const detail = document.createElement("p");
+              detail.textContent = card.detail;
+              item.append(detail);
+            }
+            list.append(item);
+          }
+        }
+      }
+
+      async function refresh() {
+        const sprint = await query("sprint");
+        const roster = await query("roster");
+        const latest = await query("status");
+        const intake = await query("intake");
+        drawScrum(intake);
+        const backlog = sprint.backlog || [];
+        lastRoster = roster.roles || [];
+        lastBacklog = backlog;
+        const run =
+          latest && latest.run
+            ? { id: latest.id, status: latest.run.status, raw: latest }
+            : null;
+        document.querySelector("#board").classList.toggle("is-empty", !run);
+        document.querySelector("#mission").textContent = sprint.mission
+          ? "Mission: " + sprint.mission
+          : "No mission yet.";
+        document.querySelector("#goal").textContent = sprint.goal
+          ? "Goal: " + sprint.goal
+          : "No goal yet.";
+        const next = document.querySelector("#backlog");
+        next.replaceChildren();
+        for (const item of backlog) {
+          const line = document.createElement("li");
+          const role = item.roleId ? " [" + item.roleId + "]" : "";
+          line.textContent =
+            (item.startedRunId
+              ? item.text + role + " (started)"
+              : item.text + role) +
+            " " +
+            item.id;
+          next.append(line);
+        }
+        fillSelect(
+          document.querySelector("#assign-id"),
+          backlog
+            .filter((item) => !item.startedRunId)
+            .map((item) => ({
+              value: item.id,
+              label: item.id + " " + item.text,
+            })),
+          "Choose a queued line",
+        );
+        fillSelect(
+          document.querySelector("#budget-role"),
+          lastRoster.map((role) => ({ value: role.id, label: role.id })),
+          "Project limit",
+        );
+        drawTeam(run, backlog, lastRoster);
+        const wake = sprint.lastWake;
+        const role = sprint.wakeRole ? "Role " + sprint.wakeRole + ". " : "";
+        const minutes = sprint.wakeMinutes
+          ? "Every " + sprint.wakeMinutes + " minutes. "
+          : "";
+        document.querySelector("#wake-line").textContent =
+          role + minutes + wakeText(wake && wake.result);
+        const limits = [
+          sprint.budget
+            ? "Project: " +
+              sprint.budget.maxKnownCost +
+              " " +
+              sprint.budget.currency
+            : "No project limit yet.",
+        ].concat(
+          (sprint.roleBudgets || []).map(
+            (item) =>
+              item.roleId + ": " + item.maxKnownCost + " " + item.currency,
+          ),
+        );
+        document.querySelector("#budget-line").textContent = limits.join(". ");
+        const spendParts = [spendLine(sprint.budget)].concat(
+          (sprint.roleBudgets || []).map(spendLine),
+        );
+        document.querySelector("#spend").textContent =
+          spendParts
+            .filter((part) => part && part !== "Spend was not reported.")
+            .join(" ") || "Spend was not reported.";
+        if (!run) {
+          document.querySelector("#run-line").textContent = "No run yet.";
+          document.querySelector("#role-line").hidden = true;
+          document.querySelector("#thread").replaceChildren();
+          document.querySelector("#evidence").replaceChildren();
+          document.querySelector("#budget-state").textContent = "";
+          document.querySelector("#human-answer").hidden = true;
+          document.querySelector("#human-gate").hidden = true;
+          return;
+        }
+        const owner = matchedRole(run, backlog);
+        document.querySelector("#run-line").textContent =
+          run.id + " is " + run.status + ".";
+        document.querySelector("#role-line").hidden = false;
+        document.querySelector("#role-line").textContent = owner
+          ? owner
+          : "No role assigned.";
+        document.querySelector("#budget-state").textContent = run.raw.run
+          .budgetPaused
+          ? "The run is paused on its budget."
+          : "";
+        const thread = await query(
+          "thread",
+          "?id=" + encodeURIComponent(run.id),
+        );
+        const threadList = document.querySelector("#thread");
+        threadList.replaceChildren();
+        const bits = [thread && thread.requirement ? thread.requirement : ""]
+          .concat((thread && thread.decisionIds) || [])
+          .concat((thread && thread.evidence) || [])
+          .concat(
+            ((thread && thread.answers) || []).map(
+              (item) => item.decisionId + ": " + item.text,
+            ),
+          )
+          .filter(Boolean);
+        for (const text of bits) {
+          const item = document.createElement("li");
+          item.textContent = text;
+          threadList.append(item);
+        }
+        const evidence = await query(
+          "evidence",
+          "?id=" +
+            encodeURIComponent(run.id) +
+            "&hash=" +
+            encodeURIComponent((run.raw.run.gatesPassed || [])[0] || ""),
+        );
+        const evidenceList = document.querySelector("#evidence");
+        evidenceList.replaceChildren();
+        for (const hash of evidence || []) {
+          const item = document.createElement("li");
+          item.textContent = hash;
+          evidenceList.append(item);
+        }
+        document.querySelector("#answer-form").dataset.id = run.id;
+        document.querySelector("#answer-form").dataset.decision =
+          (run.raw.run.humanReviews || [])[0] || "";
+        document.querySelector("#accept").dataset.id = run.id;
+        document.querySelector("#accept").dataset.hash =
+          (run.raw.run.gatesPassed || [])[0] ||
+          (run.raw.run.staleGates || [])[0] ||
+          "";
+        document.querySelector("#human-answer").hidden =
+          run.status !== "waiting_human";
+        document.querySelector("#human-gate").hidden =
+          run.status !== "waiting_approval";
+      }
+
+      document.querySelector("#preview").addEventListener("click", async () => {
+        const text = document.querySelector("#requirement").value.trim();
+        if (!text) return;
+        await post("ceremony", {
+          type: "sprint-planning",
+          goal: text,
+          position: actor,
+          dryRun: true,
+        });
+        await post("run", {
+          requirement: text,
+          workflowHash: "feature",
+          skillPin: "",
+          dryRun: true,
+        });
+        document.querySelector("#preview-note").textContent =
+          "Nothing is saved yet.";
+      });
+
+      document
+        .querySelector("#start-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const text = document.querySelector("#requirement").value.trim();
+          if (!text) return;
+          const recorded = await post("ceremony", {
+            type: "sprint-planning",
+            goal: text,
+            position: actor,
+          });
+          if (recorded.ok === false) return;
+          const sprint = await query("sprint");
+          await post("run", {
+            requirement: text,
+            workflowHash: "feature",
+            skillPin: sprint.skillPin || "",
+          });
+          document.querySelector("#preview-note").textContent = "";
+          await refresh();
+        });
+
+      document
+        .querySelector("#goal-preview")
+        .addEventListener("click", async () => {
+          const goal = document.querySelector("#goal-input").value.trim();
+          if (!goal) return;
+          await post("ceremony", {
+            type: "sprint-planning",
+            goal,
+            position: actor,
+            dryRun: true,
+          });
+          document.querySelector("#preview-note").textContent =
+            "Nothing is saved yet.";
+        });
+
+      document
+        .querySelector("#mission-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const text = document.querySelector("#mission-input").value.trim();
+          if (!text) return;
+          await post("setMission", { text });
+          await refresh();
+        });
+
+      document
+        .querySelector("#assign-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const id = document.querySelector("#assign-id").value;
+          if (!selectedRole || !id) {
+            showError("Choose a role and a queued line.");
+            return;
+          }
+          await post("assignRequirement", { id, roleId: selectedRole });
+          await refresh();
+        });
+
+      document
+        .querySelector("#goal-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const goal = document.querySelector("#goal-input").value.trim();
+          if (!goal) return;
+          await post("ceremony", {
+            type: "sprint-planning",
+            goal,
+            position: actor,
+          });
+          await refresh();
+        });
+
+      document
+        .querySelector("#queue-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const text = document.querySelector("#queue").value.trim();
+          if (!text) return;
+          await post("queueRequirement", { text });
+          document.querySelector("#queue").value = "";
+          await refresh();
+        });
+
+      document
+        .querySelector("#budget-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const currency = document.querySelector("#currency").value.trim();
+          const maxKnownCost = Number(document.querySelector("#limit").value);
+          const roleId = document.querySelector("#budget-role").value.trim();
+          await post(
+            "setBudget",
+            roleId
+              ? { currency, maxKnownCost, roleId }
+              : { currency, maxKnownCost },
+          );
+          await refresh();
+        });
+
+      document
+        .querySelector("#wake-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const intervalMinutes = Number(
+            document.querySelector("#interval").value,
+          );
+          if (!selectedRole) {
+            await post("setWake", { intervalMinutes });
+          } else {
+            await post("setWake", { intervalMinutes, roleId: selectedRole });
+          }
+          await refresh();
+        });
+
+      document.querySelector("#pause").addEventListener("click", async () => {
+        const id = document.querySelector("#answer-form").dataset.id;
+        if (!id) return;
+        await post("pause", { id });
+        await refresh();
+      });
+
+      document.querySelector("#resume").addEventListener("click", async () => {
+        const id = document.querySelector("#answer-form").dataset.id;
+        if (!id) return;
+        await post("resume", { id });
+        await refresh();
+      });
+
+      document
+        .querySelector("#answer-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const text = form.querySelector("input").value.trim();
+          if (!text) return;
+          await post("answer", {
+            id: form.dataset.id,
+            decisionId: form.dataset.decision,
+            text,
+          });
+          await refresh();
+        });
+
+      document.querySelector("#accept").addEventListener("click", async () => {
+        const button = document.querySelector("#accept");
+        await post("approve", {
+          id: button.dataset.id,
+          hash: button.dataset.hash,
+        });
+        await refresh();
+      });
+
+      document.querySelector("#refuse").addEventListener("click", async () => {
+        const id = document.querySelector("#accept").dataset.id;
+        await post("reject", { id });
+        await refresh();
+      });
+
+      refresh();
+      setInterval(refresh, 4000);
+    </script>
+  </body>
+</html>

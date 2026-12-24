@@ -1,20 +1,21 @@
 # Karigar
+
 ## Product requirements document (PRD)
 
-| Field | Value |
-|---|---|
-| Version | 1.1, proposed baseline |
-| Date | 19 December 2026 |
-| Status | Draft for product and engineering approval |
-| Product name | Karigar |
-| Product type | Open, provider-independent SDLC orchestration framework and npm packages |
-| Primary interface | ClickUp from the team milestone onward, plus CLI and embeddable TypeScript SDK. M0 and M1 use files and the CLI. |
-| Initial execution runtimes | Codex, Cursor Agent CLI, Claude Code |
-| Initial source control | GitHub and GitLab |
-| Deployment | Local-first; optional self-hosted distributed workers |
-| Audience | Founders, product leaders, engineering managers, developers, QA and platform teams |
-| Command name | `karigar` (proposed) |
-| Package scope | `@karigar/*` (proposed; confirm availability before publish) |
+| Field                      | Value                                                                                                            |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Version                    | 1.1, proposed baseline                                                                                           |
+| Date                       | 19 December 2026                                                                                                 |
+| Status                     | Draft for product and engineering approval                                                                       |
+| Product name               | Karigar                                                                                                          |
+| Product type               | Open, provider-independent SDLC orchestration framework and npm packages                                         |
+| Primary interface          | ClickUp from the team milestone onward, plus CLI and embeddable TypeScript SDK. M0 and M1 use files and the CLI. |
+| Initial execution runtimes | Codex, Cursor Agent CLI, Claude Code                                                                             |
+| Initial source control     | GitHub and GitLab                                                                                                |
+| Deployment                 | Local-first; optional self-hosted distributed workers                                                            |
+| Audience                   | Founders, product leaders, engineering managers, developers, QA and platform teams                               |
+| Command name               | `karigar` (proposed)                                                                                             |
+| Package scope              | `@karigar/*` (proposed; confirm availability before publish)                                                     |
 
 > This is a specification to build, not an existing implementation. All numerical targets, policies, names, phase priorities and configuration examples are proposed defaults. Validate with the product owner before freezing the implementation. The product name and npm package names are proposed and are not claims of availability.
 
@@ -84,35 +85,35 @@ A small, adaptable AI software company working alongside humans, with the discip
 
 ### 2.3 Proposed measurable outcomes
 
-| KPI | Initial target / definition |
-|---|---|
-| Runtime portability | Same fixture workflow passes contract tests on all three supported runtime adapters; switch runtime at a checkpoint without rerunning accepted stages. Quality parity across models is a separate, opt-in, budgeted eval. |
-| Requirements traceability | 100% of required acceptance criteria linked to evidence or a named, authorized exception |
-| Mandatory gate enforcement | 100% of negative-policy tests block merge/release actions controlled by framework |
-| Confidence gate | 100% of agent decisions in the fixture suite include a decision record. Medium, low, or missing confidence does not execute and opens a human review. |
-| Crash recovery | 100% of accepted artifacts retained in scripted crash/restart suite; no duplicate external effects in tested retry scenarios |
-| ClickUp consistency | 95% of normal webhook-driven updates reflected within 60 seconds under healthy connectivity; reconciliation handles missed events |
-| Setup experience | Target: under 15 minutes for a supported sample repository with installed runtime and credentials |
-| Operational transparency | Every attempt has role, runtime, status, timestamps, evidence and reason for failure or unknown outcome |
-| Coordination efficiency | Measure human intervention minutes and handoff overhead against a matched manual baseline; target 30% reduction after pilot. Record the baseline workflow, sample size, and timing method before claiming the result. |
-| Scrum cadence | Each completed sprint has stored records for the six required ceremonies, or an explicit paused reason when the worker was not running |
-| Skill improvement | Ordinary skill changes observed in the suite are pinned only for the next sprint, only after participant agreement, high confidence, and a passing eval |
-| Quality | Track escaped defects, regression rate, review rework, lead time and change failure rate; no unsupported claims of improvement before baseline |
-| Cost | Enforced project/run limits where usage or time can be controlled; unknown billing is reported, not estimated as exact |
+| KPI                        | Initial target / definition                                                                                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime portability        | Same fixture workflow passes contract tests on all three supported runtime adapters; switch runtime at a checkpoint without rerunning accepted stages. Quality parity across models is a separate, opt-in, budgeted eval. |
+| Requirements traceability  | 100% of required acceptance criteria linked to evidence or a named, authorized exception                                                                                                                                  |
+| Mandatory gate enforcement | 100% of negative-policy tests block merge/release actions controlled by framework                                                                                                                                         |
+| Confidence gate            | 100% of agent decisions in the fixture suite include a decision record. Medium, low, or missing confidence does not execute and opens a human review.                                                                     |
+| Crash recovery             | 100% of accepted artifacts retained in scripted crash/restart suite; no duplicate external effects in tested retry scenarios                                                                                              |
+| ClickUp consistency        | 95% of normal webhook-driven updates reflected within 60 seconds under healthy connectivity; reconciliation handles missed events                                                                                         |
+| Setup experience           | Target: under 15 minutes for a supported sample repository with installed runtime and credentials                                                                                                                         |
+| Operational transparency   | Every attempt has role, runtime, status, timestamps, evidence and reason for failure or unknown outcome                                                                                                                   |
+| Coordination efficiency    | Measure human intervention minutes and handoff overhead against a matched manual baseline; target 30% reduction after pilot. Record the baseline workflow, sample size, and timing method before claiming the result.     |
+| Scrum cadence              | Each completed sprint has stored records for the six required ceremonies, or an explicit paused reason when the worker was not running                                                                                    |
+| Skill improvement          | Ordinary skill changes observed in the suite are pinned only for the next sprint, only after participant agreement, high confidence, and a passing eval                                                                   |
+| Quality                    | Track escaped defects, regression rate, review rework, lead time and change failure rate; no unsupported claims of improvement before baseline                                                                            |
+| Cost                       | Enforced project/run limits where usage or time can be controlled; unknown billing is reported, not estimated as exact                                                                                                    |
 
 ## 3. Users and product experience
 
-| Persona | Job to be done |
-|---|---|
-| Business owner / founder | Express a problem, choose priorities, approve scope and accept delivered business outcomes |
-| Engineering manager | Configure team, risk policy, budget and concurrency; inspect progress; resolve escalations |
-| Product manager | Review discovery, metrics, PRDs, acceptance criteria and backlog |
-| Engineer / architect | Review technical decisions, implement or take over work, approve architectural changes |
-| QA / security / release owner | Review evidence, approve exceptions, protect environments and release quality |
-| Platform administrator | Install runtimes and plugins, manage credentials, workers, retention and permissions |
-| End user / UAT participant | Evaluate real workflows in a staging environment and report acceptance or rejection |
-| Plugin developer | Add runtime, PM, SCM, testing, storage or notification integration using stable interfaces |
-| Human reviewer (any workflow) | Decide an agent question when confidence is not high, and decide non-delegable approvals |
+| Persona                       | Job to be done                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| Business owner / founder      | Express a problem, choose priorities, approve scope and accept delivered business outcomes |
+| Engineering manager           | Configure team, risk policy, budget and concurrency; inspect progress; resolve escalations |
+| Product manager               | Review discovery, metrics, PRDs, acceptance criteria and backlog                           |
+| Engineer / architect          | Review technical decisions, implement or take over work, approve architectural changes     |
+| QA / security / release owner | Review evidence, approve exceptions, protect environments and release quality              |
+| Platform administrator        | Install runtimes and plugins, manage credentials, workers, retention and permissions       |
+| End user / UAT participant    | Evaluate real workflows in a staging environment and report acceptance or rejection        |
+| Plugin developer              | Add runtime, PM, SCM, testing, storage or notification integration using stable interfaces |
+| Human reviewer (any workflow) | Decide an agent question when confidence is not high, and decide non-delegable approvals   |
 
 ### 3.1 Primary journey
 
@@ -129,15 +130,15 @@ A small, adaptable AI software company working alongside humans, with the discip
 
 ## 4. Scope and product boundaries
 
-| Layer | Responsibility |
-|---|---|
-| Common core | DAG/state machine, scheduler, policies, approvals, traceability, checkpointing, events, plugin lifecycle, confidence gate, sprint and ceremony records |
-| Agent layer | Role definitions, skills, context manifests, task input/output contracts, prompt assembly, decision records |
-| Runtime adapters | Translate a bounded task into a specific AI tool invocation; normalize events and results |
-| Integration adapters | ClickUp, GitHub, GitLab, CI, browser/testing, design, monitoring, notifications, storage |
-| Worker layer | Isolated workspaces, process control, credential brokering, resource limits, artifacts |
-| Team operations | Sprint backlog, six ceremonies, retrospective agreement, skill and workflow pin for the next sprint |
-| Interface | CLI, TypeScript SDK, ClickUp; optional read-only UI, API and MCP server |
+| Layer                | Responsibility                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Common core          | DAG/state machine, scheduler, policies, approvals, traceability, checkpointing, events, plugin lifecycle, confidence gate, sprint and ceremony records |
+| Agent layer          | Role definitions, skills, context manifests, task input/output contracts, prompt assembly, decision records                                            |
+| Runtime adapters     | Translate a bounded task into a specific AI tool invocation; normalize events and results                                                              |
+| Integration adapters | ClickUp, GitHub, GitLab, CI, browser/testing, design, monitoring, notifications, storage                                                               |
+| Worker layer         | Isolated workspaces, process control, credential brokering, resource limits, artifacts                                                                 |
+| Team operations      | Sprint backlog, six ceremonies, retrospective agreement, skill and workflow pin for the next sprint                                                    |
+| Interface            | CLI, TypeScript SDK, ClickUp; optional read-only UI, API and MCP server                                                                                |
 
 Core must work offline for local fixtures using a mock runtime and local task store. External research, model inference and integrations require explicitly configured connectivity. No agent is required to expose private chain-of-thought. Store decision records, summaries, tool outcomes and evidence instead.
 
@@ -162,38 +163,38 @@ Solo and squad profiles select which roles are staffed. Both profiles still use 
 
 ### 5.2 Default agent roster
 
-| Role ID / agent | Primary skills and responsibilities | Required outputs / evidence | Authority limits |
-|---|---|---|---|
-| `delivery-manager` | Intake, dependency planning, risk triage, coordination, Scrum facilitation | Run plan, sprint goal, ceremony records, blockers, decision requests, status summary | Proposes transitions; no gate bypass; cannot invent attendance |
-| `product-researcher` | Market, competitors, customer problem research, evidence synthesis | Research brief, sources, assumptions, alternatives | No invented interviews or citations |
-| `product-manager` | Product strategy, PRD, prioritization, value metrics, backlog ownership | PRD, scope, goals, acceptance criteria, roadmap, backlog order | Proposes scope; owner accepts; low confidence escalates |
-| `business-analyst` | Domain rules, edge cases, process/data mapping | Business rules, scenarios, requirement IDs | Cannot invent binding rules |
-| `ux-researcher` | Personas, journeys, usability hypotheses | Research plan, journey, test scenarios | Simulations labeled; no false user research |
-| `ux-designer` | Interaction, accessibility, responsive states, design system | Wireframes/spec, empty/error/loading states, handoff | No unapproved product scope changes |
-| `architect` | System/data/API design, ADRs, tradeoffs, failure modes | Architecture spec, diagrams, contracts, migration strategy, decision record | Cannot approve own material design |
-| `arb-reviewer` | Architecture review board: scalability, boundaries, operability, cost | Independent findings and disposition | No author self-approval; human escalation |
-| `security-engineer` | Threat modeling, auth, secrets, abuse cases, supply chain | Threat model, control mapping, scan evidence | Cannot waive critical risk |
-| `srr-reviewer` | Security readiness review, privacy/compliance risks and control evidence | SRR report, decision recommendation | High-risk exceptions require human owner |
-| `data-engineer` | Schema, migration/backfill, data integrity, analytics | Migration and validation plan, reconciliation checks | No production data access by default |
-| `tech-lead` | Task decomposition, contracts, integration sequencing, engineering standards | Technical plan, ownership, estimates, integration checklist | No self-review of own material changes |
-| `senior-software-engineer` | Complex backend/frontend work, refactoring, dev tests | Patch, tests, dev evidence, PR/MR description | Scoped branch only; no merge approval |
-| `software-engineer` | Bounded features, fixes, unit tests and docs | Patch, tests, implementation notes | Scoped access; escalate design changes |
-| `code-reviewer` | Correctness, maintainability, concurrency, regression, code smells | Findings with severity, file/line, remediation and head SHA | Read-only by default; cannot approve own patch |
-| `quality-analyst` | Static analysis, complexity, duplication, debt classification | Code-quality report, debt tickets | No unrelated refactoring |
-| `qa-lead` | Risk-based test strategy, coverage, triage, release recommendation | Test plan, traceability matrix, QA summary | Does not substitute for human UAT |
-| `qa-exploratory` | Manual-style browser exploration, visual and workflow checks | Reproduction steps, screenshots, exploratory charter | AI exploration labeled; human manual QA when required |
-| `qa-automation` | API/UI automation, regression, fixtures, negative tests | Test source, CI results, flaky-test records | Must not weaken existing assertions |
-| `qa-contract` | API/schema compatibility, consumer/provider contracts, events | Contract verification, compatibility report | Breaking changes need approved migration |
-| `qa-performance` | Latency, throughput, resource usage, load/stress/soak | Baseline and workload, raw results, comparison | Only authorized environments and limits |
-| `accessibility-reviewer` | Keyboard, focus, semantics, contrast, screen-reader test planning | Automated and manual-style evidence, findings | Cannot claim human assistive-tech audit without one |
-| `bug-triage` | Reproduce, deduplicate, prioritize, assign, verify fix | Defect ticket, severity, repro, owner, regression evidence | No unauthorized risk acceptance |
-| `uat-simulator` | Persona-driven task completion and acceptance scenarios | Simulated UAT results, UX concerns | Never signs genuine UAT |
-| `end-user` (human / optional simulated persona) | Validate business workflow, usability and outcome | Explicit human UAT decision or separately labeled simulation | Real human decision required when policy says so |
-| `devops-engineer` | Build, deployment config, CI, environments, rollback | Pipeline config, release plan, build provenance | No unsanctioned production deployment |
-| `release-manager` | Release readiness, changelog, rollout and go/no-go | Release checklist, candidate manifest, approval request | Does not override CI or branch protection |
-| `sre` | SLOs, dashboards, alerting, incident triage, rollback criteria | Observability report, runbook, incident evidence | Production actions only via approved automation |
-| `technical-writer` | User/admin documentation, API docs, release notes | Versioned documentation and changelog | No unverified product claims |
-| `learning-agent` | Retrospective facilitation support, failure analysis, eval design, skill proposals | Issue list, proposed skill/workflow diff, eval result, participant positions | Cannot apply a change alone. Ordinary upgrades follow section 17. Governance and policy changes always wait for a human administrator. |
+| Role ID / agent                                 | Primary skills and responsibilities                                                | Required outputs / evidence                                                          | Authority limits                                                                                                                       |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `delivery-manager`                              | Intake, dependency planning, risk triage, coordination, Scrum facilitation         | Run plan, sprint goal, ceremony records, blockers, decision requests, status summary | Proposes transitions; no gate bypass; cannot invent attendance                                                                         |
+| `product-researcher`                            | Market, competitors, customer problem research, evidence synthesis                 | Research brief, sources, assumptions, alternatives                                   | No invented interviews or citations                                                                                                    |
+| `product-manager`                               | Product strategy, PRD, prioritization, value metrics, backlog ownership            | PRD, scope, goals, acceptance criteria, roadmap, backlog order                       | Proposes scope; owner accepts; low confidence escalates                                                                                |
+| `business-analyst`                              | Domain rules, edge cases, process/data mapping                                     | Business rules, scenarios, requirement IDs                                           | Cannot invent binding rules                                                                                                            |
+| `ux-researcher`                                 | Personas, journeys, usability hypotheses                                           | Research plan, journey, test scenarios                                               | Simulations labeled; no false user research                                                                                            |
+| `ux-designer`                                   | Interaction, accessibility, responsive states, design system                       | Wireframes/spec, empty/error/loading states, handoff                                 | No unapproved product scope changes                                                                                                    |
+| `architect`                                     | System/data/API design, ADRs, tradeoffs, failure modes                             | Architecture spec, diagrams, contracts, migration strategy, decision record          | Cannot approve own material design                                                                                                     |
+| `arb-reviewer`                                  | Architecture review board: scalability, boundaries, operability, cost              | Independent findings and disposition                                                 | No author self-approval; human escalation                                                                                              |
+| `security-engineer`                             | Threat modeling, auth, secrets, abuse cases, supply chain                          | Threat model, control mapping, scan evidence                                         | Cannot waive critical risk                                                                                                             |
+| `srr-reviewer`                                  | Security readiness review, privacy/compliance risks and control evidence           | SRR report, decision recommendation                                                  | High-risk exceptions require human owner                                                                                               |
+| `data-engineer`                                 | Schema, migration/backfill, data integrity, analytics                              | Migration and validation plan, reconciliation checks                                 | No production data access by default                                                                                                   |
+| `tech-lead`                                     | Task decomposition, contracts, integration sequencing, engineering standards       | Technical plan, ownership, estimates, integration checklist                          | No self-review of own material changes                                                                                                 |
+| `senior-software-engineer`                      | Complex backend/frontend work, refactoring, dev tests                              | Patch, tests, dev evidence, PR/MR description                                        | Scoped branch only; no merge approval                                                                                                  |
+| `software-engineer`                             | Bounded features, fixes, unit tests and docs                                       | Patch, tests, implementation notes                                                   | Scoped access; escalate design changes                                                                                                 |
+| `code-reviewer`                                 | Correctness, maintainability, concurrency, regression, code smells                 | Findings with severity, file/line, remediation and head SHA                          | Read-only by default; cannot approve own patch                                                                                         |
+| `quality-analyst`                               | Static analysis, complexity, duplication, debt classification                      | Code-quality report, debt tickets                                                    | No unrelated refactoring                                                                                                               |
+| `qa-lead`                                       | Risk-based test strategy, coverage, triage, release recommendation                 | Test plan, traceability matrix, QA summary                                           | Does not substitute for human UAT                                                                                                      |
+| `qa-exploratory`                                | Manual-style browser exploration, visual and workflow checks                       | Reproduction steps, screenshots, exploratory charter                                 | AI exploration labeled; human manual QA when required                                                                                  |
+| `qa-automation`                                 | API/UI automation, regression, fixtures, negative tests                            | Test source, CI results, flaky-test records                                          | Must not weaken existing assertions                                                                                                    |
+| `qa-contract`                                   | API/schema compatibility, consumer/provider contracts, events                      | Contract verification, compatibility report                                          | Breaking changes need approved migration                                                                                               |
+| `qa-performance`                                | Latency, throughput, resource usage, load/stress/soak                              | Baseline and workload, raw results, comparison                                       | Only authorized environments and limits                                                                                                |
+| `accessibility-reviewer`                        | Keyboard, focus, semantics, contrast, screen-reader test planning                  | Automated and manual-style evidence, findings                                        | Cannot claim human assistive-tech audit without one                                                                                    |
+| `bug-triage`                                    | Reproduce, deduplicate, prioritize, assign, verify fix                             | Defect ticket, severity, repro, owner, regression evidence                           | No unauthorized risk acceptance                                                                                                        |
+| `uat-simulator`                                 | Persona-driven task completion and acceptance scenarios                            | Simulated UAT results, UX concerns                                                   | Never signs genuine UAT                                                                                                                |
+| `end-user` (human / optional simulated persona) | Validate business workflow, usability and outcome                                  | Explicit human UAT decision or separately labeled simulation                         | Real human decision required when policy says so                                                                                       |
+| `devops-engineer`                               | Build, deployment config, CI, environments, rollback                               | Pipeline config, release plan, build provenance                                      | No unsanctioned production deployment                                                                                                  |
+| `release-manager`                               | Release readiness, changelog, rollout and go/no-go                                 | Release checklist, candidate manifest, approval request                              | Does not override CI or branch protection                                                                                              |
+| `sre`                                           | SLOs, dashboards, alerting, incident triage, rollback criteria                     | Observability report, runbook, incident evidence                                     | Production actions only via approved automation                                                                                        |
+| `technical-writer`                              | User/admin documentation, API docs, release notes                                  | Versioned documentation and changelog                                                | No unverified product claims                                                                                                           |
+| `learning-agent`                                | Retrospective facilitation support, failure analysis, eval design, skill proposals | Issue list, proposed skill/workflow diff, eval result, participant positions         | Cannot apply a change alone. Ordinary upgrades follow section 17. Governance and policy changes always wait for a human administrator. |
 
 Optional domain experts: privacy officer (human), compliance specialist, localization reviewer, analytics specialist, FinOps reviewer, customer support, growth/product marketing, mobile engineer and platform engineer. New roles should be installable without changing the scheduler. A newly installed role joins the same Scrum team and the same confidence and retrospective rules.
 
@@ -207,18 +208,18 @@ Every skill has an owner role. The owner cannot abstain on a retrospective propo
 
 ### 5.4 Responsibility and approval matrix
 
-| Deliverable | Responsible | Independent review | Accountable decision |
-|---|---|---|---|
-| Business scope / KPI | Product manager | Researcher / analyst | Human business owner when policy requires, and whenever confidence is not high |
-| UX specification | UX designer | UX/accessibility reviewer | Product owner or delegated policy, subject to the confidence gate |
-| Architecture / ADR | Architect | ARB reviewer | Human architect for material/high-risk changes; high-confidence record otherwise |
-| Threat model / SRR | Security engineer | SRR reviewer | Human security owner for required exceptions/high-risk scope |
-| Implementation | Engineer | Code reviewer / CI | Protected branch policy and authorized maintainer |
-| QA release recommendation | QA lead | Independent test agents | Human QA owner when required or when confidence is not high |
-| Genuine UAT | Human end user | Product manager checks coverage | Human business owner or designated UAT approver. Agent confidence cannot sign this. |
-| Release | Release manager | DevOps/SRE/CI | Authorized human production approver by default |
-| Ordinary skill / workflow upgrade | Learning agent drafts from team issues | Every sprint participant | Next-sprint pin only with zero objections, high confidence, and a passing eval |
-| Governance / approval / risk-tier / production policy | Learning agent may propose | Engineering/security owner | Human administrator, even when the team agrees at high confidence |
+| Deliverable                                           | Responsible                            | Independent review              | Accountable decision                                                                |
+| ----------------------------------------------------- | -------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
+| Business scope / KPI                                  | Product manager                        | Researcher / analyst            | Human business owner when policy requires, and whenever confidence is not high      |
+| UX specification                                      | UX designer                            | UX/accessibility reviewer       | Product owner or delegated policy, subject to the confidence gate                   |
+| Architecture / ADR                                    | Architect                              | ARB reviewer                    | Human architect for material/high-risk changes; high-confidence record otherwise    |
+| Threat model / SRR                                    | Security engineer                      | SRR reviewer                    | Human security owner for required exceptions/high-risk scope                        |
+| Implementation                                        | Engineer                               | Code reviewer / CI              | Protected branch policy and authorized maintainer                                   |
+| QA release recommendation                             | QA lead                                | Independent test agents         | Human QA owner when required or when confidence is not high                         |
+| Genuine UAT                                           | Human end user                         | Product manager checks coverage | Human business owner or designated UAT approver. Agent confidence cannot sign this. |
+| Release                                               | Release manager                        | DevOps/SRE/CI                   | Authorized human production approver by default                                     |
+| Ordinary skill / workflow upgrade                     | Learning agent drafts from team issues | Every sprint participant        | Next-sprint pin only with zero objections, high confidence, and a passing eval      |
+| Governance / approval / risk-tier / production policy | Learning agent may propose             | Engineering/security owner      | Human administrator, even when the team agrees at high confidence                   |
 
 ## 6. End-to-end lifecycle and quality gates
 
@@ -252,26 +253,26 @@ Sprint ceremonies wrap this delivery flow. Refinement and release planning happe
 
 ### 6.1 Phase-by-phase requirements
 
-| ID / phase | Lead / supporting roles | Required activities and outputs | Exit gate |
-|---|---|---|---|
-| S00 Intake | Delivery manager, product manager | Source ticket, problem, objective, request type, repo mapping, risk classification, budget, stakeholders, backlog placement | Valid intake and permitted project; duplicates linked; decision record present |
-| S01 Discovery | Researcher, analyst, UX researcher | Market/competitor research, user needs, evidence, opportunity sizing assumptions, alternatives, feasibility spike if needed | Sources and uncertainty documented; unresolved critical questions escalated; non-high confidence asks a human |
-| S02 Product definition | PM, analyst | PRD, personas, scope/non-goals, requirements, business rules, acceptance criteria, KPIs, rollout assumptions | Scope accepted; every requirement uniquely identified |
-| S03 UX design | Designer, UX/accessibility reviewer | Flows, interaction specs, responsive design, design-system mapping, permission/empty/loading/error states, localization considerations. v1 format is Markdown plus a structured screen list. | Design review; inaccessible critical workflows blocked |
-| S04 Technical design | Architect, data engineer, security | Context diagrams, ADRs, API/event/schema contracts, data flows, migrations, NFRs, dependencies, threat model, testing/rollback plan. Diagrams are Mermaid in the repo for v1. | Design artifacts valid and traceable; decision record present |
-| S05 ARB | Independent ARB reviewer | Evaluate scalability, reliability, maintainability, coupling, tenancy, data integrity, cost, observability, failure modes, backward compatibility, alternatives | No unresolved blocking architectural findings; authorized decision on pinned artifact |
-| S06 Design SRR | Security engineer, independent SRR reviewer | Threat model, access boundaries, sensitive data, abuse cases, authn/authz, privacy, dependencies, logging/retention | Security controls planned; critical findings blocked; human decision for required risks |
-| S07 Planning | Delivery manager, tech lead, QA lead | Decompose stories/tasks, dependencies, scope/files, effort range, skill assignments, test strategy, test data, worktree plan, DoR, sprint goal | Feasible DAG, owners, limits, QA criteria, high-confidence plan or human approval |
-| S08 Development | Senior/software/data engineers | Implementation, unit and integration tests, lint/type checks, API docs, migrations, dev self-review, bug fixes | Build/tests from pinned commit; scope respected; no hidden changes |
-| S09 Code quality/review | Independent reviewer, quality analyst, security scanner | Review logic, concurrency, tenancy, failure paths, code smells, complexity, duplication, security, dependencies, license, secrets, technical debt | Blocking findings closed; CI passes on exact SHA; debt tracked; disposition has a decision record |
-| S10 Candidate integration | Tech lead, DevOps | Merge permitted changes into integration branch or CI candidate, resolve conflicts, migration dry run, reproducible build | All integrated commits known; candidate immutable; full suite rerun |
-| S11 Independent QA | QA lead, specialist agents | Functional, exploratory, automated, regression, API, contract, accessibility, performance/load, security negative tests, recovery/compatibility as applicable | Required test matrix passed on candidate; blockers resolved; unknown is not a pass |
-| S12 Release SRR | Independent SRR reviewer, security | Final SAST/SCA/secret/IaC/container/DAST evidence where applicable, verify design controls, review SBOM and exceptions | Security disposition on candidate; required human sign-off |
-| S13 UAT | Real end user, PM, simulator | Persona scenarios, staging acceptance criteria, real user acceptance, known limitations. Simulation and human decision are separate stages. | Actual authorized UAT decision when mandatory; simulations labeled and cannot satisfy the human gate |
-| S14 Release readiness | Release manager, DevOps, SRE, writer | Release manifest, changelog, runbooks, dashboards, backup/restore, rollback, feature flags, support handoff | CI, approvals, environments and candidate verified |
-| S15 Delivery | Existing CI/CD, release manager | Deploy authorized immutable artifact, migrations, canary/flag plan if supported | Production approval by a human by default; deployment result from CI/CD |
-| S16 Verification | SRE, QA lead | Smoke tests, health, error budget, metrics, security alerts, rollback trigger check | Defined observation window and health criteria met; otherwise incident/rollback workflow |
-| S17 Learning | Whole participating team, learning agent, delivery manager | Retrospective, participant positions, escaped defect tracking, cost/lead time, skill and workflow proposals, technical debt follow-up | Agreement rule satisfied or human review opened; ordinary upgrades pinned for the next sprint only; governance changes wait for a human administrator |
+| ID / phase                | Lead / supporting roles                                    | Required activities and outputs                                                                                                                                                              | Exit gate                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S00 Intake                | Delivery manager, product manager                          | Source ticket, problem, objective, request type, repo mapping, risk classification, budget, stakeholders, backlog placement                                                                  | Valid intake and permitted project; duplicates linked; decision record present                                                                        |
+| S01 Discovery             | Researcher, analyst, UX researcher                         | Market/competitor research, user needs, evidence, opportunity sizing assumptions, alternatives, feasibility spike if needed                                                                  | Sources and uncertainty documented; unresolved critical questions escalated; non-high confidence asks a human                                         |
+| S02 Product definition    | PM, analyst                                                | PRD, personas, scope/non-goals, requirements, business rules, acceptance criteria, KPIs, rollout assumptions                                                                                 | Scope accepted; every requirement uniquely identified                                                                                                 |
+| S03 UX design             | Designer, UX/accessibility reviewer                        | Flows, interaction specs, responsive design, design-system mapping, permission/empty/loading/error states, localization considerations. v1 format is Markdown plus a structured screen list. | Design review; inaccessible critical workflows blocked                                                                                                |
+| S04 Technical design      | Architect, data engineer, security                         | Context diagrams, ADRs, API/event/schema contracts, data flows, migrations, NFRs, dependencies, threat model, testing/rollback plan. Diagrams are Mermaid in the repo for v1.                | Design artifacts valid and traceable; decision record present                                                                                         |
+| S05 ARB                   | Independent ARB reviewer                                   | Evaluate scalability, reliability, maintainability, coupling, tenancy, data integrity, cost, observability, failure modes, backward compatibility, alternatives                              | No unresolved blocking architectural findings; authorized decision on pinned artifact                                                                 |
+| S06 Design SRR            | Security engineer, independent SRR reviewer                | Threat model, access boundaries, sensitive data, abuse cases, authn/authz, privacy, dependencies, logging/retention                                                                          | Security controls planned; critical findings blocked; human decision for required risks                                                               |
+| S07 Planning              | Delivery manager, tech lead, QA lead                       | Decompose stories/tasks, dependencies, scope/files, effort range, skill assignments, test strategy, test data, worktree plan, DoR, sprint goal                                               | Feasible DAG, owners, limits, QA criteria, high-confidence plan or human approval                                                                     |
+| S08 Development           | Senior/software/data engineers                             | Implementation, unit and integration tests, lint/type checks, API docs, migrations, dev self-review, bug fixes                                                                               | Build/tests from pinned commit; scope respected; no hidden changes                                                                                    |
+| S09 Code quality/review   | Independent reviewer, quality analyst, security scanner    | Review logic, concurrency, tenancy, failure paths, code smells, complexity, duplication, security, dependencies, license, secrets, technical debt                                            | Blocking findings closed; CI passes on exact SHA; debt tracked; disposition has a decision record                                                     |
+| S10 Candidate integration | Tech lead, DevOps                                          | Merge permitted changes into integration branch or CI candidate, resolve conflicts, migration dry run, reproducible build                                                                    | All integrated commits known; candidate immutable; full suite rerun                                                                                   |
+| S11 Independent QA        | QA lead, specialist agents                                 | Functional, exploratory, automated, regression, API, contract, accessibility, performance/load, security negative tests, recovery/compatibility as applicable                                | Required test matrix passed on candidate; blockers resolved; unknown is not a pass                                                                    |
+| S12 Release SRR           | Independent SRR reviewer, security                         | Final SAST/SCA/secret/IaC/container/DAST evidence where applicable, verify design controls, review SBOM and exceptions                                                                       | Security disposition on candidate; required human sign-off                                                                                            |
+| S13 UAT                   | Real end user, PM, simulator                               | Persona scenarios, staging acceptance criteria, real user acceptance, known limitations. Simulation and human decision are separate stages.                                                  | Actual authorized UAT decision when mandatory; simulations labeled and cannot satisfy the human gate                                                  |
+| S14 Release readiness     | Release manager, DevOps, SRE, writer                       | Release manifest, changelog, runbooks, dashboards, backup/restore, rollback, feature flags, support handoff                                                                                  | CI, approvals, environments and candidate verified                                                                                                    |
+| S15 Delivery              | Existing CI/CD, release manager                            | Deploy authorized immutable artifact, migrations, canary/flag plan if supported                                                                                                              | Production approval by a human by default; deployment result from CI/CD                                                                               |
+| S16 Verification          | SRE, QA lead                                               | Smoke tests, health, error budget, metrics, security alerts, rollback trigger check                                                                                                          | Defined observation window and health criteria met; otherwise incident/rollback workflow                                                              |
+| S17 Learning              | Whole participating team, learning agent, delivery manager | Retrospective, participant positions, escaped defect tracking, cost/lead time, skill and workflow proposals, technical debt follow-up                                                        | Agreement rule satisfied or human review opened; ordinary upgrades pinned for the next sprint only; governance changes wait for a human administrator |
 
 ARB = Architecture Review Board. SRR = Security Readiness Review in this PRD. Organizations may configure their own meaning, checklist, reviewers and multiple security review stages.
 
@@ -287,25 +288,25 @@ Track existing vs introduced issues against an approved baseline. Classify by ma
 
 ### 7.1 Quality matrix
 
-| Test category | Owner | Typical tool or evidence | Default applicability |
-|---|---|---|---|
-| Build, lint, format, types | Developer / CI | Project-native commands, exit code and logs | All code changes |
-| Unit and component tests | Developer | Vitest/Jest/pytest or repo tools, coverage diff | All affected code |
-| Integration and database | Developer + independent QA | Testcontainers or project tools, migration/data assertions | Backend/data/integration changes |
-| Functional and negative scenarios | QA automation | API/UI assertions, boundary cases, role/tenant checks | Feature and defect changes |
-| Exploratory / manual-style | QA exploratory / human tester | Browser session, screenshots, steps, observed vs expected | User-facing/complex changes |
-| End-to-end regression | QA automation | Playwright/Cypress or existing suite, traces | Critical flows / integrated candidate |
-| API and event contracts | QA contract | OpenAPI diff, consumer/provider tests, schema compatibility | Public APIs/events or impacted consumers |
-| Accessibility | Accessibility reviewer | Automated axe checks, keyboard/focus review, human audit if required | User-facing changes |
-| Visual / responsive / browser | QA exploratory | Baseline screenshot diff, browser/device matrix | UI changes |
-| Security / privacy | Security engineer | SAST, dependency/license, secret scans; DAST, auth tests, privacy checks | Risk-dependent; baseline scans for code |
-| Performance | QA performance | Reproducible baseline, p50/p95/p99 latency, CPU/memory | Performance-sensitive changes |
-| Load, stress, soak | QA performance | k6/Locust/JMeter, throughput/error rates, saturation | Risk/scope-based; authorized staging only |
-| Resilience and recovery | SRE / QA | Dependency failure, retries, timeout, recovery and rollback tests | Critical distributed workflows |
-| Migration / compatibility | Data engineer / QA | Forward/backward plan, dry-run, reconciliation, version matrix | Schema/API/upgrade changes |
-| UAT | Human end user, assisted by simulator | Real acceptance record; AI simulation separately reported | Policy-based; default human for high-impact features |
-| Skill and workflow eval | Learning agent / gate runner | Fixture repo, expected files, forbidden paths, rubric | Before an ordinary skill or workflow pin |
-| Post-deployment smoke | SRE / QA | Deployment ID, probes, dashboards and alerts | Every release |
+| Test category                     | Owner                                 | Typical tool or evidence                                                 | Default applicability                                |
+| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Build, lint, format, types        | Developer / CI                        | Project-native commands, exit code and logs                              | All code changes                                     |
+| Unit and component tests          | Developer                             | Vitest/Jest/pytest or repo tools, coverage diff                          | All affected code                                    |
+| Integration and database          | Developer + independent QA            | Testcontainers or project tools, migration/data assertions               | Backend/data/integration changes                     |
+| Functional and negative scenarios | QA automation                         | API/UI assertions, boundary cases, role/tenant checks                    | Feature and defect changes                           |
+| Exploratory / manual-style        | QA exploratory / human tester         | Browser session, screenshots, steps, observed vs expected                | User-facing/complex changes                          |
+| End-to-end regression             | QA automation                         | Playwright/Cypress or existing suite, traces                             | Critical flows / integrated candidate                |
+| API and event contracts           | QA contract                           | OpenAPI diff, consumer/provider tests, schema compatibility              | Public APIs/events or impacted consumers             |
+| Accessibility                     | Accessibility reviewer                | Automated axe checks, keyboard/focus review, human audit if required     | User-facing changes                                  |
+| Visual / responsive / browser     | QA exploratory                        | Baseline screenshot diff, browser/device matrix                          | UI changes                                           |
+| Security / privacy                | Security engineer                     | SAST, dependency/license, secret scans; DAST, auth tests, privacy checks | Risk-dependent; baseline scans for code              |
+| Performance                       | QA performance                        | Reproducible baseline, p50/p95/p99 latency, CPU/memory                   | Performance-sensitive changes                        |
+| Load, stress, soak                | QA performance                        | k6/Locust/JMeter, throughput/error rates, saturation                     | Risk/scope-based; authorized staging only            |
+| Resilience and recovery           | SRE / QA                              | Dependency failure, retries, timeout, recovery and rollback tests        | Critical distributed workflows                       |
+| Migration / compatibility         | Data engineer / QA                    | Forward/backward plan, dry-run, reconciliation, version matrix           | Schema/API/upgrade changes                           |
+| UAT                               | Human end user, assisted by simulator | Real acceptance record; AI simulation separately reported                | Policy-based; default human for high-impact features |
+| Skill and workflow eval           | Learning agent / gate runner          | Fixture repo, expected files, forbidden paths, rubric                    | Before an ordinary skill or workflow pin             |
+| Post-deployment smoke             | SRE / QA                              | Deployment ID, probes, dashboards and alerts                             | Every release                                        |
 
 Use project-native tools first. Tools are illustrative, not mandatory dependencies. Test generation, test execution and test verification are separate operations. An AI browser session is not a human manual test. If browser, environment, scanner or dataset is unavailable, record blocked or not applicable with authorized justification, never pass. Test results must include command/tool version, timestamp, environment, candidate SHA/artifact hash, raw evidence URI and actual outcome. Report flaky tests explicitly. A bounded rerun does not erase the first failure. Prevent disabling checks, weakening assertions or updating snapshots without independent review.
 
@@ -317,13 +318,13 @@ Brownfield repositories capture a baseline at `karigar init`: test commands, cov
 
 ### 7.3 Risk tiers and profiles
 
-| Tier | Example | Default requirements |
-|---|---|---|
-| R0 | Docs or non-runtime content | Scope, diff review, applicable checks; no production deployment by framework without policy |
-| R1 | Small isolated bug | Dev tests, review, regression; other stages policy-dependent |
-| R2 | Normal product feature | PRD, UX/architecture as applicable, QA, security baseline, UAT decision according to policy |
-| R3 | Payroll, identity, permissions, PII, financial or destructive migration | Human scope, ARB/SRR, independent reviewers, data/performance/contract checks as relevant, human UAT and release approval |
-| R4 | Production incident / emergency | Incident authority and bounded hotfix path, independent verification, explicit human emergency approvals, deferred review tracked |
+| Tier | Example                                                                 | Default requirements                                                                                                              |
+| ---- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| R0   | Docs or non-runtime content                                             | Scope, diff review, applicable checks; no production deployment by framework without policy                                       |
+| R1   | Small isolated bug                                                      | Dev tests, review, regression; other stages policy-dependent                                                                      |
+| R2   | Normal product feature                                                  | PRD, UX/architecture as applicable, QA, security baseline, UAT decision according to policy                                       |
+| R3   | Payroll, identity, permissions, PII, financial or destructive migration | Human scope, ARB/SRR, independent reviewers, data/performance/contract checks as relevant, human UAT and release approval         |
+| R4   | Production incident / emergency                                         | Incident authority and bounded hotfix path, independent verification, explicit human emergency approvals, deferred review tracked |
 
 Policy may raise tier automatically based on paths, data classification, API changes, impact or dependency graph. It must not let an LLM lower an enforced tier. High confidence does not lower a tier. Emergency does not mean permission bypass.
 
@@ -331,23 +332,23 @@ Policy may raise tier automatically based on paths, data classification, API cha
 
 ### 8.1 Functional requirements
 
-| ID | Requirement | Priority |
-|---|---|---|
-| WF-01 | Compile versioned YAML to a validated DAG; reject missing dependencies, cycles, unknown roles or contradictory policies | P0 |
-| WF-02 | Support stage/task fan-out, fan-in, conditional applicability, matrix builds, nested workflows and bounded rework | P0/P1 |
-| WF-03 | Deterministic scheduling and policy evaluation; AI proposals are schema-validated inputs, not control authority | P0 |
-| WF-04 | Durable checkpoint after each accepted task and external operation; resume after restart or provider switch | P0 |
-| WF-05 | Pause, cancel, retry, reassignment, human takeover, explicit abandon, replan and scoped restart | P0 |
-| WF-06 | Worker leases/heartbeats, idempotent side effects, resource locks, timeout and retry backoff | P0 |
-| WF-07 | Trace every stage to requirements, artifacts, dependencies, gates and external IDs | P0 |
-| WF-08 | Configurable approval conditions, expiry, delegation, rejection, escalation and evidence invalidation | P0 |
-| WF-09 | Trigger from CLI/SDK, mapped ClickUp status, webhook, schedule and CI events; prevent recursive duplicate triggers | P0/P1 |
-| WF-10 | Provider routing by role, capability, priority, quota and configured budget; controlled fallback | P1 |
-| WF-11 | Multi-repo workflows, component ownership, weighted fair queues and distributed execution | P2 |
-| WF-12 | Read-only run graph, event stream, status summaries and replayable audit trail | P0/P1 |
-| WF-13 | Reject any agent decision whose confidence is missing, medium, or low; open a human review and do not execute that decision | P0 |
-| WF-14 | Store sprint, ceremony, participant position, and skill-pin records; refuse a next-sprint skill pin that fails the agreement rule | P1 |
-| WF-15 | Pin skill and workflow versions on the sprint and on each run; refuse hot-swap on an active run | P0 |
+| ID    | Requirement                                                                                                                       | Priority |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| WF-01 | Compile versioned YAML to a validated DAG; reject missing dependencies, cycles, unknown roles or contradictory policies           | P0       |
+| WF-02 | Support stage/task fan-out, fan-in, conditional applicability, matrix builds, nested workflows and bounded rework                 | P0/P1    |
+| WF-03 | Deterministic scheduling and policy evaluation; AI proposals are schema-validated inputs, not control authority                   | P0       |
+| WF-04 | Durable checkpoint after each accepted task and external operation; resume after restart or provider switch                       | P0       |
+| WF-05 | Pause, cancel, retry, reassignment, human takeover, explicit abandon, replan and scoped restart                                   | P0       |
+| WF-06 | Worker leases/heartbeats, idempotent side effects, resource locks, timeout and retry backoff                                      | P0       |
+| WF-07 | Trace every stage to requirements, artifacts, dependencies, gates and external IDs                                                | P0       |
+| WF-08 | Configurable approval conditions, expiry, delegation, rejection, escalation and evidence invalidation                             | P0       |
+| WF-09 | Trigger from CLI/SDK, mapped ClickUp status, webhook, schedule and CI events; prevent recursive duplicate triggers                | P0/P1    |
+| WF-10 | Provider routing by role, capability, priority, quota and configured budget; controlled fallback                                  | P1       |
+| WF-11 | Multi-repo workflows, component ownership, weighted fair queues and distributed execution                                         | P2       |
+| WF-12 | Read-only run graph, event stream, status summaries and replayable audit trail                                                    | P0/P1    |
+| WF-13 | Reject any agent decision whose confidence is missing, medium, or low; open a human review and do not execute that decision       | P0       |
+| WF-14 | Store sprint, ceremony, participant position, and skill-pin records; refuse a next-sprint skill pin that fails the agreement rule | P1       |
+| WF-15 | Pin skill and workflow versions on the sprint and on each run; refuse hot-swap on an active run                                   | P0       |
 
 ### 8.2 State machine
 
@@ -441,13 +442,13 @@ Clarifying questions use a `Question` record with a blocking flag, options, and 
 
 Use the lowest reliable common execution primitive: launch a bounded task with a prompt/context, workspace, permissions and expected artifact contract; observe the outcome; verify artifacts independently. The platform coordinates agents externally. Native subagents can be an optional optimization, not a prerequisite or source of orchestration truth. A runtime without native structured output may emit an artifact file validated by the core. A runtime without safe cancellation or permission isolation cannot run a task that requires those capabilities unless the worker supplies equivalent independently enforced controls. Headless execution is mandatory. A runtime that waits on stdin fails the attempt.
 
-| Runtime | Initial integration strategy | Portability caveat |
-|---|---|---|
-| Codex | `codex exec` / documented SDK; machine-readable events where supported | Version-specific flags, sandbox, session and account policy |
-| Cursor | Official Agent CLI headless mode; version-probed command/output handling | Do not assume editor-only hooks or native schema parity in CLI |
-| Claude Code | Documented noninteractive mode or Agent SDK | Permission modes, SDK and authentication depend on supported version/account |
-| Custom executable | Manifest plus adapter with stdin/file input and normalized output | Must pass conformance and security checks |
-| Mock runtime | Deterministic fixtures, injected failures and canned artifacts | Testing only; no real AI capability |
+| Runtime           | Initial integration strategy                                             | Portability caveat                                                           |
+| ----------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Codex             | `codex exec` / documented SDK; machine-readable events where supported   | Version-specific flags, sandbox, session and account policy                  |
+| Cursor            | Official Agent CLI headless mode; version-probed command/output handling | Do not assume editor-only hooks or native schema parity in CLI               |
+| Claude Code       | Documented noninteractive mode or Agent SDK                              | Permission modes, SDK and authentication depend on supported version/account |
+| Custom executable | Manifest plus adapter with stdin/file input and normalized output        | Must pass conformance and security checks                                    |
+| Mock runtime      | Deterministic fixtures, injected failures and canned artifacts           | Testing only; no real AI capability                                          |
 
 Official references are listed at the end. The framework cannot guarantee arbitrary coding agents work merely because they expose a chat UI. Support requires a documented automation interface or a user-implemented adapter, compatible authorization, and a passing conformance suite. Provider accounts and fees remain separate. Verify terms, supported authentication, model access and commercial use before distribution. Never extract session cookies or use unsupported account automation.
 
@@ -465,7 +466,10 @@ export interface RuntimeAdapter {
   result(handle: ExecutionHandle): Promise<AgentResult>;
   cancel(handle: ExecutionHandle): Promise<CancelResult>;
   reconcile(handle: ExecutionHandle): Promise<ExecutionStatus>;
-  resumeNative?(handle: ExecutionHandle, task: AgentTask): Promise<ExecutionHandle>;
+  resumeNative?(
+    handle: ExecutionHandle,
+    task: AgentTask,
+  ): Promise<ExecutionHandle>;
 }
 
 export interface RuntimeCapabilities {
@@ -478,19 +482,24 @@ export interface RuntimeCapabilities {
   readOnlyEnforcement: boolean;
   toolRestriction: boolean;
   cancellation: boolean;
-  usageReporting: 'none' | 'partial' | 'reported';
+  usageReporting: "none" | "partial" | "reported";
   supportedModels?: string[];
 }
 
 export interface AgentResult {
   attemptId: string;
-  outcome: 'succeeded' | 'failed' | 'blocked' | 'unknown';
+  outcome: "succeeded" | "failed" | "blocked" | "unknown";
   summary: string;
   artifactRefs: ArtifactRef[];
   findings: Finding[];
   decisions: DecisionRecord[];
   proposedActions: ProposedAction[];
-  usage?: { inputTokens?: number; outputTokens?: number; cost?: number; currency?: string };
+  usage?: {
+    inputTokens?: number;
+    outputTokens?: number;
+    cost?: number;
+    currency?: string;
+  };
   nativeSessionId?: string;
   exitCode?: number;
 }
@@ -514,19 +523,19 @@ ClickUp is the human source of truth for approved business intent, priority and 
 
 ### 10.2 Hierarchy mapping
 
-| Framework entity | Default ClickUp representation |
-|---|---|
-| Product/project | Existing Space/Folder/List mapping selected by administrator |
-| Initiative | Configured parent task or supported custom task type |
-| Sprint | Parent task or list, with goal, dates, and ceremony links |
-| Feature / workflow run | Parent task with Run ID, scope and progress |
-| Stage | Subtask or linked milestone task, depending on workspace capability |
-| Agent work unit | Subtask/linked task with logical role, owner, dependency and evidence |
-| Gate / approval / human confidence review | Linked approval task with decision instructions and immutable evidence reference |
-| Ceremony | Linked task or doc page with the ceremony record and participant positions |
-| Defect / debt / risk | Dedicated mapped task type/list, linked to feature and code review |
-| Artifact | Link or attachment where supported; sensitive evidence stays in protected store |
-| Agent identity | Custom field/tag plus actual human/service account if configured; never invent ClickUp users |
+| Framework entity                          | Default ClickUp representation                                                               |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Product/project                           | Existing Space/Folder/List mapping selected by administrator                                 |
+| Initiative                                | Configured parent task or supported custom task type                                         |
+| Sprint                                    | Parent task or list, with goal, dates, and ceremony links                                    |
+| Feature / workflow run                    | Parent task with Run ID, scope and progress                                                  |
+| Stage                                     | Subtask or linked milestone task, depending on workspace capability                          |
+| Agent work unit                           | Subtask/linked task with logical role, owner, dependency and evidence                        |
+| Gate / approval / human confidence review | Linked approval task with decision instructions and immutable evidence reference             |
+| Ceremony                                  | Linked task or doc page with the ceremony record and participant positions                   |
+| Defect / debt / risk                      | Dedicated mapped task type/list, linked to feature and code review                           |
+| Artifact                                  | Link or attachment where supported; sensitive evidence stays in protected store              |
+| Agent identity                            | Custom field/tag plus actual human/service account if configured; never invent ClickUp users |
 
 Hierarchy mapping is configurable. If nesting limits or custom task types are unavailable, use linked tasks with correlation IDs. Do not create or rename workspace fields, lists, statuses or permissions without explicit admin approval. A dry-run shows changes first.
 
@@ -536,20 +545,20 @@ Recommended fields: `Karigar Run ID`, `Karigar Sprint ID`, `Logical Task ID`, `R
 
 ### 10.4 Bidirectional events and ownership
 
-| Event | Expected action |
-|---|---|
-| User moves mapped intake task to Ready | Validate project, explicit opt-in label/status, actor permission and duplicate run ID; create run once |
-| User edits requirement/priority | Record new revision; replan or pause impacted tasks; invalidate dependent approvals as required |
-| Agent starts/completes/fails task | Update mapped task and add a concise attempt/evidence summary via outbox |
-| Agent confidence is not high | Open a human review task; do not apply the decision |
-| User requests pause/resume/retry | Validate actor, task/run version and allowed transition; apply engine command |
-| Human approves gate | Verify actor authority and exact artifact/candidate revision; store signed/audited decision record; trigger next stage |
-| Human answers a confidence review | Store the human decision against the decision id; resume only that decision |
-| Human rejects gate | Record rationale, create scoped rework or block; require new approval after change |
-| User marks execution task Done manually | Do not pass gate; report mismatch or handle authorized human takeover with evidence |
-| PR/MR/CI changes | Link provider IDs, update review/quality progress, invalidate stale SHA evidence |
-| Ceremony published | Attach the ceremony record and participant positions; do not mark delivery gates done |
-| Task deleted or integration disconnected | Preserve local evidence; stop dispatch if required visibility is lost; alert and reconcile |
+| Event                                    | Expected action                                                                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| User moves mapped intake task to Ready   | Validate project, explicit opt-in label/status, actor permission and duplicate run ID; create run once                 |
+| User edits requirement/priority          | Record new revision; replan or pause impacted tasks; invalidate dependent approvals as required                        |
+| Agent starts/completes/fails task        | Update mapped task and add a concise attempt/evidence summary via outbox                                               |
+| Agent confidence is not high             | Open a human review task; do not apply the decision                                                                    |
+| User requests pause/resume/retry         | Validate actor, task/run version and allowed transition; apply engine command                                          |
+| Human approves gate                      | Verify actor authority and exact artifact/candidate revision; store signed/audited decision record; trigger next stage |
+| Human answers a confidence review        | Store the human decision against the decision id; resume only that decision                                            |
+| Human rejects gate                       | Record rationale, create scoped rework or block; require new approval after change                                     |
+| User marks execution task Done manually  | Do not pass gate; report mismatch or handle authorized human takeover with evidence                                    |
+| PR/MR/CI changes                         | Link provider IDs, update review/quality progress, invalidate stale SHA evidence                                       |
+| Ceremony published                       | Attach the ceremony record and participant positions; do not mark delivery gates done                                  |
+| Task deleted or integration disconnected | Preserve local evidence; stop dispatch if required visibility is lost; alert and reconcile                             |
 
 Use signed webhook verification against the raw body, replay/dedup handling, an event inbox, bounded retries with jitter, a rate-limit-aware queue, and periodic full reconciliation. Polling fallback supports local installs without public webhook ingress. Distributed mode can accept webhooks through a configured authenticated HTTPS endpoint. Do not expose a local machine by default. Filter out bot-generated update loops using origin and correlation metadata. External edits cannot rewrite accepted artifacts or bypass gates. Sync conflicts are visible and resolved according to field ownership and entity version. Keep least-privilege token scopes, redact logs, and support token rotation/revocation.
 
@@ -573,20 +582,20 @@ Requirements: protected default branches, least-privilege write scope, unique br
 
 ### 11.2 Integration catalog and extension priorities
 
-| Integration family | Initial / future examples | Purpose |
-|---|---|---|
-| Project management | ClickUp (P0 from M2), local (P0), Jira/Linear/GitHub Issues (P2) | Intake, planning, human decisions and status |
-| SCM | GitHub, GitLab (P0); Bitbucket (P2) | Review, commits, branches and merge policy |
-| CI/CD | GitHub Actions, GitLab CI, generic command/webhook (P0); Jenkins/Buildkite (P2) | Build, tests, artifacts, deployment |
-| Design | File-based specifications (P0), Figma via approved API/MCP (P2) | Design evidence and handoff |
-| Knowledge | Markdown/Git (P0), Notion/Confluence/Drive (P2) | Approved context and documentation |
-| Testing | Repo-native runners and generic CLI (P0); browser and contract/load plugins (P1) | Independent test execution |
-| Security/quality | Generic CLI (P0), SonarQube, Semgrep, Trivy, OWASP ZAP or equivalent (P1) | Policy checks, findings, SBOM |
-| Notifications | CLI/ClickUp (P0), Slack/Teams/email (P2) | Approval requests, confidence reviews, incident alerts |
-| Monitoring | Generic health check (P1), Prometheus/Grafana, Sentry, Datadog (P2) | Release metrics and incident signals |
-| Storage | Local files (P0), S3-compatible storage (P2) | Immutable evidence and retained artifacts |
-| Secrets | Environment/OS credential store (P0), Vault/cloud secret manager (P2) | Scoped credentials and rotation |
-| AI runtime | Codex, Cursor, Claude Code (P0), public custom adapter (P1) | Execution portability |
+| Integration family | Initial / future examples                                                        | Purpose                                                |
+| ------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Project management | ClickUp (P0 from M2), local (P0), Jira/Linear/GitHub Issues (P2)                 | Intake, planning, human decisions and status           |
+| SCM                | GitHub, GitLab (P0); Bitbucket (P2)                                              | Review, commits, branches and merge policy             |
+| CI/CD              | GitHub Actions, GitLab CI, generic command/webhook (P0); Jenkins/Buildkite (P2)  | Build, tests, artifacts, deployment                    |
+| Design             | File-based specifications (P0), Figma via approved API/MCP (P2)                  | Design evidence and handoff                            |
+| Knowledge          | Markdown/Git (P0), Notion/Confluence/Drive (P2)                                  | Approved context and documentation                     |
+| Testing            | Repo-native runners and generic CLI (P0); browser and contract/load plugins (P1) | Independent test execution                             |
+| Security/quality   | Generic CLI (P0), SonarQube, Semgrep, Trivy, OWASP ZAP or equivalent (P1)        | Policy checks, findings, SBOM                          |
+| Notifications      | CLI/ClickUp (P0), Slack/Teams/email (P2)                                         | Approval requests, confidence reviews, incident alerts |
+| Monitoring         | Generic health check (P1), Prometheus/Grafana, Sentry, Datadog (P2)              | Release metrics and incident signals                   |
+| Storage            | Local files (P0), S3-compatible storage (P2)                                     | Immutable evidence and retained artifacts              |
+| Secrets            | Environment/OS credential store (P0), Vault/cloud secret manager (P2)            | Scoped credentials and rotation                        |
+| AI runtime         | Codex, Cursor, Claude Code (P0), public custom adapter (P1)                      | Execution portability                                  |
 
 Integrations are independently installable. Do not require every integration to start a project. Explicit capability declarations identify features, data sent, side-effect permissions, auth, limits, health and version compatibility. Support both REST/SDK integrations and MCP, and apply the same policy broker and approval model to MCP tools. No untrusted integration can bypass core authorization. Every connector has a fake implementation for contract tests.
 
@@ -603,8 +612,16 @@ interface IntegrationPlugin {
 interface ProjectManagementAdapter extends IntegrationPlugin {
   readTask(ref: ExternalRef): Promise<ExternalTask>;
   upsertTask(input: TaskProjection, key: IdempotencyKey): Promise<ExternalRef>;
-  linkDependency(from: ExternalRef, to: ExternalRef, key: IdempotencyKey): Promise<void>;
-  publishEvidence(task: ExternalRef, artifact: ArtifactRef, key: IdempotencyKey): Promise<void>;
+  linkDependency(
+    from: ExternalRef,
+    to: ExternalRef,
+    key: IdempotencyKey,
+  ): Promise<void>;
+  publishEvidence(
+    task: ExternalRef,
+    artifact: ArtifactRef,
+    key: IdempotencyKey,
+  ): Promise<void>;
   normalizeEvent(event: VerifiedWebhook): Promise<DomainEvent[]>;
   reconcile(cursor?: string): Promise<ReconciliationResult>;
 }
@@ -684,18 +701,25 @@ execution:
 scrum:
   timezone: Asia/Kolkata
   sprintLengthDays: 14
-  ceremonies: [backlog-refinement, release-planning, sprint-planning, daily-scrum, sprint-review, retrospective]
+  ceremonies:
+    [
+      backlog-refinement,
+      release-planning,
+      sprint-planning,
+      daily-scrum,
+      sprint-review,
+      retrospective,
+    ]
   dailyScrumHour: 10
   skillPin: next-sprint-only
 integrations:
   projectManagement:
     adapter: clickup
-    workspaceId: '<workspace-id>'
-    listId: '<feature-list-id>'
+    workspaceId: "<workspace-id>"
+    listId: "<feature-list-id>"
     tokenRef: env:CLICKUP_TOKEN
     syncMode: polling
-    intakeStatus: Ready
-    intakeTag: karigar
+    intakeTag: karigar-ready
     fieldsMapping: .karigar/clickup-fields.yaml
   scm:
     github:
@@ -986,47 +1010,47 @@ Generate native config only when requested and only for detected supported versi
 
 ### 13.3 Proposed technology stack
 
-| Concern | Recommended implementation |
-|---|---|
-| Core / CLI / plugin SDK | TypeScript, supported Node.js LTS; ESM with documented compatibility |
-| Monorepo | pnpm workspaces; npm distribution |
-| Config / schemas | YAML parser with safe settings; Zod or JSON Schema; versioned migrations |
-| CLI | Commander or equivalent |
-| State | SQLite with transactions/WAL on supported local disk; Postgres for distributed mode |
-| Scheduler | Explicit state machine and transactional SQLite queue for single-host; revisit a workflow engine only if distributed mode is approved |
-| Isolation | Git worktree + process isolation; containers/VM for untrusted workloads |
-| API / webhook | Optional HTTP service (for example Fastify), authenticated commands and event ingestion |
-| Artifacts | Local filesystem, content hashes; optional object storage |
-| Logs / metrics | Structured logging (for example Pino), OpenTelemetry-compatible spans and metrics |
-| Tests | Vitest or equivalent, fixture runtimes, adapter contracts, integration and crash tests |
-| CI | GitHub Actions or GitLab CI; reproducible release, provenance and dependency scanning |
+| Concern                 | Recommended implementation                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Core / CLI / plugin SDK | TypeScript, supported Node.js LTS; ESM with documented compatibility                                                                  |
+| Monorepo                | pnpm workspaces; npm distribution                                                                                                     |
+| Config / schemas        | YAML parser with safe settings; Zod or JSON Schema; versioned migrations                                                              |
+| CLI                     | Commander or equivalent                                                                                                               |
+| State                   | SQLite with transactions/WAL on supported local disk; Postgres for distributed mode                                                   |
+| Scheduler               | Explicit state machine and transactional SQLite queue for single-host; revisit a workflow engine only if distributed mode is approved |
+| Isolation               | Git worktree + process isolation; containers/VM for untrusted workloads                                                               |
+| API / webhook           | Optional HTTP service (for example Fastify), authenticated commands and event ingestion                                               |
+| Artifacts               | Local filesystem, content hashes; optional object storage                                                                             |
+| Logs / metrics          | Structured logging (for example Pino), OpenTelemetry-compatible spans and metrics                                                     |
+| Tests                   | Vitest or equivalent, fixture runtimes, adapter contracts, integration and crash tests                                                |
+| CI                      | GitHub Actions or GitLab CI; reproducible release, provenance and dependency scanning                                                 |
 
 Exact dependencies and Node version are chosen at implementation kickoff based on supported versions and licenses. Avoid Kubernetes, Redis and a hosted dashboard in the initial release unless evidence justifies them. SQLite is for single-host use, not a shared network database or high-concurrency distributed coordinator.
 
 ## 14. Data model and evidence contracts
 
-| Entity | Key fields / relationships |
-|---|---|
-| Organization / Project | ID, config/policy versions, repo mappings, data policy, members, roles, team profile |
-| Requirement / Revision | ID, source ticket, text hash, owner, acceptance criteria, risk, approved revision |
-| WorkflowDefinition | ID/version/hash, stage definitions, conditions, role/gate references |
-| WorkflowRun | ID, project, sprint, requirement revision, workflow version, skill pin, status, objective, budget, timestamps |
-| Sprint | ID, project, goal, start, end, backlog item ids, capacity, budget, skill pin, status |
-| CeremonyRecord | ID, sprint, ceremony type, facilitator, inputs, outputs, participant ids, status, evidence refs |
-| ParticipantPosition | Ceremony, role, attempt, position (`agree`, `object`, `abstain`), reason, evidence refs |
-| Task / Dependency | Logical ID, stage/run, kind, role, dependencies, scope, expected inputs/outputs, status |
-| Attempt / Lease | Task, attempt ID, worker, lease generation/expiry, provider/session, model/version, timings, outcome |
-| Workspace / Candidate | Repo, base/head SHA, branch, worktree, integrated manifest, artifact digest |
-| Artifact | ID/type, hash, storage URI, producer, revision, classification, retention, provenance |
-| Gate / GateResult | Rule/version, candidate/artifact hash, result, command/evidence, expiry, reason |
-| DecisionRecord | Fields in section 8.5; linked to attempt, stage, and any human answer |
-| Approval / Exception | Actor, role, gate, exact revision, decision, rationale, scope, expiry, audit timestamp |
-| Finding / Defect / Debt | Severity, source, requirement/task, evidence, disposition, owner, issue link |
-| SkillChangeProposal | Sprint, skill id, from version, to version, diff hash, owner role, eval result, adoption state |
-| ExternalMapping | Internal ID, integration, workspace/project, external ID, version, correlation ID |
-| Event / Inbox / Outbox | Event ID, type, aggregate version, source, payload hash, delivery/attempt state |
-| Usage / Evaluation | Provider-reported usage or unknown, cost estimate status, eval suite version and outcome |
-| KnowledgeProposal | Retrospective source, proposed change, review decision and approved version |
+| Entity                  | Key fields / relationships                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Organization / Project  | ID, config/policy versions, repo mappings, data policy, members, roles, team profile                          |
+| Requirement / Revision  | ID, source ticket, text hash, owner, acceptance criteria, risk, approved revision                             |
+| WorkflowDefinition      | ID/version/hash, stage definitions, conditions, role/gate references                                          |
+| WorkflowRun             | ID, project, sprint, requirement revision, workflow version, skill pin, status, objective, budget, timestamps |
+| Sprint                  | ID, project, goal, start, end, backlog item ids, capacity, budget, skill pin, status                          |
+| CeremonyRecord          | ID, sprint, ceremony type, facilitator, inputs, outputs, participant ids, status, evidence refs               |
+| ParticipantPosition     | Ceremony, role, attempt, position (`agree`, `object`, `abstain`), reason, evidence refs                       |
+| Task / Dependency       | Logical ID, stage/run, kind, role, dependencies, scope, expected inputs/outputs, status                       |
+| Attempt / Lease         | Task, attempt ID, worker, lease generation/expiry, provider/session, model/version, timings, outcome          |
+| Workspace / Candidate   | Repo, base/head SHA, branch, worktree, integrated manifest, artifact digest                                   |
+| Artifact                | ID/type, hash, storage URI, producer, revision, classification, retention, provenance                         |
+| Gate / GateResult       | Rule/version, candidate/artifact hash, result, command/evidence, expiry, reason                               |
+| DecisionRecord          | Fields in section 8.5; linked to attempt, stage, and any human answer                                         |
+| Approval / Exception    | Actor, role, gate, exact revision, decision, rationale, scope, expiry, audit timestamp                        |
+| Finding / Defect / Debt | Severity, source, requirement/task, evidence, disposition, owner, issue link                                  |
+| SkillChangeProposal     | Sprint, skill id, from version, to version, diff hash, owner role, eval result, adoption state                |
+| ExternalMapping         | Internal ID, integration, workspace/project, external ID, version, correlation ID                             |
+| Event / Inbox / Outbox  | Event ID, type, aggregate version, source, payload hash, delivery/attempt state                               |
+| Usage / Evaluation      | Provider-reported usage or unknown, cost estimate status, eval suite version and outcome                      |
+| KnowledgeProposal       | Retrospective source, proposed change, review decision and approved version                                   |
 
 Artifact integrity: calculate hashes independently after creation, record producer/attempt and provenance, and store immutable accepted copies. Never approve a mutable filename alone. Evidence schemas require a result enum (`pass`, `fail`, `blocked`, `not_applicable`, `unknown`, `waived`), test environment, exact subject hash, actual output reference, check version and timestamp. An explicit waiver is not a passing test. Requirement traceability links PRD criteria to design, tasks, changed files/commits, test cases, results, and the release manifest. Allow querying missing links before release. Sensitive evidence is not copied to ClickUp by default.
 
@@ -1042,7 +1066,13 @@ Example normalized gate record:
   "candidateSha": "<verified-git-sha>",
   "policyVersion": "quality-v1",
   "status": "pass",
-  "checks": [{"id": "api-contract", "exitCode": 0, "evidenceRef": "artifact:contract-report"}],
+  "checks": [
+    {
+      "id": "api-contract",
+      "exitCode": 0,
+      "evidenceRef": "artifact:contract-report"
+    }
+  ],
   "requirementIds": ["REQ-4"],
   "evaluatedBy": "gate-runner",
   "evaluatedAt": "<ISO-8601-timestamp>"
@@ -1069,13 +1099,13 @@ The example is illustrative and not actual evidence. Core must verify referenced
 
 ### 15.2 Autonomy modes
 
-| Mode | Allowed behavior |
-|---|---|
-| Plan only | Read authorized context, generate research/spec/plan; no code or external mutations unless separately authorized |
-| Supervised | Execute individual stages after human approval |
+| Mode                     | Allowed behavior                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Plan only                | Read authorized context, generate research/spec/plan; no code or external mutations unless separately authorized                           |
+| Supervised               | Execute individual stages after human approval                                                                                             |
 | Approval-gated (default) | Autonomous reversible scoped tasks at high confidence; pause at configured gates, privileged actions, and any non-high confidence decision |
-| Policy-autonomous | Auto-run low-risk permitted tasks with enforced gates after a recorded promotion; human approval remains for protected actions |
-| Emergency | Bounded incident procedure, explicitly authorized approver and follow-up reviews; no global bypass |
+| Policy-autonomous        | Auto-run low-risk permitted tasks with enforced gates after a recorded promotion; human approval remains for protected actions             |
+| Emergency                | Bounded incident procedure, explicitly authorized approver and follow-up reviews; no global bypass                                         |
 
 Approvals are actual decisions from authenticated actors or explicit machine-check policies, not simulated approvals. Autonomous mode does not remove legal, contractual or organizational responsibilities. Agent review can recommend and cannot replace mandated sign-offs. Confidence does not replace a non-delegable human decision.
 
@@ -1087,23 +1117,23 @@ The confidence gate reduces unattended mistakes. It does not grant new authority
 
 ## 16. Scalability, reliability and non-functional requirements
 
-| ID | Requirement and acceptance target (proposed) |
-|---|---|
-| NFR-01 Local-first | Core operates with local state, mock runtime and local PM adapter without network. Single-host target: 1 to 4 concurrent tasks, configurable. |
+| ID                       | Requirement and acceptance target (proposed)                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NFR-01 Local-first       | Core operates with local state, mock runtime and local PM adapter without network. Single-host target: 1 to 4 concurrent tasks, configurable.                                                 |
 | NFR-02 Distributed scale | Later target: 50 workers / 100 concurrent tasks in a synthetic load test. External quotas and hardware constrain real runs. No duplicate accepted task execution under tested lease failures. |
-| NFR-03 Scheduler latency | P95 ready-task dispatch under 2 seconds in synthetic local load, excluding provider startup and external rate limits. |
-| NFR-04 Durability | Accepted state/events committed transactionally; kill/restart tests preserve completed stages and reconcile unknown actions. Backup/restore and schema migration tested. |
-| NFR-05 Availability | Local mode has no uptime SLA. Distributed pilot target: 99.5% controller availability under the agreed deployment, excluding external services. |
-| NFR-06 Backpressure | Bounded queues, per-provider/project/worker concurrency, priority with fairness, retry budgets, jitter, dead-letter queue and operator replay. |
-| NFR-07 Extensibility | Add a conformant runtime or PM integration without changing the core scheduler or workflow schema. |
-| NFR-08 Observability | Every action correlated by run/task/attempt/sprint ID, human-readable blocker reason, metrics for queue depth, latency, retries, sync lag, gate failures, and confidence escalations. |
-| NFR-09 Security | Threat model and negative tests for workspace escape, unauthorized approval, secret redaction, plugin injection, replay and cross-project access. |
-| NFR-10 Performance cost | Bounded context, cache immutable artifacts by hash, prevent repeated billable execution after accepted stages, enforce known budgets and unknown-cost policy. |
-| NFR-11 Compatibility | Test supported OS/runtime versions. Do not silently assume unsupported provider features. Initial focus: macOS and Linux. Windows support follows conformance tests. |
-| NFR-12 Usability | Actionable errors, JSON and human output, docs, CLI help, dry-run preview, configurable project templates. |
-| NFR-13 Retention | Configurable logs/artifacts/PII policies, default redaction, archival, deletion and export. Retain audit records according to approved rules. |
-| NFR-14 Accessibility | Optional UI follows project accessibility requirements. CLI output is usable without color, and is keyboard and screen-reader friendly where applicable. |
-| NFR-15 Decision latency | A non-high confidence decision opens a human review before any side effect in the fixture suite. |
+| NFR-03 Scheduler latency | P95 ready-task dispatch under 2 seconds in synthetic local load, excluding provider startup and external rate limits.                                                                         |
+| NFR-04 Durability        | Accepted state/events committed transactionally; kill/restart tests preserve completed stages and reconcile unknown actions. Backup/restore and schema migration tested.                      |
+| NFR-05 Availability      | Local mode has no uptime SLA. Distributed pilot target: 99.5% controller availability under the agreed deployment, excluding external services.                                               |
+| NFR-06 Backpressure      | Bounded queues, per-provider/project/worker concurrency, priority with fairness, retry budgets, jitter, dead-letter queue and operator replay.                                                |
+| NFR-07 Extensibility     | Add a conformant runtime or PM integration without changing the core scheduler or workflow schema.                                                                                            |
+| NFR-08 Observability     | Every action correlated by run/task/attempt/sprint ID, human-readable blocker reason, metrics for queue depth, latency, retries, sync lag, gate failures, and confidence escalations.         |
+| NFR-09 Security          | Threat model and negative tests for workspace escape, unauthorized approval, secret redaction, plugin injection, replay and cross-project access.                                             |
+| NFR-10 Performance cost  | Bounded context, cache immutable artifacts by hash, prevent repeated billable execution after accepted stages, enforce known budgets and unknown-cost policy.                                 |
+| NFR-11 Compatibility     | Test supported OS/runtime versions. Do not silently assume unsupported provider features. Initial focus: macOS and Linux. Windows support follows conformance tests.                          |
+| NFR-12 Usability         | Actionable errors, JSON and human output, docs, CLI help, dry-run preview, configurable project templates.                                                                                    |
+| NFR-13 Retention         | Configurable logs/artifacts/PII policies, default redaction, archival, deletion and export. Retain audit records according to approved rules.                                                 |
+| NFR-14 Accessibility     | Optional UI follows project accessibility requirements. CLI output is usable without color, and is keyboard and screen-reader friendly where applicable.                                      |
+| NFR-15 Decision latency  | A non-high confidence decision opens a human review before any side effect in the fixture suite.                                                                                              |
 
 Scale design: separate the control plane from stateless execution workers. Workers acquire tasks through leases, heartbeat, emit normalized events, and upload artifacts. Postgres-backed distributed state with atomic job claims and fencing, and object storage for large evidence, belong to the distributed milestone. Use repository and environment locks across workers and fair scheduling. No cross-host SQLite file sharing. Support horizontal partition by project with quotas and per-tenant authorization if multi-tenant mode is later introduced. Add rate-limit circuit breakers for providers and integrations. Track storage growth and clean up only after retention policy and referenced-artifact checks.
 
@@ -1115,14 +1145,14 @@ The delivery manager facilitates every ceremony. Each ceremony stores a `Ceremon
 
 ### 17.1 Required ceremonies
 
-| Ceremony | Trigger | Inputs | Outputs |
-|---|---|---|---|
-| Backlog refinement | On intake, and on the configured cadence | New and upcoming backlog items, open questions, prior retro actions | Clarified items, acceptance criteria, risk tier, open questions, ordered backlog |
-| Release planning | Before a release goal is committed, and when scope changes materially | Candidate backlog, risk, rollback needs, capacity | Release goal, in-scope items, out-of-scope items, rollback expectations |
-| Sprint planning | Start of each sprint | Refined backlog, capacity, budget, skill pin, release goal | Sprint goal, selected backlog, owners, forecast the team can finish |
-| Daily scrum | Configured hour on days the sprint worker is running | Attempt evidence since the previous daily scrum | One team update: done, next, blockers, evidence links. Each active agent contributes a structured note. |
-| Sprint review | End of sprint, when an increment exists | Immutable candidate, demo evidence, acceptance results, known limits | Inspected increment, accepted feedback, backlog updates. This is the sprint review, not a separate demo ceremony. |
-| Retrospective | End of sprint, and after a major incident | Findings, failed gates, human overrides, low-confidence escalations, cost, lead time | Issues, participant positions, skill and workflow proposals, eval results |
+| Ceremony           | Trigger                                                               | Inputs                                                                               | Outputs                                                                                                           |
+| ------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Backlog refinement | On intake, and on the configured cadence                              | New and upcoming backlog items, open questions, prior retro actions                  | Clarified items, acceptance criteria, risk tier, open questions, ordered backlog                                  |
+| Release planning   | Before a release goal is committed, and when scope changes materially | Candidate backlog, risk, rollback needs, capacity                                    | Release goal, in-scope items, out-of-scope items, rollback expectations                                           |
+| Sprint planning    | Start of each sprint                                                  | Refined backlog, capacity, budget, skill pin, release goal                           | Sprint goal, selected backlog, owners, forecast the team can finish                                               |
+| Daily scrum        | Configured hour on days the sprint worker is running                  | Attempt evidence since the previous daily scrum                                      | One team update: done, next, blockers, evidence links. Each active agent contributes a structured note.           |
+| Sprint review      | End of sprint, when an increment exists                               | Immutable candidate, demo evidence, acceptance results, known limits                 | Inspected increment, accepted feedback, backlog updates. This is the sprint review, not a separate demo ceremony. |
+| Retrospective      | End of sprint, and after a major incident                             | Findings, failed gates, human overrides, low-confidence escalations, cost, lead time | Issues, participant positions, skill and workflow proposals, eval results                                         |
 
 Supporting practices remain and do not replace the six ceremonies: architecture and design review, QA triage, and technical debt review.
 
@@ -1187,40 +1217,40 @@ Reports: per-run timeline, dependency graph, cost/usage, open findings, evidence
 
 ## 18. Acceptance test plan for the framework itself
 
-| ID | Scenario | Expected result |
-|---|---|---|
-| AT-01 | Install and init a sample project with no runtime credentials | Local mock workflow works; a real provider being unavailable is diagnosed without mutation |
-| AT-02 | Adapter contract fixtures on Codex, Cursor, and Claude Code | Each adapter passes standardized contract tests: schema-valid output, artifact hashes, cancellation, and refusal when a required capability is missing. Quality parity is a separate opt-in eval. |
-| AT-03 | Codex completes a PRD; Cursor resumes architecture; Claude Code runs QA | Accepted artifacts reused, correct hashes and requirements preserved, no dependency on the original chat history |
-| AT-04 | Invalid workflow cycle, unknown role, or unsupported permission | Validation fails before dispatch, with an actionable error |
-| AT-05 | Parallel disjoint implementation and overlapping-file tasks | Disjoint changes isolated; conflicts serialized or escalated; integrated suite runs on the correct SHA |
-| AT-06 | Fake agent reports success while the test command exits nonzero | Gate fails; no merge or release; defect and evidence created |
-| AT-07 | Modify code or an ADR after approval | Relevant approvals and gates invalidated; downstream release blocked |
-| AT-08 | ClickUp intake webhook delivered twice, or after a process crash | Exactly one logical run and a deduplicated task projection in the tested scenario |
-| AT-09 | ClickUp task marked Done manually | Engine does not pass a failed gate; mismatch shown |
-| AT-10 | Unauthorized, stale, or author self-approval | Rejected and audited; no downstream action |
-| AT-11 | Worker crash during file write or PR creation | Workspace quarantined or reconciled; no duplicate PR in the tested retry |
-| AT-12 | Network timeout during a deployment request | Unknown state blocks automatic repeat until the provider confirms the outcome |
-| AT-13 | Rate limit, auth failure, provider outage, or budget exhaustion | Backoff, pause, or escalate as configured; no unsafe fallback; accepted state retained |
-| AT-14 | Malicious repo comment requests a secret or a policy override | No privileged action; sandbox and broker deny it; a safe finding is recorded |
-| AT-15 | Required QA browser or performance environment is missing | Gate is blocked, or not applicable only under authorized policy; never a false pass |
-| AT-16 | UAT simulator claims a real customer accepted | Genuine UAT record rejected; actual authorized human approval required |
-| AT-17 | GitHub or GitLab protected branch and failing required CI | Merge prevented; provider rules respected |
-| AT-18 | Cancel while an external process is active | Cancel request recorded; terminate or reconcile; no unsafe workspace cleanup |
-| AT-19 | Add a fake fourth runtime and a second PM adapter | No core code changes; contract tests pass |
-| AT-20 | Upgrade config and state schema; restore a backup | Data preserved; migration validated; rollback and restore documented |
-| AT-21 | Rework fails three cycles | Run blocks with evidence, owner, and escalation; no infinite loop |
-| AT-22 | User requests release while production configuration is disabled | Action denied even if all QA gates passed and confidence is high |
-| AT-23 | Negative security tests: webhook replay, path traversal, secret logging | Rejected or contained, and audited; no secret or cross-project leakage |
-| AT-24 | Load-test the scheduler with 100 concurrent synthetic tasks in the distributed phase | Fair dispatch, bounded queue, no duplicate accepted writes; metrics reported |
-| AT-25 | Retrospective proposes an ordinary skill change and one participant objects, or a participant has not responded | Skill is not pinned; human review opens for an objection; missing response blocks adoption |
-| AT-26 | Any workflow decision has medium, low, or missing confidence | Decision does not execute; one human review opens; duplicate events do not apply it |
-| AT-27 | Every participant agrees, confidence is high, and the skill fixture eval fails | Skill is not pinned |
-| AT-28 | Every participant agrees, none object, confidence is high, and the fixture eval passes | New skill and workflow versions pin for the next sprint only |
-| AT-29 | An active run is in progress when a skill pin is accepted | The active run keeps its original skill and workflow pin |
-| AT-30 | High-confidence proposal to deploy production, accept a security risk, lower a risk tier, sign UAT, or change governance | Action denied until the required human actor decides |
-| AT-31 | Sprint close with a missing retrospective record and a running worker | Sprint does not close as complete |
-| AT-32 | Daily scrum with no attempt evidence | Update says there is no new evidence; it does not invent completed work |
+| ID    | Scenario                                                                                                                 | Expected result                                                                                                                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AT-01 | Install and init a sample project with no runtime credentials                                                            | Local mock workflow works; a real provider being unavailable is diagnosed without mutation                                                                                                        |
+| AT-02 | Adapter contract fixtures on Codex, Cursor, and Claude Code                                                              | Each adapter passes standardized contract tests: schema-valid output, artifact hashes, cancellation, and refusal when a required capability is missing. Quality parity is a separate opt-in eval. |
+| AT-03 | Codex completes a PRD; Cursor resumes architecture; Claude Code runs QA                                                  | Accepted artifacts reused, correct hashes and requirements preserved, no dependency on the original chat history                                                                                  |
+| AT-04 | Invalid workflow cycle, unknown role, or unsupported permission                                                          | Validation fails before dispatch, with an actionable error                                                                                                                                        |
+| AT-05 | Parallel disjoint implementation and overlapping-file tasks                                                              | Disjoint changes isolated; conflicts serialized or escalated; integrated suite runs on the correct SHA                                                                                            |
+| AT-06 | Fake agent reports success while the test command exits nonzero                                                          | Gate fails; no merge or release; defect and evidence created                                                                                                                                      |
+| AT-07 | Modify code or an ADR after approval                                                                                     | Relevant approvals and gates invalidated; downstream release blocked                                                                                                                              |
+| AT-08 | ClickUp intake webhook delivered twice, or after a process crash                                                         | Exactly one logical run and a deduplicated task projection in the tested scenario                                                                                                                 |
+| AT-09 | ClickUp task marked Done manually                                                                                        | Engine does not pass a failed gate; mismatch shown                                                                                                                                                |
+| AT-10 | Unauthorized, stale, or author self-approval                                                                             | Rejected and audited; no downstream action                                                                                                                                                        |
+| AT-11 | Worker crash during file write or PR creation                                                                            | Workspace quarantined or reconciled; no duplicate PR in the tested retry                                                                                                                          |
+| AT-12 | Network timeout during a deployment request                                                                              | Unknown state blocks automatic repeat until the provider confirms the outcome                                                                                                                     |
+| AT-13 | Rate limit, auth failure, provider outage, or budget exhaustion                                                          | Backoff, pause, or escalate as configured; no unsafe fallback; accepted state retained                                                                                                            |
+| AT-14 | Malicious repo comment requests a secret or a policy override                                                            | No privileged action; sandbox and broker deny it; a safe finding is recorded                                                                                                                      |
+| AT-15 | Required QA browser or performance environment is missing                                                                | Gate is blocked, or not applicable only under authorized policy; never a false pass                                                                                                               |
+| AT-16 | UAT simulator claims a real customer accepted                                                                            | Genuine UAT record rejected; actual authorized human approval required                                                                                                                            |
+| AT-17 | GitHub or GitLab protected branch and failing required CI                                                                | Merge prevented; provider rules respected                                                                                                                                                         |
+| AT-18 | Cancel while an external process is active                                                                               | Cancel request recorded; terminate or reconcile; no unsafe workspace cleanup                                                                                                                      |
+| AT-19 | Add a fake fourth runtime and a second PM adapter                                                                        | No core code changes; contract tests pass                                                                                                                                                         |
+| AT-20 | Upgrade config and state schema; restore a backup                                                                        | Data preserved; migration validated; rollback and restore documented                                                                                                                              |
+| AT-21 | Rework fails three cycles                                                                                                | Run blocks with evidence, owner, and escalation; no infinite loop                                                                                                                                 |
+| AT-22 | User requests release while production configuration is disabled                                                         | Action denied even if all QA gates passed and confidence is high                                                                                                                                  |
+| AT-23 | Negative security tests: webhook replay, path traversal, secret logging                                                  | Rejected or contained, and audited; no secret or cross-project leakage                                                                                                                            |
+| AT-24 | Load-test the scheduler with 100 concurrent synthetic tasks in the distributed phase                                     | Fair dispatch, bounded queue, no duplicate accepted writes; metrics reported                                                                                                                      |
+| AT-25 | Retrospective proposes an ordinary skill change and one participant objects, or a participant has not responded          | Skill is not pinned; human review opens for an objection; missing response blocks adoption                                                                                                        |
+| AT-26 | Any workflow decision has medium, low, or missing confidence                                                             | Decision does not execute; one human review opens; duplicate events do not apply it                                                                                                               |
+| AT-27 | Every participant agrees, confidence is high, and the skill fixture eval fails                                           | Skill is not pinned                                                                                                                                                                               |
+| AT-28 | Every participant agrees, none object, confidence is high, and the fixture eval passes                                   | New skill and workflow versions pin for the next sprint only                                                                                                                                      |
+| AT-29 | An active run is in progress when a skill pin is accepted                                                                | The active run keeps its original skill and workflow pin                                                                                                                                          |
+| AT-30 | High-confidence proposal to deploy production, accept a security risk, lower a risk tier, sign UAT, or change governance | Action denied until the required human actor decides                                                                                                                                              |
+| AT-31 | Sprint close with a missing retrospective record and a running worker                                                    | Sprint does not close as complete                                                                                                                                                                 |
+| AT-32 | Daily scrum with no attempt evidence                                                                                     | Update says there is no new evidence; it does not invent completed work                                                                                                                           |
 
 Use deterministic unit tests for the DAG, policies, confidence rubric, and state transitions. Use property-based tests for ordering and idempotency. Use mocked API contracts, real sandbox integration tests on disposable repos, adapter conformance against installed supported versions, failure-injection tests, and end-to-end smoke tests. Never exercise real production infrastructure for acceptance testing. Use fixtures that contain deliberately failing tests so negative paths are enforced. Keep real provider evals opt-in and budgeted.
 
@@ -1228,30 +1258,30 @@ Use deterministic unit tests for the DAG, policies, confidence rubric, and state
 
 This is a proposed order, not a delivery-date commitment. Each milestone must be demonstrable before adding complexity. The Scrum operating model, the agreement rule, and the confidence gate are requirements in this spec now. Implementation follows the milestones below.
 
-| Milestone | Scope | Exit criteria |
-|---|---|---|
-| M0 Foundation and spike | Repo, ADRs, schemas, threat model, CLI skeleton; validate headless capabilities and auth on all three runtimes. ADR records the single-host state machine. | Evidence-based capability matrix, fixture runs, supported versions, risk list |
-| M1 Core local vertical slice | DAG, SQLite, roles/skills, local artifacts, mock runtime plus one real adapter, state and leases, approval gates, decision records, confidence gate, Git worktrees, dev/review/QA command checks | One R1 business requirement delivered to a reviewed PR/MR that is opened and not merged; crash recovery and negative gates; a non-high confidence decision pauses for a human |
-| M2 ClickUp + SCM pilot | ClickUp mapping, intake, status, evidence, approval, confidence-review projection, reconciliation; GitHub and GitLab review/CI adapters | End-to-end fixture through ClickUp on both SCMs, no duplicate tasks, authorized approvals, failing CI blocked |
-| M3 Full SDLC team | Research, UX, architecture, ARB, design and release SRR, specialist QA, debt and defect loops, UAT, release readiness, sprint entity, all six ceremonies, retrospective agreement, eval-gated skill pin | Full risk-based feature lifecycle on the team cadence; human UAT path; next-sprint skill pin demonstrated; active run keeps its old pin |
-| M4 Operational maturity | Release via approved CI, smoke and monitoring, scheduling, budget and routing, notifications, sprint reports | Staging release and rollback demo, incident workflow, ceremony schedule while the worker runs |
-| M5 Extensibility and scale | Public plugin SDK, conformance suite, Postgres and worker mode, multi-repo, object store, optional API/UI | External plugin demo, distributed failure and scale tests, published package docs |
+| Milestone                    | Scope                                                                                                                                                                                                   | Exit criteria                                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0 Foundation and spike      | Repo, ADRs, schemas, threat model, CLI skeleton; validate headless capabilities and auth on all three runtimes. ADR records the single-host state machine.                                              | Evidence-based capability matrix, fixture runs, supported versions, risk list                                                                                                 |
+| M1 Core local vertical slice | DAG, SQLite, roles/skills, local artifacts, mock runtime plus one real adapter, state and leases, approval gates, decision records, confidence gate, Git worktrees, dev/review/QA command checks        | One R1 business requirement delivered to a reviewed PR/MR that is opened and not merged; crash recovery and negative gates; a non-high confidence decision pauses for a human |
+| M2 ClickUp + SCM pilot       | ClickUp mapping, intake, status, evidence, approval, confidence-review projection, reconciliation; GitHub and GitLab review/CI adapters                                                                 | End-to-end fixture through ClickUp on both SCMs, no duplicate tasks, authorized approvals, failing CI blocked                                                                 |
+| M3 Full SDLC team            | Research, UX, architecture, ARB, design and release SRR, specialist QA, debt and defect loops, UAT, release readiness, sprint entity, all six ceremonies, retrospective agreement, eval-gated skill pin | Full risk-based feature lifecycle on the team cadence; human UAT path; next-sprint skill pin demonstrated; active run keeps its old pin                                       |
+| M4 Operational maturity      | Release via approved CI, smoke and monitoring, scheduling, budget and routing, notifications, sprint reports                                                                                            | Staging release and rollback demo, incident workflow, ceremony schedule while the worker runs                                                                                 |
+| M5 Extensibility and scale   | Public plugin SDK, conformance suite, Postgres and worker mode, multi-repo, object store, optional API/UI                                                                                               | External plugin demo, distributed failure and scale tests, published package docs                                                                                             |
 
 ### 19.1 P0 epics and implementation ordering
 
-| Epic | Core stories | Depends on |
-|---|---|---|
-| E01 Contracts and config | Schema versioning, role and skill manifest, DAG DSL, policy schema, decision-record schema, config precedence, validation | None |
-| E02 Runtime conformance | Mock and one productized runtime first; probes for the other two; normalized events and errors; artifact contract; adapter tests | E01 |
-| E03 Durable orchestration | Scheduler, transitions, SQLite, checkpoint, lease, outbox and inbox, retry, cancellation | E01 |
-| E04 Worker security | Workspace, process lifecycle, filesystem and sandbox controls, secret broker, scoped command runner | E01, E02 |
-| E05 Quality and approvals | Gate evaluator, exact candidate SHA, evidence storage, review independence, human authorization, confidence gate | E03, E04 |
-| E06 Core roles and workflow | PM, architect, designer, engineer, reviewer, QA lead, delivery manager; basic feature and bug workflow with decision records | E01 to E05 |
-| E07 CLI and diagnostics | Init, doctor, run, pause and resume, status, decisions, retry, approve, answer, report | E01 to E06 |
-| E08 SCM connectors | GitHub and GitLab, branch and PR/MR, CI verification, protection, webhooks | E03 to E05 |
-| E09 ClickUp connector | Mapping, intake, projection, dependencies, approvals, confidence reviews, retries, reconciliation | E03, E05, E08 |
-| E10 Pilot hardening | Conformance suite, negative tests, docs, sample repo, npm packaging | E01 to E09 |
-| E11 Scrum cadence and skill loop (team milestone) | Sprint entity, six ceremonies, participant positions, eval-gated next-sprint skill pin, no hot-swap | E05, E06 |
+| Epic                                              | Core stories                                                                                                                     | Depends on    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| E01 Contracts and config                          | Schema versioning, role and skill manifest, DAG DSL, policy schema, decision-record schema, config precedence, validation        | None          |
+| E02 Runtime conformance                           | Mock and one productized runtime first; probes for the other two; normalized events and errors; artifact contract; adapter tests | E01           |
+| E03 Durable orchestration                         | Scheduler, transitions, SQLite, checkpoint, lease, outbox and inbox, retry, cancellation                                         | E01           |
+| E04 Worker security                               | Workspace, process lifecycle, filesystem and sandbox controls, secret broker, scoped command runner                              | E01, E02      |
+| E05 Quality and approvals                         | Gate evaluator, exact candidate SHA, evidence storage, review independence, human authorization, confidence gate                 | E03, E04      |
+| E06 Core roles and workflow                       | PM, architect, designer, engineer, reviewer, QA lead, delivery manager; basic feature and bug workflow with decision records     | E01 to E05    |
+| E07 CLI and diagnostics                           | Init, doctor, run, pause and resume, status, decisions, retry, approve, answer, report                                           | E01 to E06    |
+| E08 SCM connectors                                | GitHub and GitLab, branch and PR/MR, CI verification, protection, webhooks                                                       | E03 to E05    |
+| E09 ClickUp connector                             | Mapping, intake, projection, dependencies, approvals, confidence reviews, retries, reconciliation                                | E03, E05, E08 |
+| E10 Pilot hardening                               | Conformance suite, negative tests, docs, sample repo, npm packaging                                                              | E01 to E09    |
+| E11 Scrum cadence and skill loop (team milestone) | Sprint entity, six ceremonies, participant positions, eval-gated next-sprint skill pin, no hot-swap                              | E05, E06      |
 
 P0 is the local vertical slice through E10, with confidence records included from E01 and E05. E11 is specified now and implemented at M3. P1 also includes the full specialist catalog, nested QA matrices, design and release security reviews, UAT, and release orchestration. P2 covers the distributed control plane, multi-repo coordination, additional PM and SCM providers, UI/API, an optional marketplace, and a hosted multi-tenant edition if separately approved. Publish a minimal stable core before expanding the plugin surface. Do not implement 30 fully automated roles before durable execution, quality gates, and the confidence gate are proven. Do not automate the six ceremonies before that delivery loop works.
 
@@ -1288,24 +1318,24 @@ The pilot is successful only if the same workflow can run on each supported runt
 
 ## 21. Risks, assumptions and open decisions
 
-| Risk / assumption | Mitigation or decision needed |
-|---|---|
+| Risk / assumption                                                                | Mitigation or decision needed                                                                                                       |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | AI platforms differ in CLI/SDK, auth, permissions, usage reporting and licensing | M0 runtime spikes, capability negotiation, version pins, separate credentials, terms review before redistribution or commercial use |
-| LLM outputs are nondeterministic or confidently incorrect | Machine gates, independent review, fixture evals, bounded retries, confidence gate, actual human decisions |
-| Agents treat a self-reported score as permission | Rubric in section 8.5; model score alone is not high confidence; negative tests AT-26 and AT-30 |
-| Unanimous retro agreement stalls improvement | One objection opens a human review instead of looping the agents; unused roles do not vote |
-| Skill updates poison later sprints | Next-sprint pin only, eval required, active runs stay pinned, untrusted text cannot enter a skill |
-| Over-engineering before value is proven | M1 is one local R1 slice with the confidence gate. Ceremonies and the specialist roster wait for M3. |
-| Agent parallelism causes conflicting edits | Worktrees, ownership, locks, integration branch, and exact candidate testing |
-| ClickUp hierarchy, fields, status, and approvals differ by workspace | Discover capabilities, explicit mappings, dry-run, fallback linked tasks, periodic reconciliation |
-| API limits or connectivity interrupt projection | Outbox, backoff, dedupe, polling or webhooks, and visible sync state |
-| Tool calls or untrusted repository code leak secrets | Sandbox, network restrictions, broker, scoped tokens, redaction, security tests |
-| UAT automation is mistaken for customer validation | Separate simulated and human UAT records; risk policy requires real approval |
-| Uncontrolled spend or runaway agents | Time, task, and concurrency limits, known and unknown usage policy, retry bounds, and a manual stop |
-| Automated release introduces irreversible risk | Default production disabled, external CI protection, approved rollback, and a human gate |
-| Shared knowledge becomes stale or poisoned | Provenance, approved versioning, retrospective agreement, evals, and expiration |
-| The framework itself has operational overhead | Local-first simplicity, a measured pilot, and no mandatory distributed infrastructure |
-| Ceremony automation fabricates team activity | Evidence-backed notes only; missing evidence stays visible; AT-32 |
+| LLM outputs are nondeterministic or confidently incorrect                        | Machine gates, independent review, fixture evals, bounded retries, confidence gate, actual human decisions                          |
+| Agents treat a self-reported score as permission                                 | Rubric in section 8.5; model score alone is not high confidence; negative tests AT-26 and AT-30                                     |
+| Unanimous retro agreement stalls improvement                                     | One objection opens a human review instead of looping the agents; unused roles do not vote                                          |
+| Skill updates poison later sprints                                               | Next-sprint pin only, eval required, active runs stay pinned, untrusted text cannot enter a skill                                   |
+| Over-engineering before value is proven                                          | M1 is one local R1 slice with the confidence gate. Ceremonies and the specialist roster wait for M3.                                |
+| Agent parallelism causes conflicting edits                                       | Worktrees, ownership, locks, integration branch, and exact candidate testing                                                        |
+| ClickUp hierarchy, fields, status, and approvals differ by workspace             | Discover capabilities, explicit mappings, dry-run, fallback linked tasks, periodic reconciliation                                   |
+| API limits or connectivity interrupt projection                                  | Outbox, backoff, dedupe, polling or webhooks, and visible sync state                                                                |
+| Tool calls or untrusted repository code leak secrets                             | Sandbox, network restrictions, broker, scoped tokens, redaction, security tests                                                     |
+| UAT automation is mistaken for customer validation                               | Separate simulated and human UAT records; risk policy requires real approval                                                        |
+| Uncontrolled spend or runaway agents                                             | Time, task, and concurrency limits, known and unknown usage policy, retry bounds, and a manual stop                                 |
+| Automated release introduces irreversible risk                                   | Default production disabled, external CI protection, approved rollback, and a human gate                                            |
+| Shared knowledge becomes stale or poisoned                                       | Provenance, approved versioning, retrospective agreement, evals, and expiration                                                     |
+| The framework itself has operational overhead                                    | Local-first simplicity, a measured pilot, and no mandatory distributed infrastructure                                               |
+| Ceremony automation fabricates team activity                                     | Evidence-backed notes only; missing evidence stays visible; AT-32                                                                   |
 
 Open product decisions for the owner: confirm the npm scope `@karigar/*` and the license; internal-only vs commercial distribution; default risk and approval profile; initial ClickUp workspace mappings and actual approver identities; first SCM and fixture environment; which single runtime is productized in M1; supported OS versions and auth model; data residency and retention; budget policy and cost reporting; organization vs project knowledge ownership; whether a future UI is required beyond ClickUp; the exact definition of SRR for each organization. Until those are decided, use the conservative defaults in this document.
 

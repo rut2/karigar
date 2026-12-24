@@ -108,6 +108,25 @@ it("starts develop once for a ready task and holds the queue on the next poll", 
   expect(first.stdout).not.toContain(token);
   expect(JSON.parse(second.stdout).perform).toEqual([]);
   expect(develops).toBe(1);
+  expect(
+    JSON.parse(
+      readFileSync(
+        path.join(directory, ".karigar-local", "intake-board.json"),
+        "utf8",
+      ),
+    ),
+  ).toEqual({
+    tag: "karigar",
+    cards: [
+      {
+        id: "t1",
+        name: "Ship the preview",
+        url: "https://app.clickup.com/t/t1",
+        column: "doing",
+        detail: "Run develop.",
+      },
+    ],
+  });
 });
 
 it("does not write the requirement or the watch file on a dry run", async () => {
@@ -131,6 +150,9 @@ it("does not write the requirement or the watch file on a dry run", async () => 
   );
   expect(
     existsSync(path.join(directory, ".karigar-local", "clickup-watch.json")),
+  ).toBe(false);
+  expect(
+    existsSync(path.join(directory, ".karigar-local", "intake-board.json")),
   ).toBe(false);
   expect(result.stdout).not.toContain(token);
 });

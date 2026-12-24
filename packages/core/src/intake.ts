@@ -10,6 +10,31 @@ export type DevelopView = {
   status: "idle" | "running" | "waiting_human" | "blocked" | "completed";
   runId?: string;
   pullRequestUrl?: string;
+  completed?: string[];
+  stageId?: string | null;
+};
+
+export type ArchivedIntake = {
+  taskId: string;
+  completed?: string[];
+  stageId?: string | null;
+  runId?: string;
+  pullRequestUrl?: string;
+};
+
+export type IntakeBoardColumn = "backlog" | "doing" | "waiting" | "done";
+
+export type IntakeBoardCard = {
+  id: string;
+  name: string;
+  url: string;
+  column: IntakeBoardColumn;
+  detail: string;
+};
+
+export type IntakeBoard = {
+  tag: string;
+  cards: IntakeBoardCard[];
 };
 
 export type IntakeEffect =
@@ -24,11 +49,12 @@ export function emptyIntakeWatch(): IntakeWatchState {
 
 function gaps(
   task: IntakeTask,
-  intakeStatus: string,
+  intakeStatus: string | undefined,
   intakeTag: string,
 ): string[] {
   const found: string[] = [];
-  if (task.status !== intakeStatus) found.push("status");
+  if (intakeStatus !== undefined && task.status !== intakeStatus)
+    found.push("status");
   if (!task.tags.includes(intakeTag)) found.push("tag");
   if (task.description.trim() === "") found.push("description");
   return found;
@@ -36,7 +62,7 @@ function gaps(
 
 function disposition(
   task: IntakeTask,
-  intakeStatus: string,
+  intakeStatus: string | undefined,
   intakeTag: string,
 ): "ignore" | "start" | "wait" {
   if (task.status.toLowerCase() === "closed") return "ignore";
@@ -73,7 +99,7 @@ export function planIntakeTick(input: {
   state: IntakeWatchState;
   tasks: IntakeTask[];
   develop: DevelopView;
-  intakeStatus: string;
+  intakeStatus?: string;
   intakeTag: string;
 }): { state: IntakeWatchState; effects: IntakeEffect[] } {
   const state = copyState(input.state);
@@ -156,4 +182,96 @@ export function planIntakeTick(input: {
     );
   }
   return { state, effects };
+}
+
+const BOARD_ORDER: Record<IntakeBoardColumn, number> = {
+  backlog: 0,
+  doing: 1,
+  waiting: 2,
+  done: 3,
+};
+
+function stageSentence(run: {
+  completed?: string[];
+  stageId?: string | null;
+  runId?: string;
+  pullRequestUrl?: string;
+}): string {
+  const parts: string[] = [];
+  if (run.completed && run.completed.length > 0)
+    parts.push(`${run.completed.join(", ")}.`);
+  if (run.stageId) parts.push(`Now ${run.stageId}.`);
+  if (run.runId) parts.push(`Run ${run.runId}.`);
+  if (run.pullRequestUrl) parts.push(run.pullRequestUrl);
+  return parts.join(" ");
+}
+
+function boardColumn(
+  taskId: string,
+  activeTaskId: string | null,
+  archived: boolean,
+  status: DevelopView["status"],
+): IntakeBoardColumn {
+  if (archived) return "done";
+  if (taskId === activeTaskId) {
+    if (status === "waiting_human" || status === "blocked") return "waiting";
+    if (status === "completed") return "done";
+    if (status === "running") return "doing";
+  }
+  return "backlog";
+}
+
+export function planIntakeBoard(input: {
+  tag: string;
+  intakeStatus?: string;
+  tasks: IntakeTask[];
+  activeTaskId: string | null;
+  develop: DevelopView;
+  archived: ArchivedIntake[];
+}): IntakeBoard {
+  const archivedById = new Map(
+    input.archived.map((item) => [item.taskId, item]),
+  );
+  const seen = new Set<string>();
+  const cards: IntakeBoardCard[] = [];
+  for (const task of input.tasks) {
+    const archived = archivedById.get(task.id);
+    const open = task.status.toLowerCase() !== "closed";
+    const tagged = task.tags.includes(input.tag);
+    if (!archived && (!open || (task.id !== input.activeTaskId && !tagged)))
+      continue;
+    seen.add(task.id);
+    const column = boardColumn(
+      task.id,
+      input.activeTaskId,
+      Boolean(archived),
+      input.develop.status,
+    );
+    cards.push({
+      id: task.id,
+      name: task.name,
+      url: task.url,
+      column,
+      detail:
+        column === "backlog"
+          ? gaps(task, input.intakeStatus, input.tag).join(" ")
+          : stageSentence(archived ?? input.develop),
+    });
+  }
+  for (const item of input.archived) {
+    if (seen.has(item.taskId)) continue;
+    cards.push({
+      id: item.taskId,
+      name: item.taskId,
+      url: `https://app.clickup.com/t/${item.taskId}`,
+      column: "done",
+      detail: stageSentence(item),
+    });
+  }
+  cards.sort(
+    (left, right) =>
+      BOARD_ORDER[left.column] - BOARD_ORDER[right.column] ||
+      left.id.localeCompare(right.id),
+  );
+  return { tag: input.tag, cards };
 }

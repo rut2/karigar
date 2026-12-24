@@ -176,6 +176,21 @@ function harness(answers: string[], patch: Partial<SessionIO> = {}) {
 
 const setupYes = ["2", "2", "1"];
 
+it("opens the board once the pack exists", () => {
+  const box = harness(["stop"]);
+  let calls = 0;
+  const result = box.run({
+    packPresent: () => true,
+    openBoard: () => {
+      calls += 1;
+      return "The board is open at http://127.0.0.1:4317.";
+    },
+  });
+  expect(calls).toBe(1);
+  expect(result.stdout).toContain("The board is open at http://127.0.0.1:4317.");
+  expect(result.stdout).toContain("What should we build?");
+});
+
 it("[HOST-CLI-SESSION-NOTTY] prints one sentence and does not prompt", () => {
   const box = harness([]);
   const result = box.run({ tty: false });
@@ -401,7 +416,16 @@ function answersOf(answers: string[]) {
 
 it("keeps an empty non-tty invocation from writing", () => {
   const directory = workspace();
-  const result = run([], directory, { tty: false, probes: hostProbes });
+  let opened = 0;
+  const result = run([], directory, {
+    tty: false,
+    probes: hostProbes,
+    openBoard: () => {
+      opened += 1;
+      return "The board is open at http://127.0.0.1:4317.";
+    },
+  });
+  expect(opened).toBe(0);
   expect(result.exitCode).toBe(1);
   expect(result.stdout).toBe("Run karigar in a terminal.");
   expect(existsSync(path.join(directory, ".karigar"))).toBe(false);

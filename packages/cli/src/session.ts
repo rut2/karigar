@@ -14,6 +14,7 @@ export type SessionIO = {
   readTickets(): { ok: true; tickets: Ticket[] } | { ok: false };
   saveHandles(handles: { clickup: string; github: string }): void;
   startRoster?(requirement: string): { exitCode: number; stdout: string };
+  openBoard?(): string;
 };
 
 export type RunView = {
@@ -245,6 +246,11 @@ export function runSession(io: SessionIO, app: SessionApp): { exitCode: number; 
     const check = io.validatePack();
     say(check.sentence);
     if (!check.ok) return finish(1);
+  }
+
+  if (io.openBoard) {
+    const sentence = io.openBoard();
+    if (sentence) say(sentence);
   }
 
   const existing = app.active();

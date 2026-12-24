@@ -21,6 +21,17 @@ await esbuild.build({
 });
 chmodSync(path.join(out, "main.js"), 0o755);
 
+await esbuild.build({
+  entryPoints: [path.resolve(root, "../server/src/main.ts")],
+  outfile: path.join(out, "server.js"),
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node24",
+  legalComments: "none",
+});
+cpSync(path.resolve(root, "../web/public"), path.join(out, "public"), { recursive: true });
+
 const fixtures = path.resolve(root, "../../tests/fixtures");
 for (const name of [
   "FX-R1-FAILING-TEST",
@@ -30,6 +41,15 @@ for (const name of [
 ]) {
   cpSync(path.join(fixtures, name), path.join(out, "fixtures", name), { recursive: true });
 }
+
+mkdirSync(path.join(out, "workflows"), { recursive: true });
+cpSync(
+  path.resolve(root, "../workflows/feature.json"),
+  path.join(out, "workflows", "feature.json"),
+);
+cpSync(path.resolve(root, "../team-default/skills"), path.join(out, "skills"), {
+  recursive: true,
+});
 
 cpSync(path.resolve(root, "../../LICENSE"), path.join(out, "LICENSE"));
 cpSync(path.resolve(root, "../../README.md"), path.join(out, "README.md"));
@@ -47,7 +67,16 @@ writeFileSync(
         url: "git+https://github.com/rut2/karigar.git",
       },
       bin: { karigar: "./main.js" },
-      files: ["main.js", "fixtures", "LICENSE", "README.md"],
+      files: [
+        "main.js",
+        "fixtures",
+        "workflows",
+        "skills",
+        "server.js",
+        "public",
+        "LICENSE",
+        "README.md",
+      ],
       engines: { node: ">=24" },
     },
     null,

@@ -124,6 +124,14 @@ function sprintFrom(application: ReturnType<typeof applicationFor>): SprintState
     activePin: view.activePin,
     nextPin: view.nextPin,
     pending: view.pending,
+    backlog: view.backlog,
+    budget: view.budget,
+    roleBudgets: view.roleBudgets,
+    mission: view.mission,
+    wakeMinutes: view.wakeMinutes,
+    wakeRole: view.wakeRole,
+    wakeWindow: view.wakeWindow,
+    lastWake: view.lastWake,
   };
 }
 
@@ -219,6 +227,8 @@ function blankSprint(): SprintState {
     activePin: "pin-sprint-0",
     nextPin: "",
     pending: [],
+    backlog: [],
+    roleBudgets: [],
   };
 }
 

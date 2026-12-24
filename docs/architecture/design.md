@@ -98,8 +98,8 @@ M1 wires mock plus one real runtime. The other runtime packages exist as boundar
 
 | Package | When | Responsibility |
 |---|---|---|
-| `@karigar/server` | Web host milestone | HTTP and SSE over the application service. Session auth, idempotency keys, webhook ingress. |
-| `@karigar/web` | After the server | Static client of that API. |
+| `@karigar/server` | Local board | HTTP and SSE over the application service. Binds to 127.0.0.1. The actor is the OS user who started the process. |
+| `@karigar/web` | Local board | Static client of that API. The server reads the built files. It does not import this package. |
 | `@karigar/storage-postgres` | Distributed milestone (M5) | Same state-store port. |
 | `@karigar/artifact-s3` | Distributed milestone (M5) | Same artifact-store port. |
 
@@ -145,9 +145,14 @@ The worker is a composition of these ports, not a second domain. Local mode runs
 | `pause` / `resume` / `cancel` | Engine transitions. Cancel reconciles external processes before cleanup. |
 | `retry` | New attempt after reconciliation. Reuses accepted artifact hashes. |
 | `approve` / `reject` | Human gate decision bound to an artifact hash and an authenticated actor. |
-| `answer` | Human answer to a `waiting_human` decision. |
+| `answer` | Human answer to a `waiting_human` decision. The decision id is the engine key. Optional text is stored on the run and does not pass a gate. |
 | `ceremony` | Record a ceremony, participant positions, and any skill proposal. |
 | `pinSkills` | Apply an ordinary skill pin for the next sprint when agreement, confidence, and eval pass. |
+| `queueRequirement` | Append one requirement to the sprint backlog. It does not start a run. A stored sprint with no list reads as an empty list. |
+| `setBudget` | Write only `currency`, `maxKnownCost`, and `unknownCostPolicy: pause-before-new-task`. An optional `roleId` stores that role's limit. It cannot change `allowProductionDeployment` or the confidence rule. |
+| `setWake` | Store a local wake interval in whole minutes, minimum 1. An optional `roleId` limits the tick to that role's queue. The server loop calls `wakeTick`. A tick never answers a human wait. |
+| `setMission` | Store one mission sentence on the sprint. It does not start a run. |
+| `assignRequirement` | Set the role on one queued requirement. An unknown role is refused. It does not add a role. |
 
 `approve`, `reject`, `answer`, and `pinSkills` require an actor. Local mode uses the OS user plus a pinned approver list. The future server uses a session. A missing actor is an error in any shared environment.
 
@@ -159,7 +164,8 @@ The worker is a composition of these ports, not a second domain. Local mode runs
 | `graph` | Stage graph with gate and confidence results. |
 | `decisions` | Decision records, filterable by confidence. |
 | `evidence` | Gate evidence and artifact refs for a candidate hash. |
-| `sprint` | Goal, backlog, ceremony records, skill pin. |
+| `sprint` | Mission, goal, backlog, ceremony records, skill pin, budgets, and wake. |
+| `thread` | Requirement, status, decision ids, evidence hashes, and stored answers for one run. |
 | `skillsPending` | Proposals that are blocked on agreement, confidence, eval, or a human. |
 
 Queries are read-only. A query cannot change a gate or a pin.
@@ -249,7 +255,7 @@ The CLI process is the composition root. It constructs ports, calls `createKarig
 
 This composition satisfies M1: one R1 requirement, decision records, the confidence gate, command gates, an opened pull request, and crash resume.
 
-### 7.2 Web composition (later)
+### 7.2 Web composition
 
 ```mermaid
 flowchart LR
@@ -262,12 +268,14 @@ flowchart LR
   http --> broker[integration adapters]
 ```
 
+The local board ships this composition on SQLite, bound to `127.0.0.1`. The CLI spawns the server bin and does not import it. Postgres and object storage stay available as the same port shapes. They are not what the board starts.
+
 `@karigar/server` is a thin HTTP and SSE adapter:
 
 - `POST /commands/:name` maps to section 5.1. The body is the command input. The header carries the actor and the idempotency key.
 - `GET /queries/:name` maps to section 5.2.
-- `GET /events` streams the outbox for runs the actor may see.
-- Webhook routes verify signatures and append to the inbox. They do not call core directly.
+- `GET /events` sends the current run and sprint for that actor.
+- Webhook ingress stays deferred. The local board does not open a listener.
 
 `@karigar/web` renders status, the graph, decision reviews, ceremony records, and skill proposals. Forms submit commands. The browser does not compile workflows, score confidence, or pin skills. Those calls go to the server, which calls application, which calls core.
 
@@ -305,8 +313,8 @@ Human waits are cheap: the task sits in `waiting_human` or `waiting_approval` wi
 
 ## 9. Deferred on purpose
 
-- Web UI and HTTP server, until the CLI vertical slice passes.
-- Postgres, object storage, and multiple worker processes, until M5.
+- A hosted dashboard, webhook ingress, and a general workflow designer.
+- Live Postgres, live object storage, and multiple worker processes. The port doubles stay in the workspace. The local board uses SQLite.
 - Extra PM and SCM providers beyond the PRD order.
 - A general workflow engine product. M1 is an explicit state machine.
 - Publishing every runtime adapter before one real adapter passes contract tests.

@@ -9,6 +9,8 @@ import {
   type RunCommand,
 } from "@karigar/core";
 
+export type AnswerNote = { decisionId: string; text: string };
+
 export type StoredRun = {
   id: string;
   projectId: string;
@@ -17,6 +19,7 @@ export type StoredRun = {
   workflowHash: string;
   skillPin: string;
   authorAttemptId?: string;
+  answerNotes?: AnswerNote[];
 };
 
 export type StateStore = {
@@ -57,6 +60,28 @@ export type SprintProposal = {
   state: "waiting_human";
 };
 
+export type QueuedRequirement = {
+  id: string;
+  text: string;
+  startedRunId?: string;
+  roleId?: string;
+};
+
+export type ProjectBudget = {
+  currency: string;
+  maxKnownCost: number;
+  unknownCostPolicy: "pause-before-new-task";
+  lastReportedCost?: number;
+};
+
+export type RoleBudget = ProjectBudget & { roleId: string };
+
+export type WakeMark = {
+  window: number;
+  queueId: string;
+  result: "started" | "active" | "waiting" | "same-window" | "idle";
+};
+
 export type SprintState = {
   sprintId: string;
   goal: string;
@@ -64,6 +89,21 @@ export type SprintState = {
   activePin: string;
   nextPin: string;
   pending: SprintProposal[];
+  backlog: QueuedRequirement[];
+  budget?: ProjectBudget;
+  roleBudgets: RoleBudget[];
+  mission?: string;
+  wakeMinutes?: number;
+  wakeRole?: string;
+  wakeWindow?: number;
+  lastWake?: WakeMark;
+};
+
+export type WakeTickResult = {
+  ok: boolean;
+  error?: string;
+  result: "off" | WakeMark["result"];
+  runId?: string;
 };
 
 export type ApplicationDeps = {
@@ -79,6 +119,7 @@ export type ApplicationDeps = {
   sprint?: Partial<SprintState>;
   routeProfile?: ProviderProfile;
   requireIndependentReview?: boolean;
+  roles?: readonly string[];
 };
 
 export type CommandResult = { ok: boolean; error?: string; run?: StoredRun; effects: Effect[] };
@@ -93,7 +134,26 @@ function blankSprint(source?: Partial<SprintState>): SprintState {
     activePin: source?.activePin ?? "",
     nextPin: source?.nextPin ?? "",
     pending: source?.pending?.map((item) => ({ ...item })) ?? [],
+    backlog: source?.backlog?.map((item) => ({ ...item })) ?? [],
+    budget: source?.budget ? { ...source.budget } : undefined,
+    roleBudgets: source?.roleBudgets?.map((item) => ({ ...item })) ?? [],
+    mission: source?.mission,
+    wakeMinutes: source?.wakeMinutes,
+    wakeRole: source?.wakeRole,
+    wakeWindow: source?.wakeWindow,
+    lastWake: source?.lastWake ? { ...source.lastWake } : undefined,
   };
+}
+
+function upsertRoleBudget(list: RoleBudget[], next: RoleBudget): RoleBudget[] {
+  if (!list.some((item) => item.roleId === next.roleId)) return [...list, next];
+  return list.map((item) => (item.roleId === next.roleId ? { ...next, lastReportedCost: item.lastReportedCost } : item));
+}
+
+function classifyRun(status: Run["status"]): "waiting" | "active" | "done" {
+  if (status === "waiting_human" || status === "waiting_approval") return "waiting";
+  if (status === "completed" || status === "canceled" || status === "failed") return "done";
+  return "active";
 }
 
 function stampedRoute(item: Effect): ModelRoute | undefined {
@@ -119,7 +179,99 @@ export function createApplication(deps: ApplicationDeps) {
       activePin: sprintState.activePin,
       nextPin: sprintState.nextPin,
       pending: sprintState.pending.map((item) => ({ ...item })),
+      backlog: sprintState.backlog.map((item) => ({ ...item })),
+      budget: sprintState.budget ? { ...sprintState.budget } : undefined,
+      roleBudgets: sprintState.roleBudgets.map((item) => ({ ...item })),
+      mission: sprintState.mission,
+      wakeMinutes: sprintState.wakeMinutes,
+      wakeRole: sprintState.wakeRole,
+      wakeWindow: sprintState.wakeWindow,
+      lastWake: sprintState.lastWake ? { ...sprintState.lastWake } : undefined,
     };
+  }
+
+  function remember(next: SprintState): { ok: true; sprint: SprintState } | { ok: false; error: string } {
+    if (deps.dryRun) return { ok: true, sprint: next };
+    const committed = deps.store.commitSprint(next);
+    if (!committed.ok) return { ok: false, error: committed.error };
+    sprintState.backlog = next.backlog;
+    sprintState.budget = next.budget;
+    sprintState.roleBudgets = next.roleBudgets;
+    sprintState.mission = next.mission;
+    sprintState.wakeMinutes = next.wakeMinutes;
+    sprintState.wakeRole = next.wakeRole;
+    sprintState.wakeWindow = next.wakeWindow;
+    sprintState.lastWake = next.lastWake;
+    sprintState.goal = next.goal;
+    sprintState.ceremonies = next.ceremonies;
+    return { ok: true, sprint: snapshot() };
+  }
+
+  function latestRun(): StoredRun | undefined {
+    const version = deps.store.version();
+    for (let n = version; n >= 1; n -= 1) {
+      const found = deps.store.read(`run-${n}`);
+      if (found) return found;
+    }
+    return undefined;
+  }
+
+  function startRun(requirement: string): CommandResult {
+    const id = `run-${deps.store.version() + 1}`;
+    const created = fold(initialRun(), {
+      name: "create",
+      skillPin: sprintState.activePin,
+      workflowHash: "feature",
+    });
+    const stored: StoredRun = {
+      id,
+      projectId: "local",
+      run: created.run,
+      requirement,
+      workflowHash: "feature",
+      skillPin: sprintState.activePin,
+    };
+    if (deps.dryRun) return { ok: true, run: stored, effects: created.effects };
+    const committed = deps.store.commit(stored, [...created.effects]);
+    if (!committed.ok) return { ok: false, error: committed.error, effects: [] };
+    return { ok: true, run: stored, effects: created.effects };
+  }
+
+  function finishWake(mark: WakeMark): WakeTickResult {
+    if (deps.dryRun) return { ok: true, result: mark.result };
+    const saved = remember({ ...snapshot(), lastWake: mark });
+    if (!saved.ok) return { ok: false, error: saved.error, result: mark.result };
+    return { ok: true, result: mark.result };
+  }
+
+  function budgetFor(roleId?: string): ProjectBudget | undefined {
+    if (roleId) {
+      const role = sprintState.roleBudgets.find((item) => item.roleId === roleId);
+      if (role) return role;
+    }
+    return sprintState.budget;
+  }
+
+  function pausesForCost(kind: string, knownCost: number | undefined, roleId?: string): boolean {
+    const budget = budgetFor(roleId);
+    if (!budget || kind !== "llm") return false;
+    if (knownCost === undefined) return true;
+    return knownCost > budget.maxKnownCost;
+  }
+
+  function recordCost(roleId: string | undefined, knownCost: number | undefined): { ok: true } | { ok: false; error: string } {
+    if (knownCost === undefined || deps.dryRun) return { ok: true };
+    const applied = budgetFor(roleId);
+    if (!applied) return { ok: true };
+    if (roleId && sprintState.roleBudgets.some((item) => item.roleId === roleId)) {
+      return remember({
+        ...snapshot(),
+        roleBudgets: sprintState.roleBudgets.map((item) =>
+          item.roleId === roleId ? { ...item, lastReportedCost: knownCost } : item,
+        ),
+      });
+    }
+    return remember({ ...snapshot(), budget: { ...applied, lastReportedCost: knownCost } });
   }
 
   function pipeline(id: string, command: RunCommand, name: string): CommandResult {
@@ -198,8 +350,17 @@ export function createApplication(deps: ApplicationDeps) {
     reject(id: string) {
       return pipeline(id, { name: "reject" }, "reject");
     },
-    answer(id: string, decisionId: string) {
-      return pipeline(id, { name: "answer", decisionId }, "answer");
+    answer(id: string, decisionId: string, text?: string) {
+      const result = pipeline(id, { name: "answer", decisionId }, "answer");
+      const note = (text ?? "").trim();
+      if (!result.ok || !result.run || !note || deps.dryRun) return result;
+      const next: StoredRun = {
+        ...result.run,
+        answerNotes: [...(result.run.answerNotes ?? []), { decisionId, text: note }],
+      };
+      const committed = deps.store.commit(next, []);
+      if (!committed.ok) return { ok: false, error: committed.error, effects: result.effects };
+      return { ...result, run: next };
     },
     pause(id: string) {
       return pipeline(id, { name: "pause" }, "pause");
@@ -219,9 +380,15 @@ export function createApplication(deps: ApplicationDeps) {
         cacheKey?: string;
         authorRole?: string;
         available?: boolean;
+        knownCost?: number;
       },
     ): CommandResult {
       if (!deps.store.read(id)) return { ok: false, error: "validation", effects: [] };
+      const noted = recordCost(input.role, input.knownCost);
+      if (!noted.ok) return { ok: false, error: noted.error, effects: [] };
+      if (pausesForCost(input.kind, input.knownCost, input.role)) {
+        return pipeline(id, { name: "budget_pause" }, "budget_pause");
+      }
       let provider: string | undefined;
       let model: string | undefined;
       let tier: ModelTier | undefined;
@@ -320,14 +487,136 @@ export function createApplication(deps: ApplicationDeps) {
       return {
         sprintId: state.sprintId,
         goal: state.goal,
-        backlog: [] as string[],
         ceremonies: state.ceremonies.map((item) => item.ceremonyId),
         skillPin: state.activePin,
         activePin: state.activePin,
         nextPin: state.nextPin,
         records: state.ceremonies,
         pending: state.pending,
+        mission: state.mission ?? "",
+        backlog: state.backlog,
+        budget: state.budget,
+        roleBudgets: state.roleBudgets,
+        wakeRole: state.wakeRole,
+        wakeMinutes: state.wakeMinutes,
+        wakeWindow: state.wakeWindow,
+        lastWake: state.lastWake,
       };
+    },
+    queueRequirement(input: { text: string }) {
+      const text = input.text.trim();
+      if (!text) return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      const item: QueuedRequirement = { id: `Q-${sprintState.backlog.length + 1}`, text };
+      const next = { ...snapshot(), backlog: [...sprintState.backlog, item] };
+      const saved = remember(next);
+      if (!saved.ok) return { ok: false as const, error: saved.error, effects: [] as Effect[] };
+      return { ok: true as const, effects: [] as Effect[], sprint: saved.sprint };
+    },
+    setBudget(input: { currency: string; maxKnownCost: number; allowProductionDeployment?: boolean; roleId?: string }) {
+      if (input.allowProductionDeployment !== undefined) {
+        return { ok: false as const, error: "unauthorized", effects: [] as Effect[] };
+      }
+      const currency = input.currency.trim();
+      if (!currency || !Number.isFinite(input.maxKnownCost) || input.maxKnownCost < 0) {
+        return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      }
+      if (input.roleId && !deps.roles?.includes(input.roleId)) {
+        return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      }
+      const budget: ProjectBudget = {
+        currency,
+        maxKnownCost: input.maxKnownCost,
+        unknownCostPolicy: "pause-before-new-task",
+      };
+      const next = input.roleId
+        ? {
+            ...snapshot(),
+            roleBudgets: upsertRoleBudget(sprintState.roleBudgets, { ...budget, roleId: input.roleId }),
+          }
+        : { ...snapshot(), budget };
+      const saved = remember(next);
+      if (!saved.ok) return { ok: false as const, error: saved.error, effects: [] as Effect[] };
+      return { ok: true as const, effects: [] as Effect[], sprint: saved.sprint };
+    },
+    setWake(input: { intervalMinutes: number; roleId?: string }) {
+      if (!Number.isInteger(input.intervalMinutes) || input.intervalMinutes < 1) {
+        return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      }
+      if (input.roleId && !deps.roles?.includes(input.roleId)) {
+        return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      }
+      const saved = remember({
+        ...snapshot(),
+        wakeMinutes: input.intervalMinutes,
+        wakeRole: input.roleId,
+      });
+      if (!saved.ok) return { ok: false as const, error: saved.error, effects: [] as Effect[] };
+      return { ok: true as const, effects: [] as Effect[], sprint: saved.sprint };
+    },
+    setMission(input: { text: string }) {
+      const mission = input.text.trim();
+      if (!mission) return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      const saved = remember({ ...snapshot(), mission });
+      if (!saved.ok) return { ok: false as const, error: saved.error, effects: [] as Effect[] };
+      return { ok: true as const, effects: [] as Effect[], sprint: saved.sprint };
+    },
+    assignRequirement(input: { id: string; roleId: string }) {
+      if (!sprintState.backlog.some((item) => item.id === input.id)) {
+        return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      }
+      if (!deps.roles?.includes(input.roleId)) {
+        return { ok: false as const, error: "validation", effects: [] as Effect[] };
+      }
+      const saved = remember({
+        ...snapshot(),
+        backlog: sprintState.backlog.map((item) => (item.id === input.id ? { ...item, roleId: input.roleId } : item)),
+      });
+      if (!saved.ok) return { ok: false as const, error: saved.error, effects: [] as Effect[] };
+      return { ok: true as const, effects: [] as Effect[], sprint: saved.sprint };
+    },
+    thread(id: string) {
+      const stored = deps.store.read(id);
+      if (!stored) return undefined;
+      return {
+        id: stored.id,
+        requirement: stored.requirement,
+        status: stored.run.status,
+        decisionIds: stored.run.humanReviews,
+        evidence: stored.run.gatesPassed,
+        answers: stored.answerNotes ?? [],
+      };
+    },
+    wakeTick(now: number): WakeTickResult {
+      if (!sprintState.wakeMinutes) return { ok: true, result: "off" };
+      const current = latestRun();
+      if (current) {
+        const kind = classifyRun(current.run.status);
+        if (kind === "waiting") return finishWake({ window: 0, queueId: current.id, result: "waiting" });
+        if (kind === "active") return finishWake({ window: 0, queueId: current.id, result: "active" });
+      }
+      const nextItem = sprintState.backlog.find(
+        (item) => !item.startedRunId && (!sprintState.wakeRole || item.roleId === sprintState.wakeRole),
+      );
+      if (!nextItem) return finishWake({ window: 0, queueId: "", result: "idle" });
+      const window = Math.floor(now / (sprintState.wakeMinutes * 60_000));
+      if (sprintState.wakeWindow === window) {
+        return finishWake({ window, queueId: nextItem.id, result: "same-window" });
+      }
+      const created = startRun(nextItem.text);
+      const started = created.run;
+      if (!created.ok || !started) return { ok: false, error: created.error, result: "idle" };
+      if (deps.dryRun) return { ok: true, result: "started", runId: started.id };
+      const backlog = sprintState.backlog.map((item) =>
+        item.id === nextItem.id ? { ...item, startedRunId: started.id } : item,
+      );
+      const saved = remember({
+        ...snapshot(),
+        backlog,
+        wakeWindow: window,
+        lastWake: { window, queueId: nextItem.id, result: "started" },
+      });
+      if (!saved.ok) return { ok: false, error: saved.error, result: "started", runId: started.id };
+      return { ok: true, result: "started", runId: started.id };
     },
     skillsPending() {
       return sprintState.pending.map((item) => ({ id: item.id, blockedBy: item.reason }));

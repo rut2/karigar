@@ -1,0 +1,14 @@
+{
+  "name": "@karigar/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@karigar/application": "workspace:*",
+    "@karigar/storage-sqlite": "workspace:*",
+    "@karigar/team-default": "workspace:*"
+  }
+}

@@ -39,6 +39,7 @@ import {
 import { answerDevelop, developProject, loadDevelop } from "./develop.ts";
 import { runMockWorkflow } from "./mock-workflow.ts";
 import { runClickUp, type ClickUpDeps } from "./watch.ts";
+import { launchBoard } from "./board-launch.ts";
 import { askLine, openSession, preloadSessionTickets, type SessionHostOptions } from "./session-host.ts";
 
 function commandExists(command: string): boolean {
@@ -270,7 +271,8 @@ export async function dispatch(
 ): Promise<{ exitCode: number; stdout: string }> {
   if (argv.length === 0) {
     const tickets = await preloadSessionTickets(directory, deps?.fetch);
-    return run(argv, directory, { readTickets: () => tickets });
+    const openBoard = process.stdin.isTTY ? (dir: string) => launchBoard(dir) : undefined;
+    return run(argv, directory, { readTickets: () => tickets, openBoard });
   }
   if (argv[0] === "watch" || argv[0] === "integration")
     return runClickUp(argv, directory, deps);

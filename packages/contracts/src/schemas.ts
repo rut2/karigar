@@ -398,8 +398,8 @@ export const projectConfigSchema = z
             listId: z.string().min(1),
             tokenRef: credentialRefSchema,
             syncMode: z.enum(["polling", "webhook"]),
-            intakeStatus: z.string().min(1),
-            intakeTag: z.string().min(1),
+            intakeStatus: z.string().min(1).optional(),
+            intakeTag: z.string().min(1).default("karigar-ready"),
             fieldsMapping: relativePath,
           })
           .strict(),
@@ -710,8 +710,8 @@ export const clickUpWatchConfigSchema = z
     listId: z.string().min(1),
     tokenRef: credentialRefSchema,
     syncMode: z.enum(["polling", "webhook"]),
-    intakeStatus: z.string().min(1),
-    intakeTag: z.string().min(1),
+    intakeStatus: z.string().min(1).optional(),
+    intakeTag: z.string().min(1).default("karigar-ready"),
   })
   .strict();
 

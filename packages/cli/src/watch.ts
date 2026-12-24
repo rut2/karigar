@@ -1,4 +1,5 @@
 import {
+  readdirSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -13,6 +14,8 @@ import {
 } from "@karigar/contracts";
 import {
   emptyIntakeWatch,
+  planIntakeBoard,
+  type ArchivedIntake,
   type DevelopView,
   type IntakeEffect,
 } from "@karigar/core";
@@ -102,7 +105,78 @@ function developView(directory: string): DevelopView {
     status,
     runId: saved.runId,
     pullRequestUrl: saved.pullRequestUrl || undefined,
+    completed: saved.completed,
+    stageId: saved.stageId ?? saved.pausedStage,
   };
+}
+
+function readArchived(directory: string): ArchivedIntake[] {
+  const dir = path.join(directory, ".karigar-local", "runs");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((name) => {
+    if (!name.endsWith(".json")) return [];
+    try {
+      const parsed = JSON.parse(readFileSync(path.join(dir, name), "utf8")) as {
+        completed?: unknown;
+        stageId?: unknown;
+        pausedStage?: unknown;
+        runId?: unknown;
+        pullRequestUrl?: unknown;
+      };
+      return [
+        {
+          taskId: name.slice(0, -".json".length),
+          completed: Array.isArray(parsed.completed)
+            ? parsed.completed.filter(
+                (item): item is string => typeof item === "string",
+              )
+            : [],
+          stageId:
+            typeof parsed.stageId === "string"
+              ? parsed.stageId
+              : typeof parsed.pausedStage === "string"
+                ? parsed.pausedStage
+                : null,
+          runId: typeof parsed.runId === "string" ? parsed.runId : undefined,
+          pullRequestUrl:
+            typeof parsed.pullRequestUrl === "string" && parsed.pullRequestUrl
+              ? parsed.pullRequestUrl
+              : undefined,
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
+}
+
+function writeIntakeBoard(
+  directory: string,
+  config: ClickUpWatchConfig,
+  activeTaskId: string | null,
+  tasks: Parameters<typeof planIntakeBoard>[0]["tasks"],
+): void {
+  const board = planIntakeBoard({
+    tag: config.intakeTag,
+    intakeStatus: config.intakeStatus,
+    tasks,
+    activeTaskId,
+    develop: developView(directory),
+    archived: readArchived(directory),
+  });
+  const dir = path.join(directory, ".karigar-local");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, "intake-board.json"), JSON.stringify(board));
+}
+
+export function clickUpReady(
+  directory: string,
+  env: NodeJS.ProcessEnv,
+): boolean {
+  const config = readConfig(directory);
+  if (!config.ok) return false;
+  const secret = createEnvSecretBroker(env).resolve(config.config.tokenRef);
+  return !("error" in secret);
 }
 
 function saveWatch(
@@ -127,7 +201,8 @@ function performHostEffects(
       mkdirSync(dest, { recursive: true });
       renameSync(from, path.join(dest, `${effect.previousTaskId}.json`));
     }
-    if (effect.type === "bindRequirement") bindRequirement(directory, effect.text);
+    if (effect.type === "bindRequirement")
+      bindRequirement(directory, effect.text);
     if (effect.type === "startDevelop") (develop ?? developProject)(directory);
   }
 }
@@ -189,6 +264,14 @@ async function watchOnce(
     return { exitCode: 1, stdout: JSON.stringify({ outcome: result.outcome }) };
   }
   performHostEffects(directory, result.perform, deps.develop);
+  if (!dryRun) {
+    writeIntakeBoard(
+      directory,
+      config.config,
+      result.state.activeTaskId,
+      result.tasks,
+    );
+  }
   return {
     exitCode: 0,
     stdout: JSON.stringify({

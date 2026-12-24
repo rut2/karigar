@@ -131,11 +131,25 @@ importers:
         specifier: workspace:*
         version: link:../application
 
+  packages/server:
+    dependencies:
+      '@karigar/application':
+        specifier: workspace:*
+        version: link:../application
+      '@karigar/storage-sqlite':
+        specifier: workspace:*
+        version: link:../storage-sqlite
+      '@karigar/team-default':
+        specifier: workspace:*
+        version: link:../team-default
+
   packages/storage-postgres: {}
 
   packages/storage-sqlite: {}
 
   packages/team-default: {}
+
+  packages/web: {}
 
   packages/worker:
     dependencies:

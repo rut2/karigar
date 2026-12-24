@@ -20,6 +20,7 @@ import {
   READ_ONLY_ROLES,
   ROLE_MISSIONS,
 } from "@karigar/team-default";
+import { skillFile, workflowFile } from "./pack-path.ts";
 import { bindRequirement } from "./requirement.ts";
 
 const CEREMONIES = [
@@ -119,20 +120,13 @@ function output(
 }
 
 function packageWorkflow(): StageInput[] {
-  const file = path.resolve(
-    import.meta.dirname,
-    "../../workflows/feature.json",
-  );
+  const file = workflowFile(import.meta.dirname);
   const parsed = workflowSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   return parsed.stages;
 }
 
 function skillText(role: string): string {
-  const file = path.resolve(
-    import.meta.dirname,
-    "../../team-default/skills",
-    `${role}.md`,
-  );
+  const file = skillFile(import.meta.dirname, role);
   if (existsSync(file)) return readFileSync(file, "utf8");
   return ROLE_MISSIONS[role as keyof typeof ROLE_MISSIONS] ?? role;
 }
@@ -220,6 +214,8 @@ function recordCeremonies(directory: string, status: DevelopStatus): void {
     activePin: existing?.activePin ?? "pin-sprint-0",
     nextPin: existing?.nextPin ?? "",
     pending: existing?.pending ?? [],
+    backlog: existing?.backlog ?? [],
+    roleBudgets: existing?.roleBudgets ?? [],
   };
   writeFileSync(file, JSON.stringify(state));
 }

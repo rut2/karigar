@@ -33,6 +33,7 @@ export type SessionHostOptions = {
   probes?: SessionProbe[];
   readTickets?: SessionIO["readTickets"];
   roster?: (directory: string, requirement: string) => { exitCode: number; stdout: string };
+  openBoard?: (directory: string) => string;
 };
 
 export function sessionStoreFile(directory: string): string {
@@ -121,6 +122,7 @@ export function openSession(
       bindRequirement(directory, requirement);
       return developProject(directory, { interactive: tty, ask: options.ask ?? askLine });
     },
+    openBoard: tty && options.openBoard ? () => options.openBoard!(directory) : undefined,
   };
   if (!tty) return runSession(io, unusedApp());
 

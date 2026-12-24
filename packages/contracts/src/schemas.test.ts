@@ -1244,6 +1244,18 @@ describe("domain events and entities", () => {
       clickUpWatchConfigSchema.safeParse({ ...config, syncMode: "push" })
         .success,
     ).toBe(false);
+    const withoutStatus = {
+      workspaceId: config.workspaceId,
+      listId: config.listId,
+      tokenRef: config.tokenRef,
+      syncMode: config.syncMode,
+    };
+    expect(clickUpWatchConfigSchema.parse(withoutStatus)).toMatchObject({
+      intakeTag: "karigar-ready",
+    });
+    expect(
+      clickUpWatchConfigSchema.parse(withoutStatus).intakeStatus,
+    ).toBeUndefined();
     const task = {
       id: "t1",
       name: "Ship the preview",

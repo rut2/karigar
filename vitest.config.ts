@@ -26,6 +26,8 @@ const packageNames = [
   "integration-gitlab",
   "gate-command",
   "worker",
+  "server",
+  "web",
 ];
 
 const alias = Object.fromEntries(

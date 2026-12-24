@@ -21,7 +21,9 @@
       "@karigar/integration-github": ["./packages/integration-github/src/index.ts"],
       "@karigar/integration-gitlab": ["./packages/integration-gitlab/src/index.ts"],
       "@karigar/gate-command": ["./packages/gate-command/src/index.ts"],
-      "@karigar/worker": ["./packages/worker/src/index.ts"]
+      "@karigar/worker": ["./packages/worker/src/index.ts"],
+      "@karigar/server": ["./packages/server/src/index.ts"],
+      "@karigar/web": ["./packages/web/src/index.ts"]
     }
   },
   "include": ["packages/*/src/**/*.ts"]

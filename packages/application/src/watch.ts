@@ -3,6 +3,7 @@ import {
   type ClickUpWatchConfig,
   type IntakeCommentResult,
   type IntakeListResult,
+  type IntakeTask,
   type IntakeWatchState,
 } from "@karigar/contracts";
 import {
@@ -24,6 +25,7 @@ export type WatchIntakeResult = {
   state: IntakeWatchState;
   effects: IntakeEffect[];
   perform: IntakeEffect[];
+  tasks: IntakeTask[];
 };
 
 function foldComment(
@@ -55,7 +57,13 @@ export async function watchIntake(input: {
   persist: (state: IntakeWatchState) => void;
 }): Promise<WatchIntakeResult> {
   if (input.config.syncMode === "webhook") {
-    return { outcome: "webhook", state: input.state, effects: [], perform: [] };
+    return {
+      outcome: "webhook",
+      state: input.state,
+      effects: [],
+      perform: [],
+      tasks: [],
+    };
   }
   const listed = await input.broker.listOpen(input.config.listId);
   if (listed.outcome !== "succeeded") {
@@ -64,6 +72,7 @@ export async function watchIntake(input: {
       state: input.state,
       effects: [],
       perform: [],
+      tasks: [],
     };
   }
   const planned = planIntakeTick({
@@ -79,6 +88,7 @@ export async function watchIntake(input: {
       state: input.state,
       effects: planned.effects,
       perform: [],
+      tasks: listed.tasks,
     };
   }
   let state = planned.state;
@@ -97,5 +107,11 @@ export async function watchIntake(input: {
   );
   let perform = planned.effects.filter((effect) => effect.type !== "comment");
   if (start && state.claims[start.taskId].comment !== "posted") perform = [];
-  return { outcome: "succeeded", state, effects: planned.effects, perform };
+  return {
+    outcome: "succeeded",
+    state,
+    effects: planned.effects,
+    perform,
+    tasks: listed.tasks,
+  };
 }

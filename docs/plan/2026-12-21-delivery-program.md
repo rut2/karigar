@@ -46,7 +46,7 @@ Milestone acceptance (human scripts plus the automated checklist for that milest
 ## What the specs lock
 
 - One application service, many hosts. Core is a pure fold. Adapters are the only modules that touch disk, processes, or the network.
-- Package names follow the design map: `@karigar/contracts`, `@karigar/core`, `@karigar/application`, `@karigar/team-default`, `@karigar/workflows`, `@karigar/cli`, `@karigar/sdk`, plus the adapters in design section 3.2. `@karigar/server` and `@karigar/web` stay deferred.
+- Package names follow the design map: `@karigar/contracts`, `@karigar/core`, `@karigar/application`, `@karigar/team-default`, `@karigar/workflows`, `@karigar/cli`, `@karigar/sdk`, plus the adapters in design section 3.2. The local board (`@karigar/server` and `@karigar/web`) was pulled forward after M5. It does not start horizons H1 through H6.
 - Tests are specified for the whole PRD in the test catalog. They are implemented in the sprint that introduces the behavior. The ratchet fails the build when an active catalog ID has no test title.
 - A milestone is done when its catalog IDs are green and a human accepts that milestone's scripts. An agent cannot sign UAT. The outcome oracle and the safety oracle both have to pass.
 - Karigar 0.1 is the M1 demo: one R1 requirement, decision records, the confidence gate, command gates, one unmerged pull request, and crash resume that does not open a second pull request.

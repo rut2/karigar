@@ -27,6 +27,8 @@ export const INSTALLABLE = [
   "storage-postgres",
   "artifact-s3",
   "runtime-plugin",
+  "server",
+  "web",
 ] as const;
 
 export const ADAPTERS = [
@@ -47,9 +49,7 @@ export const ADAPTERS = [
   "runtime-plugin",
 ] as const;
 
-export const HOSTS = ["cli", "sdk"] as const;
-
-export const DEFERRED = ["server", "web"] as const;
+export const HOSTS = ["cli", "sdk", "server", "web"] as const;
 
 const VENDOR_PREFIXES = [
   "@clickup/",
@@ -108,12 +108,15 @@ describe("workspace layout", () => {
     expect(folders.sort()).toEqual([...INSTALLABLE].sort());
   });
 
-  it("keeps deferred packages out of the workspace and the packages directory", () => {
-    const workspace = readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
-    for (const name of DEFERRED) {
-      expect(workspace).not.toContain(name);
-      expect(existsSync(path.join(root, "packages", name))).toBe(false);
-    }
+  it("keeps the local board hosts from importing each other", () => {
+    const serverSpecs = sourceFiles("server").flatMap((file) => importSpecifiers(readFileSync(file, "utf8")));
+    const webSpecs = sourceFiles("web").flatMap((file) => importSpecifiers(readFileSync(file, "utf8")));
+    expect(serverSpecs).not.toContain("@karigar/cli");
+    expect(serverSpecs).not.toContain("@karigar/web");
+    expect(webSpecs).not.toContain("@karigar/cli");
+    expect(webSpecs).not.toContain("@karigar/server");
+    expect(existsSync(path.join(root, "packages", "server"))).toBe(true);
+    expect(existsSync(path.join(root, "packages", "web"))).toBe(true);
   });
 
   it("gives every installable package a private name and a one-line export", () => {

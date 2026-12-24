@@ -196,9 +196,9 @@ Scripts and the SDK keep every command. For a person in this session:
 
 Interactive stdout is sentences and numbered choices, rendered from query results. The host does not invent a pass, a pin, a merge, or a deploy. `validation: missing requirement` becomes "Tell me what to build."
 
-## 9. Later browser host
+## 9. Browser host
 
-`@karigar/server` and `@karigar/web` stay unbuilt ([design.md](design.md) sections 3.3, 7.2, and 9). When they exist, forms submit section 5.1 and pages render section 5.2, including status, the graph, decision reviews, ceremony records, and skill proposals. The page may show a decision and collect an answer. The engine decides whether that answer unlocks work. The page does not score confidence, pass or fail a gate, pin a skill, or change a risk tier ([design.md](design.md) section 7.3). The computer check in section 5 stays on the CLI. No new HTTP route is required for this experience, and this document defines none.
+`@karigar/server` and `@karigar/web` are the local board. Forms submit section 5.1 and the page renders section 5.2, including status, the graph, decision reviews, ceremony records, and skill proposals. The page may show a decision and collect an answer. The engine decides whether that answer unlocks work. The page does not score confidence, pass or fail a gate, pin a skill, or change a risk tier ([design.md](design.md) section 7.3). The computer check in section 5 stays on the CLI. After the pack exists, a terminal `karigar` opens the board. A pipe, `--json`, or a non-TTY does not.
 
 ## 10. Out of scope
 
